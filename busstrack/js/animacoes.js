@@ -15,7 +15,7 @@
    4. Cabeçalhos das secções (título palavra a palavra)
    5. Cards (aparecem em grupo, com o ícone a "saltar")
    6. Imagens (revelam-se como uma cortina e têm parallax)
-   7. Planos (entram dos lados, preço a contar e brilho no Premium)
+   7. Planos (entram dos lados e o preço conta)
    8. Contactos
    9. Rodapé
 
@@ -1550,13 +1550,10 @@
     // Os planos entram com o cabeçalho (sectionReveal): o Gratuito vem da esquerda,
     // o Premium da direita (no telemóvel vêm de baixo), a etiqueta "Recomendado"
     // salta, o preço conta desde 0 e a lista e o botão aparecem a seguir.
-    // O reflexo de luz no Premium começa na primeira vez que a animação acaba.
     function plans() {
         var section = document.querySelector('#planos');
         var cardsEls = gsap.utils.toArray('.plan');
         if (!section || !cardsEls.length) return;
-
-        var shineStarted = false;
 
         var tl = sectionReveal(section, function (tl, at) {
             var desktop = isDesktop();
@@ -1594,30 +1591,8 @@
         if (tl) {
             tl.eventCallback('onComplete', function () {
                 cardsEls.concat(gsap.utils.toArray('.plan .btn--plan')).forEach(function (b) { b.classList.remove('is-animating'); });
-                if (!shineStarted) { shineStarted = true; shine(); }
             });
         }
-    }
-
-    // Reflexo de luz que passa de vez em quando pelo plano Premium
-    function shine() {
-        var premium = document.querySelector('.plan--premium');
-        if (!premium) return;
-
-        var light = document.createElement('span');
-        light.className = 'plan__shine';
-        light.setAttribute('aria-hidden', 'true');
-        premium.appendChild(light);
-
-        gsap.fromTo(light, { xPercent: -150, skewX: -18 }, {
-            xPercent: 350,
-            duration: 1.4,
-            ease: 'power2.inOut',
-            repeat: -1,
-            repeatDelay: 3.5,
-            // Pára quando o plano sai do ecrã (poupa bateria)
-            scrollTrigger: { trigger: premium, toggleActions: 'play pause resume pause' }
-        });
     }
 
 
