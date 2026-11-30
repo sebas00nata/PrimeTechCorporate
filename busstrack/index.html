@@ -454,28 +454,31 @@
             <div class="container">
 
                 <header class="section-header">
-                    <p class="eyebrow">O nosso produto</p>
                     <h2 class="section-title">O que é o BussTrack?</h2>
                     <p class="section-lead">O BussTrack é uma aplicação móvel que permite aos utilizadores acompanhar a localização dos autocarros em tempo real através de um mapa interativo.</p>
                 </header>
 
-                <div class="split split--stretch">
-
-                    <div class="split__text stack">
-                        <article class="card card--panel">
+                <!-- Problema -> solução: duas caixas lado a lado (sem imagem) -->
+                <div class="product-grid">
+                        <article class="card card--panel product-card product-card--problem">
                             <div class="card__head">
                                 <span class="icon-box icon-box--danger"><svg class="icon"><use href="#i-x"></use></svg></span>
                                 <h3 class="card__title">O problema</h3>
                             </div>
-                            <p>Atualmente, muitas pessoas são obrigadas a esperar longos períodos nas paragens sem saber exatamente quando o autocarro irá chegar. Um problema diário que afeta milhares de utilizadores.</p>
+                            <ul class="list list--x">
+                                <li>Esperas longas nas paragens</li>
+                                <li>Sem saber quando o autocarro chega</li>
+                                <li>Tempo perdido todos os dias</li>
+                                <li>Um problema que afeta milhares de pessoas</li>
+                            </ul>
                         </article>
 
-                        <article class="card card--panel">
+                        <article class="card card--panel product-card product-card--solution">
                             <div class="card__head">
                                 <span class="icon-box icon-box--accent"><svg class="icon"><use href="#i-check"></use></svg></span>
                                 <h3 class="card__title">A Nossa solução</h3>
                             </div>
-                            <ul class="list">
+                            <ul class="list list--check">
                                 <li>Ver a localização dos autocarros no mapa</li>
                                 <li>Acompanhar o percurso em tempo real</li>
                                 <li>Consultar as paragens disponíveis</li>
@@ -484,12 +487,6 @@
                                 <li>Evitar esperas desnecessárias</li>
                             </ul>
                         </article>
-                    </div>
-
-                    <div class="split__media">
-                        <img src="imagens/imgNossoProduto.webp" width="828" height="487" loading="lazy" decoding="async" alt="Aplicação BussTrack com mapa de autocarros em tempo real" class="rounded-img">
-                    </div>
-
                 </div>
             </div>
         </section>
@@ -502,25 +499,31 @@
             <div class="container">
 
                 <header class="section-header">
-                    <p class="eyebrow">Como funciona</p>
                     <h2 class="section-title">Três Passos Simples</h2>
                     <p class="section-lead">Começar a usar o BussTrack é fácil e intuitivo.<br>Em poucos segundos tens toda a informação que precisas.</p>
                 </header>
 
-                <div class="grid grid--3">
-                    <article class="card card--tinted">
+                <!-- Os 3 passos como as paragens de uma linha de autocarro:
+                     a linha tracejada liga os números 1 -> 2 -> 3 -->
+                <div class="grid grid--3 steps">
+                    <span class="steps__route" aria-hidden="true"><span class="steps__route-line"></span></span>
+
+                    <article class="card card--tinted step">
+                        <span class="step__stop" aria-hidden="true">1</span>
                         <div class="card__icon"><svg class="icon"><use href="#i-phone"></use></svg></div>
                         <h3 class="card__title">Abrir a aplicação</h3>
                         <p>O utilizador abre o BussTrack no seu dispositivo móvel. Interface simples e intuitiva, disponível em qualquer smartphone.</p>
                     </article>
 
-                    <article class="card card--tinted">
+                    <article class="card card--tinted step">
+                        <span class="step__stop" aria-hidden="true">2</span>
                         <div class="card__icon"><svg class="icon"><use href="#i-map"></use></svg></div>
                         <h3 class="card__title">Consultar o Mapa</h3>
                         <p>O utilizador vê os autocarros e as suas localizações atualizadas em tempo real no mapa interativo.</p>
                     </article>
 
-                    <article class="card card--tinted">
+                    <article class="card card--tinted step">
+                        <span class="step__stop" aria-hidden="true">3</span>
                         <div class="card__icon"><svg class="icon"><use href="#i-clock"></use></svg></div>
                         <h3 class="card__title">Planear a Deslocação</h3>
                         <p>Com essa informação, o utilizador decide quando deve sair de casa e dirigir-se à paragem. Sem esperas desnecessárias.</p>
@@ -541,7 +544,6 @@
             <div class="container">
 
                 <header class="section-header">
-                    <p class="eyebrow">Funcionalidades</p>
                     <h2 class="section-title">Tudo o que precisas numa só app</h2>
                 </header>
 
@@ -594,7 +596,6 @@
             <div class="container">
 
                 <header class="section-header">
-                    <p class="eyebrow">Planos</p>
                     <h2 class="section-title">Escolhe o plano certo para ti</h2>
                     <p class="section-lead">Começa gratuitamente e passa para o Premium quando<br>quiseres desbloquear toda a experiência BussTrack.</p>
                 </header>
@@ -622,6 +623,7 @@
                     </article>
 
                     <article class="plan plan--premium">
+                        <span class="plan__badge">Recomendado</span>
                         <h3 class="plan__name">Premium</h3>
                         <p class="plan__price"><span class="plan__value">2,99€</span><span class="plan__period">/Mês</span></p>
                         <p class="plan__desc">Para quem quer a experiência completa.</p>

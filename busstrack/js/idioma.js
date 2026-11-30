@@ -122,6 +122,10 @@
         'Atualmente, muitas pessoas são obrigadas a esperar longos períodos nas paragens sem saber exatamente quando o autocarro irá chegar. Um problema diário que afeta milhares de utilizadores.':
             'Today, many people have to wait a long time at bus stops without knowing exactly when the bus will arrive. A daily problem that affects thousands of users.',
         'A Nossa solução': 'Our solution',
+        'Esperas longas nas paragens': 'Long waits at bus stops',
+        'Sem saber quando o autocarro chega': "Not knowing when the bus will arrive",
+        'Tempo perdido todos os dias': 'Time lost every day',
+        'Um problema que afeta milhares de pessoas': 'A problem that affects thousands of people',
         'Ver a localização dos autocarros no mapa': 'See where the buses are on the map',
         'Acompanhar o percurso em tempo real': 'Follow the route in real time',
         'Consultar as paragens disponíveis': 'Check the available stops',
@@ -178,6 +182,7 @@
         'Experimente Já!': 'Try it now!',
         'Para quem quer a experiência completa.': 'For those who want the full experience.',
         'Compre Já!': 'Buy now!',
+        'Recomendado': 'Recommended',
 
         // 6. Sobre nós
         'Por trás do BussTrack está a': 'Behind BussTrack is',
