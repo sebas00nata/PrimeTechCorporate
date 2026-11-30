@@ -438,10 +438,12 @@
         var fx = document.createElement('div');
         fx.className = 'phone-fx';
         fx.setAttribute('aria-hidden', 'true');
-        fx.innerHTML = '<span class="phone-fx__glow"></span><span class="phone-fx__ring"></span><span class="phone-fx__particles"></span>';
+        fx.innerHTML = '<span class="phone-fx__glow"><span class="phone-fx__tint"></span><span class="phone-fx__tint phone-fx__tint--warm"></span></span>' +
+            '<span class="phone-fx__ring"></span><span class="phone-fx__particles"></span>';
         wrap.insertBefore(fx, wrap.firstChild);
 
         var glow = fx.querySelector('.phone-fx__glow');
+        var warm = fx.querySelector('.phone-fx__tint--warm');   // luz amarela (alertas e premium)
         var ring = fx.querySelector('.phone-fx__ring');
         var sparkBox = fx.querySelector('.phone-fx__particles');
 
@@ -453,15 +455,9 @@
         phoneEl.appendChild(glare);
         phoneEl.appendChild(sweep);
 
-        // Cor da luz em cada ecrã: mapa, paragens, chegada, alertas, premium
-        var GLOW = [
-            'rgba(56, 189, 248, 0.72)',
-            'rgba(34, 211, 238, 0.72)',
-            'rgba(96, 165, 250, 0.78)',
-            'rgba(251, 191, 36, 0.58)',
-            'rgba(250, 204, 21, 0.62)'
-        ];
-        gsap.set(glow, { '--glow': GLOW[0], opacity: 0.45, scale: 0.85 });
+        // Luz quente (0 = azul, 1 = amarela) em cada ecrã: mapa, paragens, chegada, alertas, premium
+        var WARM = [0, 0, 0, 1, 1];
+        gsap.set(glow, { opacity: 0.45, scale: 0.85 });
         gsap.set(ring, { autoAlpha: 0, scale: 0.7 });
         gsap.set(sweep, { xPercent: -130 });
         gsap.set(sparkBox, { autoAlpha: 0 });
@@ -663,7 +659,8 @@
 
         // Troca de ecrã dentro do telemóvel (+ luz muda de cor, anel e flash)
         function swap(outEls, inEl, tabIndex, at, glowIndex) {
-            tl.to(glow, { '--glow': GLOW[glowIndex], scale: 1.08, duration: 0.6, ease: 'sine.inOut' }, at + 0.2)
+            tl.to(warm, { opacity: WARM[glowIndex], duration: 0.6, ease: 'sine.inOut' }, at + 0.2)
+              .to(glow, { scale: 1.08, duration: 0.6, ease: 'sine.inOut' }, at + 0.2)
               .to(glow, { scale: 1, duration: 0.6, ease: 'sine.inOut' }, at + 0.8)
               .to(ring, {
                   keyframes: { autoAlpha: [0, 0.85, 0], scale: [0.7, 1.3, 1.9], easeEach: 'none' },
@@ -893,6 +890,32 @@
             anticipatePin: 1
         });
 
+        // Em que passo estás? Usa o scroll "verdadeiro" (para onde a página vai),
+        // e não a posição já suavizada pelo ScrollSmoother: assim o telemóvel
+        // reage logo que rodas a roda do rato, e não ~1 s depois.
+        // Basta entrar 12% na parte seguinte para avançar (e o mesmo para voltar
+        // atrás), assim um scroll pequeno já conta.
+        var lastY = 0;
+        function pickStep() {
+            if (!showcaseST) return;
+            var y = window.scrollY;
+            var direction = y >= lastY ? 1 : -1;
+            lastY = y;
+
+            var progress = gsap.utils.clamp(0, 1, (y - showcaseST.start) / (showcaseST.end - showcaseST.start));
+
+            // Se começares o scroll antes de a abertura acabar, ela salta
+            // logo para o fim (senão as duas animações lutavam pelo texto)
+            if (progress > 0 && introTL && introTL.isActive()) introTL.progress(1);
+
+            var raw = progress * last;
+            var index = direction > 0 ? Math.ceil(raw - 0.12) : Math.floor(raw + 0.12);
+            if (progress === 0) index = 0;
+            if (progress === 1) index = last;
+            goTo(index, linkScrolling);
+        }
+        window.addEventListener('scroll', pickStep, { passive: true });
+
         // Os passos: o scroll pelo spacer escolhe o ecrã da montra
         // (começa logo no topo da página e acaba quando o spacer acaba)
         var savedTime = 0;
@@ -901,21 +924,7 @@
             start: 0,               // o primeiro pixel de scroll já conta
             end: 'bottom bottom',
 
-            onUpdate: function (self) {
-                // Se começares o scroll antes de a abertura acabar, ela salta
-                // logo para o fim (senão as duas animações lutavam pelo texto)
-                if (self.progress > 0 && introTL && introTL.isActive()) introTL.progress(1);
-
-                // Em que passo estás? Basta entrar 12% na parte seguinte para avançar
-                // (e o mesmo para voltar atrás), assim um scroll pequeno já conta.
-                var raw = self.progress * (stops.length - 1);
-                var index = self.direction > 0
-                    ? Math.ceil(raw - 0.12)
-                    : Math.floor(raw + 0.12);
-                if (self.progress === 0) index = 0;
-                if (self.progress === 1) index = last;
-                goTo(index, linkScrolling);
-            },
+            onUpdate: function () { pickStep(); },
 
             // Quando o ecrã muda de tamanho, as posições do telemóvel são recalculadas
             onRefreshInit: function () {

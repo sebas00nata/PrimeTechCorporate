@@ -17,6 +17,7 @@
   11. Responsivo
   12-15. Animações GSAP (montra, scroll suave, efeitos)
   16. Tema (noturno e claro) e idioma
+  17. Contraste das cores
    ========================================================= */
 
 
@@ -701,7 +702,7 @@ section[id] {
         linear-gradient(90deg,
             rgba(11, 27, 42, 0.90) 0%,
             rgba(11, 27, 42, 0.62) 50%,
-            rgba(11, 27, 42, 0.40) 100%),
+            rgba(11, 27, 42, 0.52) 100%),     /* do lado do telemóvel também escurece um pouco: os passos da montra leem-se melhor */
         var(--hero-image) center 75% / cover no-repeat,
         var(--color-dark);
 }
@@ -1001,9 +1002,9 @@ section[id] {
 .about__eyebrow {
     padding: 8px 18px;
     background-color: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(0, 180, 216, 0.35);
+    border: 1px solid rgba(2, 132, 199, 0.3);
     border-radius: var(--radius-pill);
-    color: var(--color-accent-2);
+    color: #0369a1;                      /* azul mais escuro: lê-se bem no fundo claro */
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 3px;
@@ -1021,7 +1022,7 @@ section[id] {
 
 /* "PrimeTech Corporate" em gradiente azul (um pouco mais escuro, para se ler no claro) */
 .about__title span {
-    background: linear-gradient(90deg, #0284c7 0%, var(--color-accent-2) 100%);
+    background: linear-gradient(90deg, #0369a1 0%, #0284c7 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -1116,8 +1117,15 @@ section[id] {
     color: var(--color-text-soft);
 }
 
+/* Premium: fundo ciano com texto azul-escuro (o branco no ciano lia-se mal) */
+.plan--premium,
+.plan--premium .plan__value,
+.plan--premium .plan__features li {
+    color: var(--color-dark);
+}
+
 .plan--premium .plan__name {
-    color: rgb(186, 245, 245);
+    color: rgba(11, 27, 42, 0.78);
 }
 
 .plan__price {
@@ -1139,7 +1147,7 @@ section[id] {
 }
 
 .plan--premium .plan__period {
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(11, 27, 42, 0.78);
 }
 
 .plan__desc {
@@ -1149,7 +1157,7 @@ section[id] {
 }
 
 .plan--premium .plan__desc {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(11, 27, 42, 0.82);
 }
 
 .plan__features {
@@ -1173,7 +1181,7 @@ section[id] {
 }
 
 .plan--premium .plan__features li::before {
-    color: var(--color-white);
+    color: var(--color-dark);
 }
 
 /* Botão dos planos */
@@ -1191,13 +1199,13 @@ section[id] {
 }
 
 .plan--premium .btn--plan {
-    background-color: var(--color-white);
-    color: var(--color-accent-3);
+    background-color: var(--color-dark);
+    color: var(--color-white);
 }
 
 .plan--premium .btn--plan:hover {
-    background-color: #1d2c53;
-    color: var(--color-white);
+    background-color: #ffffff;
+    color: var(--color-dark);
 }
 
 
@@ -2297,8 +2305,12 @@ html.gsap-scroll {
     height: 100%;
 }
 
-/* Os cinco textos ficam no mesmo sítio, uns por cima dos outros */
+/* Os cinco textos ficam no mesmo sítio, uns por cima dos outros.
+   grid-row: 1 - ficam na mesma linha que a etapa das funcionalidades
+   (.showcase__all); sem isto iam para uma 2.ª linha, na metade de baixo do ecrã */
 .showcase__captions {
+    grid-row: 1;
+    grid-column: 1;
     display: grid;
 }
 
@@ -2340,6 +2352,7 @@ html.gsap-scroll {
 /* Lista de passos à direita, com barra de progresso */
 .showcase__steps {
     position: relative;
+    grid-row: 1;             /* a meio do ecrã, ao lado do telemóvel (ver .showcase__captions) */
     grid-column: 3;          /* a coluna do meio fica livre para o telemóvel */
     justify-self: end;
     padding-left: 24px;
@@ -2523,7 +2536,10 @@ html.gsap-scroll {
     pointer-events: none;
 }
 
-/* Luz grande atrás do telemóvel (a cor vem de --glow e muda em cada ecrã) */
+/* Luz grande atrás do telemóvel. Tem duas luzes já pintadas, uma azul (fria)
+   e uma amarela (quente); para mudar de cor, o GSAP só mexe na transparência
+   da quente. Assim o browser nunca tem de redesenhar a luz (é muito mais leve
+   do que mudar a cor do gradiente a cada imagem). */
 .phone-fx__glow {
     position: absolute;
     top: 50%;
@@ -2531,9 +2547,20 @@ html.gsap-scroll {
     width: 820px;
     height: 820px;
     margin: -410px 0 0 -410px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--glow, rgba(56, 189, 248, 0.5)) 0%, transparent 62%);
     will-change: transform, opacity;
+}
+
+.phone-fx__tint {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.72) 0%, transparent 62%);
+}
+
+.phone-fx__tint--warm {
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.6) 0%, transparent 62%);
+    opacity: 0;
+    will-change: opacity;
 }
 
 /* Anel de luz que se expande quando o ecrã muda */
@@ -2646,7 +2673,7 @@ html.gsap-scroll {
 /* Cores que mudam com o tema */
 :root {
     --step-on:  #ffffff;                    /* passo atual da montra */
-    --step-off: rgba(148, 163, 184, 0.55);  /* outros passos */
+    --step-off: rgba(148, 163, 184, 0.8);   /* outros passos */
     --shade-color: #050c14;                 /* véu por cima do início quando a secção seguinte sobe */
 }
 
@@ -2916,7 +2943,7 @@ html.gsap-scroll {
 /* --- MODO CLARO: as partes escuras ficam claras ---------------- */
 [data-theme="light"] {
     --step-on:  #0b1b2a;
-    --step-off: rgba(100, 116, 139, 0.6);
+    --step-off: rgba(71, 85, 105, 0.85);
     --shade-color: #dfe8f1;
 }
 
@@ -2991,7 +3018,7 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
         linear-gradient(90deg,
             rgba(248, 251, 255, 0.95) 0%,
             rgba(248, 251, 255, 0.80) 50%,
-            rgba(248, 251, 255, 0.58) 100%),
+            rgba(248, 251, 255, 0.74) 100%),
         var(--hero-image) center 75% / cover no-repeat,
         #f8fbff;
 }
@@ -3436,4 +3463,106 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
 [data-theme="light"] .feat:focus-within {
     border-color: rgba(2, 132, 199, 0.55);
     background-color: #ffffff;
+}
+
+
+/* =========================================================
+  17. CONTRASTE DAS CORES
+   Medido com a regra WCAG AA: texto normal com contraste
+   de pelo menos 4,5 e texto grande / ícones de pelo menos 3.
+   ========================================================= */
+
+/* Botão do plano Gratuito: o azul do hover era claro demais para o texto branco */
+.btn--plan:hover {
+    background-color: #0369a1;
+}
+
+/* --- Modo claro ------------------------------------------- */
+/* Dois azuis para o fundo claro:
+     #0369a1 - texto pequeno em azul (etiquetas, link ativo, números)
+     #0284c7 - ícones, risquinhos e texto grande
+   (o ciano #38bdf8 do modo noturno não se lê em branco) */
+[data-theme="light"] .nav a:hover,
+[data-theme="light"] .nav a.active,
+[data-theme="light"] .eyebrow,
+[data-theme="light"] .showcase__num,
+[data-theme="light"] .showcase__all-eyebrow,
+[data-theme="light"] .lang__option[aria-checked="true"] {
+    color: #0369a1;
+}
+
+[data-theme="light"] .lang__option[aria-checked="true"] .lang__code {
+    background-color: #0369a1;
+}
+
+[data-theme="light"] .section-lead,
+[data-theme="light"] .section--dark .section-lead,
+[data-theme="light"] .card--tinted p,
+[data-theme="light"] .card--outline p {
+    color: #475569;
+}
+
+[data-theme="light"] .card__icon {
+    background-color: rgba(2, 132, 199, 0.1);
+    color: #0284c7;
+}
+
+[data-theme="light"] .list li::before,
+[data-theme="light"] .footer__contacts .icon {
+    color: #0284c7;
+}
+
+/* "Como funciona": fundo branco (antes cinzento) e cartões azulados,
+   a combinar com as secções BussTrack e Planos */
+[data-theme="light"] .section--alt {
+    background-color: #ffffff;
+}
+
+[data-theme="light"] .card--tinted {
+    background-color: #f1f6fb;
+    box-shadow: 0 0 0 1px #dbe7f1;
+}
+
+/* Funcionalidades (só aparece sem animações) */
+[data-theme="light"] .section--light {
+    background-color: #f8fbff;
+}
+
+[data-theme="light"] .card--outline {
+    background-color: #ffffff;
+    border-color: #dbe7f1;
+}
+
+@media (hover: hover) {
+    [data-theme="light"] .card--tinted:hover  { box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.35), 0 14px 30px rgba(11, 27, 42, 0.1); }
+    [data-theme="light"] .card--outline:hover { box-shadow: 0 14px 30px rgba(11, 27, 42, 0.1); border-color: rgba(2, 132, 199, 0.45); }
+}
+
+/* Rodapé: cinzentos azulados como o resto do modo claro */
+[data-theme="light"] .footer {
+    color: #475569;
+    border-top: 1px solid #e2e8f0;
+}
+
+[data-theme="light"] .footer__top,
+[data-theme="light"] .footer__bottom {
+    border-color: #e2e8f0;
+}
+
+/* Pontos laterais: o cinzento e o ciano eram claros demais no fundo branco */
+[data-theme="light"] .dots__dot {
+    background-color: #64748b;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="light"] .dots__dot:hover,
+[data-theme="light"] .dots__dot:focus-visible,
+[data-theme="light"] .dots__dot.active {
+    background-color: #0284c7;
+}
+
+[data-theme="light"] .dots__dot.active {
+    box-shadow:
+        0 0 0 4px rgba(2, 132, 199, 0.2),
+        0 0 12px rgba(2, 132, 199, 0.45);
 }
