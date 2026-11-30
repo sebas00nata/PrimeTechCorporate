@@ -33,6 +33,7 @@
 
     gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
     if (window.ScrollToPlugin) gsap.registerPlugin(ScrollToPlugin);
+    if (window.ScrollSmoother) gsap.registerPlugin(ScrollSmoother);
     gsap.defaults({ ease: 'power3.out', duration: 0.8 });
 
     // No telemóvel, a barra do browser a aparecer/desaparecer não obriga
@@ -42,6 +43,8 @@
     var heroSplit = null;     // título do início dividido em palavras e letras
     var showcaseTL = null;    // linha temporal da montra (ligada ao scroll)
     var introTL = null;       // linha temporal da abertura
+    var showcaseST = null;    // ScrollTrigger que prende o início durante a montra
+    var linkScrolling = false; // true enquanto um link do menu está a fazer scroll
 
 
     /* =====================================================
@@ -84,14 +87,60 @@
         return window.matchMedia('(min-width: 1001px)').matches;
     }
 
+    // Leva a página até "y" (em píxeis de scroll) de forma suave.
+    // Com o ScrollSmoother, mexe diretamente na posição dele a cada imagem
+    // (é a forma mais fiável); se rodares a roda do rato a meio, pára.
+    var scrollTween = null;
+    function scrollToY(y, duration, onDone) {
+        var s = window.ScrollSmoother && ScrollSmoother.get();
+        if (scrollTween) scrollTween.kill();
+
+        if (s) {
+            var pos = { y: s.scrollTop() };
+            scrollTween = gsap.to(pos, {
+                y: y,
+                duration: duration,
+                ease: 'power2.inOut',
+                onUpdate: function () { s.scrollTop(pos.y); },
+                onComplete: onDone,
+                onInterrupt: onDone
+            });
+        } else if (window.ScrollToPlugin) {
+            scrollTween = gsap.to(window, {
+                scrollTo: { y: y, autoKill: true },
+                duration: duration,
+                ease: 'power2.inOut',
+                onComplete: onDone,
+                onInterrupt: onDone
+            });
+        } else {
+            window.scrollTo(0, y);
+            if (onDone) onDone();
+        }
+    }
+
+    // Quem usa a roda do rato ou o dedo "ganha" ao scroll automático
+    ['wheel', 'touchstart'].forEach(function (type) {
+        window.addEventListener(type, function () {
+            if (scrollTween && scrollTween.isActive()) scrollTween.kill();
+        }, { passive: true });
+    });
+
+    // Posição de scroll para pôr uma secção logo abaixo da barra de navegação
+    function sectionY(section) {
+        var navbar = document.querySelector('.navbar');
+        var navH = navbar ? navbar.offsetHeight : 0;
+        var s = window.ScrollSmoother && ScrollSmoother.get();
+        if (s) return s.offset(section, 'top ' + navH + 'px');
+        return section.getBoundingClientRect().top + window.scrollY - navH;
+    }
+
     // Links do menu (#secção): scroll suave feito pelo GSAP.
     // O "scroll-behavior: smooth" do CSS fica desligado (ver style.css, secção 13)
     // porque lutava com o encaixe da montra e deixava o scroll aos solavancos.
     function smoothLinks() {
-        if (!window.ScrollToPlugin) return;
+        if (!window.ScrollToPlugin && !window.ScrollSmoother) return;
         root.classList.add('gsap-scroll');
-
-        var navbar = document.querySelector('.navbar');
 
         document.addEventListener('click', function (e) {
             var link = e.target.closest('a[href^="#"]');
@@ -102,19 +151,18 @@
             if (!section) return;
 
             e.preventDefault();
-
-            var y = id === '#inicio' ? 0 : section;
-            var distance = Math.abs((id === '#inicio' ? 0 : section.getBoundingClientRect().top + window.scrollY) - window.scrollY);
-
-            gsap.to(window, {
-                // Mais longe = um pouco mais de tempo, mas nunca mais de 1,6 s
-                duration: gsap.utils.clamp(0.6, 1.6, distance / 2500),
-                ease: 'power3.inOut',
-                overwrite: 'auto',
-                scrollTo: { y: y, offsetY: navbar ? navbar.offsetHeight : 0, autoKill: true }
-            });
-
             if (history.pushState) history.pushState(null, '', id);
+
+            var y = id === '#inicio' ? 0 : sectionY(section);
+            var s = window.ScrollSmoother && ScrollSmoother.get();
+            var now = s ? s.scrollTop() : window.scrollY;
+
+            // Durante este scroll, a montra do início anda mais depressa.
+            // Mais longe = um pouco mais de tempo, mas nunca mais de 1,6 s.
+            linkScrolling = true;
+            scrollToY(y, gsap.utils.clamp(0.6, 1.6, Math.abs(y - now) / 2500), function () {
+                linkScrolling = false;
+            });
         });
     }
 
@@ -131,23 +179,51 @@
         // o ScrollTrigger voltava a pôr a abertura a correr por cima da montra.)
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             root.classList.remove('anim-wait');
+            // Vídeo de fundo parado (fica a imagem de capa)
+            document.querySelectorAll('.about__bg video').forEach(function (v) {
+                v.removeAttribute('autoplay');
+                v.pause();
+            });
+            restoreScroll();
             return;
         }
 
         // Sem movimento reduzido: tudo animado
         (function () {
+            smoothScroll();       // tem de ser o primeiro (antes de qualquer ScrollTrigger)
             smoothLinks();
             intro();
             showcase();
+            handoff();
+            sideDots();
+            keyboardNav();
             scrollProgress();
+            aboutSection();
             sectionHeaders();
             cards();
             images();
             plans();
             contact();
             footer();
+            restoreScroll();
         })();
     });
+
+
+    // Depois de mudar de idioma a página recarrega: volta ao sítio onde estavas
+    // (o js/idioma.js guarda a posição antes de recarregar)
+    function restoreScroll() {
+        var y = null;
+        try {
+            y = sessionStorage.getItem('bt-scroll');
+            sessionStorage.removeItem('bt-scroll');
+        } catch (e) { /* sem sessionStorage */ }
+        if (!y) return;
+        y = Math.min(Number(y) || 0, ScrollTrigger.maxScroll(window));
+        var s = window.ScrollSmoother && ScrollSmoother.get();
+        if (s) s.scrollTop(y); else window.scrollTo(0, y);
+        ScrollTrigger.update();
+    }
 
 
     /* =====================================================
@@ -193,7 +269,8 @@
             route.setAttribute('mask', 'url(#route-mask)');
         }
 
-        var uiTargets = '.logo, .nav a, .menu-toggle, .hero__buttons .btn, .dots__dot';
+        // (os pontos laterais não entram aqui: só aparecem depois da montra, ver sideDots)
+        var uiTargets = '.logo, .nav a, .nav-tools, .menu-toggle, .hero__buttons .btn';
         startAnim(uiTargets);
 
         var tl = introTL = gsap.timeline({
@@ -213,6 +290,7 @@
         // Barra de navegação
         tl.from('.logo', { x: -24, autoAlpha: 0, duration: 0.6 }, 0)
           .from('.nav a', { y: -12, autoAlpha: 0, stagger: 0.05, duration: 0.5 }, 0.1)
+          .from('.nav-tools', { y: -12, autoAlpha: 0, duration: 0.5 }, 0.4)
           .from('.menu-toggle', { scale: 0.8, autoAlpha: 0, duration: 0.4 }, 0.1);
 
         // Texto do início
@@ -260,9 +338,6 @@
           .from('.phone__bus', { autoAlpha: 0, duration: 0.6 }, 'route+=1.3')
           .from('.phone__info', { y: 40, autoAlpha: 0, duration: 0.7 }, 'route+=0.9');
 
-        // Pontos laterais
-        tl.from('.dots__dot', { x: 20, autoAlpha: 0, stagger: 0.06, duration: 0.4 }, 0.9);
-
         // Os estados iniciais já estão aplicados: pode mostrar a página
         root.classList.remove('anim-wait');
 
@@ -305,6 +380,43 @@
 
         root.classList.add('has-showcase');
 
+        // ---- Luzes e efeitos à volta do telemóvel (criados aqui, só decorativos) ----
+        //  - glow: luz grande atrás do telemóvel, muda de cor em cada ecrã
+        //  - ring: anel de luz que se expande quando o ecrã muda
+        //  - particles: pontinhos de luz a subir
+        //  - glare/sweep: reflexo de vidro e flash que varre o ecrã
+        var fx = document.createElement('div');
+        fx.className = 'phone-fx';
+        fx.setAttribute('aria-hidden', 'true');
+        fx.innerHTML = '<span class="phone-fx__glow"></span><span class="phone-fx__ring"></span><span class="phone-fx__particles"></span>';
+        wrap.insertBefore(fx, wrap.firstChild);
+
+        var glow = fx.querySelector('.phone-fx__glow');
+        var ring = fx.querySelector('.phone-fx__ring');
+        var sparkBox = fx.querySelector('.phone-fx__particles');
+
+        var phoneEl = wrap.querySelector('.phone');
+        var glare = document.createElement('span');
+        glare.className = 'phone__glare';
+        var sweep = document.createElement('span');
+        sweep.className = 'phone__sweep';
+        phoneEl.appendChild(glare);
+        phoneEl.appendChild(sweep);
+
+        // Cor da luz em cada ecrã: mapa, paragens, chegada, alertas, premium
+        var GLOW = [
+            'rgba(56, 189, 248, 0.72)',
+            'rgba(34, 211, 238, 0.72)',
+            'rgba(96, 165, 250, 0.78)',
+            'rgba(251, 191, 36, 0.58)',
+            'rgba(250, 204, 21, 0.62)'
+        ];
+        gsap.set(glow, { '--glow': GLOW[0], opacity: 0.45, scale: 0.85 });
+        gsap.set(ring, { autoAlpha: 0, scale: 0.7 });
+        gsap.set(sweep, { xPercent: -130 });
+        gsap.set(sparkBox, { autoAlpha: 0 });
+        sparks(sparkBox, 16);
+
         var map = document.querySelector('.phone__map');
         var info = document.querySelector('.phone__info');
         var tabBar = document.querySelector('.phone__tabs');
@@ -314,7 +426,6 @@
         var steps = gsap.utils.toArray('.showcase__steps li');
         var stepsBar = document.querySelector('.showcase__bar span');
         var capBox = document.querySelector('.showcase__captions');
-        var dots = document.querySelector('.dots');
         // Os botões mexem-se pela caixa (.hero__buttons) para não estragar o hover deles
         var heroText = gsap.utils.toArray('.hero .badge, .hero__content > p, .hero__buttons, .hero__features li');
 
@@ -350,7 +461,9 @@
         gsap.set(wrap, { transformPerspective: 1200 });
         gsap.set(indicator, { xPercent: 200 });                 // separador "Mapa"
         gsap.set(tabs, { color: function (k) { return k === 2 ? ACCENT : SOFT; } });
-        gsap.set(steps, { color: 'rgba(148, 163, 184, 0.55)' });
+        // Passo ativo: a variável --on vai de 0 a 1 e o CSS mistura as duas cores
+        // do tema (assim a lista acompanha o modo noturno / claro)
+        gsap.set(steps, { '--on': 0 });
 
         // Detalhes de cada ecrã que aparecem depois de ele entrar
         var home = screens[0], line = screens[1], alerts = screens[2], profile = screens[3];
@@ -378,31 +491,11 @@
         gsap.set(profItems, { autoAlpha: 0, y: 14 });
         gsap.set(stars, { scale: 0, rotation: -120, transformOrigin: '50% 50%' });
 
-        // ---- Linha temporal ligada ao scroll ----
+        // ---- Linha temporal da montra ----
+        // Fica em pausa: quem a faz andar é o scroll (ver "Passos" no fim desta função)
         var tl = gsap.timeline({
-            defaults: { ease: 'power2.inOut', duration: 1 },
-            scrollTrigger: {
-                trigger: hero,
-                start: function () { return 'top ' + navbar.offsetHeight; },
-                // Cerca de 4,5 ecrãs de scroll para toda a montra (~0,8 ecrã por funcionalidade)
-                end: function () { return '+=' + Math.round(window.innerHeight * 4.5); },
-                pin: true,
-                // 0.5 s de suavização: acompanha o scroll de perto, sem solavancos
-                scrub: 0.5,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-                fastScrollEnd: true,      // se passares a correr pela montra, ela acaba logo certa
-                // Se começares o scroll antes de a abertura acabar, ela salta
-                // logo para o fim (senão as duas animações lutavam pelo texto)
-                onUpdate: function (self) {
-                    if (self.progress > 0 && introTL && introTL.isActive()) introTL.progress(1);
-                    // Durante a montra, a lista de passos substitui os pontos laterais
-                    if (dots) dots.classList.toggle('is-hidden', self.progress > 0.02 && self.progress < 0.98);
-                }
-                // Sem "snap" (encaixe) de propósito: o scroll é sempre de quem
-                // está a usar o site. Com encaixe, um scroll pequeno era puxado
-                // para trás e parecia que a página não respondia.
-            }
+            paused: true,
+            defaults: { ease: 'power2.inOut', duration: 1 }
         });
         showcaseTL = tl;
 
@@ -447,6 +540,17 @@
           .fromTo(tabBar, { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, immediateRender: false }, 0.9)
           .fromTo(stepsBox, { x: 30, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.6, immediateRender: false }, 1.0);
 
+        // A luz acende por trás do telemóvel enquanto ele chega ao centro,
+        // com um anel e um flash de "boas-vindas", e as partículas aparecem
+        tl.to(glow, { opacity: 1, scale: 1, duration: 1.2, ease: 'sine.inOut' }, 0.15)
+          .to(sparkBox, { autoAlpha: 1, duration: 0.8 }, 0.6)
+          .to(ring, {
+              keyframes: { autoAlpha: [0, 0.85, 0], scale: [0.7, 1.3, 1.9], easeEach: 'none' },
+              duration: 0.95,
+              ease: 'power2.out'
+          }, 1.1)
+          .fromTo(sweep, { xPercent: -130 }, { xPercent: 130, duration: 0.75, ease: 'power2.inOut', immediateRender: false }, 1.1);
+
         // Texto de uma funcionalidade: as letras descem até ao sítio
         function captionIn(i, at) {
             var c = captions[i];
@@ -457,7 +561,7 @@
               .fromTo(c.querySelector('.showcase__text'), { y: -20, autoAlpha: 0 },
                 { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', immediateRender: false }, at + 0.3)
               .to(steps, {
-                  color: function (k) { return k === i ? '#ffffff' : 'rgba(148, 163, 184, 0.55)'; },
+                  '--on': function (k) { return k === i ? 1 : 0; },
                   duration: 0.4
               }, at)
               .to(stepsBar, { scaleY: (i + 1) / 5, duration: 0.6 }, at);
@@ -478,8 +582,17 @@
               .to(c.querySelector('.showcase__text'), { y: 30, autoAlpha: 0, duration: 0.4, ease: 'power2.in' }, at + 0.05);
         }
 
-        // Troca de ecrã dentro do telemóvel
-        function swap(outEls, inEl, tabIndex, at) {
+        // Troca de ecrã dentro do telemóvel (+ luz muda de cor, anel e flash)
+        function swap(outEls, inEl, tabIndex, at, glowIndex) {
+            tl.to(glow, { '--glow': GLOW[glowIndex], scale: 1.08, duration: 0.6, ease: 'sine.inOut' }, at + 0.2)
+              .to(glow, { scale: 1, duration: 0.6, ease: 'sine.inOut' }, at + 0.8)
+              .to(ring, {
+                  keyframes: { autoAlpha: [0, 0.85, 0], scale: [0.7, 1.3, 1.9], easeEach: 'none' },
+                  duration: 0.95,
+                  ease: 'power2.out'
+              }, at + 0.3)
+              .fromTo(sweep, { xPercent: -130 }, { xPercent: 130, duration: 0.75, ease: 'power2.inOut', immediateRender: false }, at + 0.28);
+
             tl.to(outEls, { autoAlpha: 0, yPercent: -6, scale: 0.96, duration: 0.5, ease: 'power2.in' }, at)
               .fromTo(inEl, { autoAlpha: 0, yPercent: 8, scale: 1.04 },
                 { autoAlpha: 1, yPercent: 0, scale: 1, duration: 0.6, ease: 'power3.out', immediateRender: false }, at + 0.35)
@@ -495,7 +608,7 @@
         // Ecrã 2: paragens perto de ti
         var t = 2.2;
         captionOut(0, t);
-        swap([map, info], home, 0, t);
+        swap([map, info], home, 0, t, 1);
         captionIn(1, t + 0.45);
         tl.to(homeItems, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power3.out', stagger: 0.06 }, t + 0.5);
         tl.addLabel('paragens', t + 1.8);
@@ -503,7 +616,7 @@
         // Ecrã 3: previsão de chegada (anel enche, minutos descem, autocarro anda)
         t = 4.4;
         captionOut(1, t);
-        swap(home, line, 1, t);
+        swap(home, line, 1, t, 2);
         captionIn(2, t + 0.45);
         var count = { v: 6 };
         tl.to(lineRing, { drawSVG: '0% 72%', duration: 1.2 }, t + 0.5)
@@ -519,7 +632,7 @@
         // Ecrã 4: alertas (a notificação cai do topo e os interruptores ligam-se)
         t = 6.6;
         captionOut(2, t);
-        swap(line, alerts, 3, t);
+        swap(line, alerts, 3, t, 3);
         captionIn(3, t + 0.45);
         tl.to(alertItems, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power3.out', stagger: 0.07 }, t + 0.45)
           .to(alertPush, { yPercent: 0, autoAlpha: 1, duration: 0.6, ease: 'back.out(1.6)' }, t + 0.7)
@@ -530,7 +643,7 @@
         // Ecrã 5: perfil, favoritos e Premium (as estrelas acendem)
         t = 8.8;
         captionOut(3, t);
-        swap(alerts, profile, 4, t);
+        swap(alerts, profile, 4, t, 4);
         captionIn(4, t + 0.45);
         tl.to(profAvatar, { scale: 1, autoAlpha: 1, duration: 0.5, ease: 'back.out(2)' }, t + 0.45)
           .to(profItems, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.06 }, t + 0.6)
@@ -569,9 +682,346 @@
           }, t + 0.4)
           .to(wrap, { autoAlpha: 0, duration: 0.2, ease: 'none' }, t + 1.1);
 
-        // Pequena pausa com o ecrã limpo antes de a página continuar
-        tl.to({}, { duration: 0.4 }, t + 1.3);
+        // 4) Frase final: o ícone aparece e as letras descem até ao sítio
+        var outro = document.querySelector('.showcase__outro');
+        if (outro) {
+            var outroIcon = outro.querySelector('.showcase__outro-icon');
+            var outroText = outro.querySelector('.showcase__outro-text');
+            var outroSplit = SplitText.create(outro.querySelector('.showcase__outro-title'), { type: 'words,chars' });
+            gsap.set([outroIcon, outroText], { autoAlpha: 0 });
+            gsap.set(outroSplit.chars, { autoAlpha: 0, transformPerspective: 400 });
+
+            tl.fromTo(outroIcon, { scale: 0.4, rotation: -30, autoAlpha: 0 },
+                { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.5, ease: 'back.out(2)', immediateRender: false }, t + 1.0)
+              .fromTo(outroSplit.chars, { y: -70, rotationX: -80, autoAlpha: 0 },
+                { y: 0, rotationX: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out', stagger: 0.02, immediateRender: false }, t + 1.1)
+              .fromTo(outroText, { y: -16, autoAlpha: 0 },
+                { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', immediateRender: false }, t + 1.6);
+        }
+
+        // Pequena pausa antes de a página continuar
+        tl.to({}, { duration: 0.3 }, t + 2.1);
         tl.addLabel('fim');
+
+        // ---- Passos: o scroll escolhe o ecrã, a animação anda sempre à mesma velocidade ----
+        // O início fica preso enquanto fazes scroll. A zona de scroll está dividida
+        // em partes iguais, uma por passo (início, mapa, paragens, chegada, alertas,
+        // premium, saída). Mal entras na parte seguinte, a animação vai até lá
+        // a uma velocidade fixa, quer o scroll seja lento quer seja rápido.
+        var stops = ['inicio', 'mapa', 'paragens', 'chegada', 'alertas', 'premium', 'fim']
+            .map(function (name) { return tl.labels[name]; });
+        var SPEED = 1.7;          // unidades da linha temporal por segundo (~1,3 s por ecrã), sempre igual
+        var FAST_TIME = 1.1;      // só para saltos de links do menu ou depois de saíres do início
+        var last = stops.length - 1;
+        var current = 0;          // passo onde a animação está (ou para onde vai)
+        var playhead = null;      // animação que leva a linha temporal até ao passo
+        var playheadFast = false; // se essa animação é das rápidas
+
+        function goTo(index, fast) {
+            index = gsap.utils.clamp(0, last, index);
+            // Já vai para lá (e à velocidade certa)? Não mexe.
+            if (index === current && playhead && (!fast || playheadFast)) return;
+            current = index;
+            playheadFast = !!fast;
+
+            var target = stops[index];
+            var distance = Math.abs(target - tl.time());
+            if (playhead) playhead.kill();
+            if (distance < 0.001) return;
+
+            var duration = distance / SPEED;
+            if (fast) duration = Math.min(duration, FAST_TIME);
+
+            playhead = tl.tweenTo(target, {
+                duration: duration,
+                ease: 'none'      // ritmo uniforme; cada animação lá dentro já tem a sua suavização
+            });
+        }
+
+        // Distância de scroll da montra: ~0,6 ecrã por passo
+        function stepsLength() { return Math.round(window.innerHeight * 3.6); }
+
+        // Espaço vazio a seguir ao início, do tamanho da montra. Enquanto fazes
+        // scroll por ele, o início fica preso; no fim, "Sobre nós" (que vem a
+        // seguir) sobe por cima do início como uma folha.
+        var spacer = document.createElement('div');
+        spacer.className = 'showcase-spacer';
+        spacer.setAttribute('aria-hidden', 'true');
+        hero.parentNode.insertBefore(spacer, hero.nextSibling);
+        function sizeSpacer() { spacer.style.height = stepsLength() + 'px'; }
+        sizeSpacer();
+        ScrollTrigger.addEventListener('refreshInit', sizeSpacer);
+
+        // O início fica preso desde o topo até "Sobre nós" o tapar por completo
+        ScrollTrigger.create({
+            trigger: hero,
+            start: function () { return 'top ' + navbar.offsetHeight; },
+            endTrigger: '#bustrack',
+            end: function () { return 'top ' + navbar.offsetHeight; },
+            pin: true,
+            pinSpacing: false,      // o espaço já existe (o spacer de cima)
+            anticipatePin: 1
+        });
+
+        // Os passos: o scroll pelo spacer escolhe o ecrã da montra
+        // (começa logo no topo da página e acaba quando o spacer acaba)
+        var savedTime = 0;
+        showcaseST = ScrollTrigger.create({
+            trigger: spacer,
+            start: 0,               // o primeiro pixel de scroll já conta
+            end: 'bottom bottom',
+
+            onUpdate: function (self) {
+                // Se começares o scroll antes de a abertura acabar, ela salta
+                // logo para o fim (senão as duas animações lutavam pelo texto)
+                if (self.progress > 0 && introTL && introTL.isActive()) introTL.progress(1);
+
+                // Em que passo estás? Basta entrar 12% na parte seguinte para avançar
+                // (e o mesmo para voltar atrás), assim um scroll pequeno já conta.
+                var raw = self.progress * (stops.length - 1);
+                var index = self.direction > 0
+                    ? Math.ceil(raw - 0.12)
+                    : Math.floor(raw + 0.12);
+                if (self.progress === 0) index = 0;
+                if (self.progress === 1) index = last;
+                goTo(index, linkScrolling);
+            },
+
+            // Quando o ecrã muda de tamanho, as posições do telemóvel são recalculadas
+            onRefreshInit: function () {
+                savedTime = tl.time();
+                if (playhead) playhead.kill();
+                playhead = null;
+                tl.time(0);
+            },
+            onRefresh: function () {
+                tl.invalidate();
+                tl.time(savedTime);
+            }
+        });
+    }
+
+    // Partículas de luz: pontinhos que nascem por baixo do telemóvel,
+    // sobem devagar e desaparecem, sempre em sítios diferentes
+    function sparks(box, count) {
+        var rand = gsap.utils.random;
+        for (var i = 0; i < count; i++) {
+            (function (dot) {
+                box.appendChild(dot);
+                function loop(first) {
+                    var dur = rand(3.5, 6.5);
+                    var delay = first ? rand(0, 4) : rand(0, 1.5);
+                    gsap.set(dot, { x: rand(-240, 240), y: rand(120, 330), scale: rand(0.4, 1.3), autoAlpha: 0 });
+                    gsap.to(dot, { y: '-=' + rand(280, 520), x: '+=' + rand(-50, 50), duration: dur, delay: delay, ease: 'none', onComplete: loop });
+                    gsap.to(dot, { autoAlpha: rand(0.5, 1), duration: dur / 2, delay: delay, ease: 'sine.inOut', yoyo: true, repeat: 1 });
+                }
+                loop(true);
+            })(document.createElement('i'));
+        }
+    }
+
+    /* =====================================================
+       2b. PASSAGEM PARA A SECÇÃO SEGUINTE (BUSSTRACK)
+       Quando a montra acaba, a secção BussTrack sobe por cima do início
+       (que continua preso): os cantos da folha endireitam, o
+       início escurece e a frase final fica um pouco para trás.
+       Para cima acontece o mesmo, ao contrário.
+       ===================================================== */
+    function handoff() {
+        var hero = document.querySelector('.hero');
+        var next = document.querySelector('#bustrack');   // a secção que vem logo a seguir ao início
+        var navbar = document.querySelector('.navbar');
+        if (!hero || !next || !navbar || !showcaseST) return;
+
+        root.classList.add('has-handoff');
+
+        var shade = document.createElement('div');
+        shade.className = 'hero__shade';
+        hero.appendChild(shade);
+
+        // Só transformações e opacidade (o browser não tem de redesenhar nada).
+        // Os cantos arredondados da folha ficam fixos: animá-los obrigava a
+        // redesenhar a secção inteira (com o vídeo) em cada imagem.
+        gsap.timeline({
+            scrollTrigger: {
+                trigger: next,
+                start: 'top bottom',
+                end: function () { return 'top ' + navbar.offsetHeight; },
+                scrub: true
+            }
+        })
+            .to('.showcase', { yPercent: -10, scale: 0.92, ease: 'none' }, 0)
+            .to(shade, { opacity: 0.7, ease: 'none' }, 0);
+
+        // Quando a secção BussTrack tapa o início por completo, as animações do início
+        // (partículas, mapa, "AO VIVO"...) ficam em pausa; voltam quando regressas
+        var mapSvg = document.querySelector('.phone__svg');
+        function sleepHero(sleep) {
+            root.classList.toggle('hero-asleep', sleep);
+            heroLoops().forEach(function (tw) { tw.paused(sleep); });
+            if (mapSvg && mapSvg.pauseAnimations) {
+                if (sleep) mapSvg.pauseAnimations(); else mapSvg.unpauseAnimations();
+            }
+        }
+        ScrollTrigger.create({
+            trigger: next,
+            start: function () { return 'top ' + navbar.offsetHeight; },
+            onEnter: function () { sleepHero(true); },
+            onLeaveBack: function () { sleepHero(false); }
+        });
+    }
+
+    /* =====================================================
+       2e. PONTOS LATERAIS
+       Não aparecem no início nem durante a montra do telemóvel.
+       Quando a secção BussTrack começa a subir, entram um a um:
+       deslizam da direita e crescem com um pequeno balanço.
+       Se voltares ao início, saem ao contrário.
+       ===================================================== */
+    function sideDots() {
+        var dots = document.querySelector('.dots');
+        var items = gsap.utils.toArray('.dots__dot');
+        var next = document.querySelector('#bustrack');
+        if (!dots || !items.length || !next) return;
+
+        gsap.set(dots, { autoAlpha: 0 });
+
+        function done() { dots.classList.remove('is-revealing'); }
+
+        var tl = gsap.timeline({ paused: true, onComplete: done, onReverseComplete: done })
+            .set(dots, { autoAlpha: 1 })
+            .fromTo(items,
+                { '--pop': 0, '--dx': '28px', opacity: 0 },
+                { '--pop': 1, '--dx': '0px', opacity: 1, duration: 0.55, ease: 'back.out(2.4)', stagger: 0.07 });
+
+        ScrollTrigger.create({
+            trigger: next,
+            start: 'top 85%',
+            // Só aparecem ao descer e só saem ao voltar ao início
+            // (com "onToggle" desapareciam no fim da página)
+            onEnter: function () {
+                dots.classList.add('is-revealing');
+                tl.play();
+            },
+            onLeaveBack: function () {
+                dots.classList.add('is-revealing');
+                tl.reverse();
+            }
+        });
+    }
+
+    // Animações que repetem para sempre no início (partículas e "AO VIVO")
+    function heroLoops() {
+        var targets = gsap.utils.toArray('.phone-fx__particles i, .badge-live');
+        var list = [];
+        targets.forEach(function (el) { list = list.concat(gsap.getTweensOf(el)); });
+        return list;
+    }
+
+    /* =====================================================
+       2d. NAVEGAÇÃO COM AS SETAS (modo apresentação)
+       ↓ / PageDown / Espaço  -> passo seguinte
+       ↑ / PageUp             -> passo anterior
+       Na montra do início, cada passo é um ecrã da app; depois
+       disso, cada passo é uma secção. Funciona também com os
+       comandos de apresentação (enviam PageDown / PageUp).
+       ===================================================== */
+    function keyboardNav() {
+        var navbar = document.querySelector('.navbar');
+        var SECTIONS = ['#bustrack', '#como-funciona', '#funcionalidades', '#planos', '#sobre-nos', '#contactos'];
+        var lastTarget = null;      // para onde mandámos a página da última vez
+        var lastTime = 0;
+
+        function smoother() { return window.ScrollSmoother && ScrollSmoother.get(); }
+        function scrollNow() { var s = smoother(); return s ? s.scrollTop() : window.scrollY; }
+        function navH() { return navbar ? navbar.offsetHeight : 0; }
+
+        // Todas as paragens possíveis, em píxeis de scroll, por ordem
+        function stops() {
+            var list = [0];
+
+            // Passos da montra: o início de cada parte do spacer
+            if (showcaseST) {
+                for (var i = 1; i <= 6; i++) {
+                    list.push(showcaseST.start + (showcaseST.end - showcaseST.start) * i / 6);
+                }
+            }
+
+            // Secções (com o topo logo abaixo da barra de navegação)
+            SECTIONS.forEach(function (id) {
+                var el = document.querySelector(id);
+                if (el) list.push(sectionY(el));
+            });
+
+            var max = ScrollTrigger.maxScroll(window);
+            list.push(max);   // fim da página (rodapé com os contactos)
+            // Nada pode passar do fim da página (o rodapé é mais baixo que o ecrã)
+            return list.map(function (y) { return Math.round(Math.min(y, max)); })
+                .sort(function (a, b) { return a - b; });
+        }
+
+        function goToY(y) {
+            lastTarget = y;
+            lastTime = Date.now();
+            scrollToY(y, 0.9);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
+            var tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+
+            var down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
+            var up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
+            if (!down && !up) return;
+
+            // O Espaço num botão/link continua a carregar nele
+            if (e.key === ' ' && (tag === 'button' || tag === 'a')) return;
+
+            e.preventDefault();
+
+            // Se carregares várias vezes seguidas, conta a partir de onde a página vai,
+            // não de onde ainda está (assim cada tecla avança mesmo um passo)
+            var from = (lastTarget !== null && Date.now() - lastTime < 900) ? lastTarget : scrollNow();
+            var list = stops();
+            var target = null;
+            var i;
+
+            if (down) {
+                for (i = 0; i < list.length; i++) {
+                    if (list[i] > from + 4) { target = list[i]; break; }
+                }
+            } else {
+                for (i = list.length - 1; i >= 0; i--) {
+                    if (list[i] < from - 4) { target = list[i]; break; }
+                }
+            }
+
+            if (target !== null) goToY(target);
+        });
+    }
+
+    /* =====================================================
+       2c. SCROLL SUAVE (ScrollSmoother)
+       O scroll do rato deixa de andar "aos saltos": a página
+       desliza com um pouco de inércia, em todo o site.
+       No telemóvel fica o scroll normal do dedo (já é suave).
+       ===================================================== */
+    function smoothScroll() {
+        if (!window.ScrollSmoother || !document.getElementById('smooth-wrapper')) return;
+        // O "scroll-behavior: smooth" do CSS tem de estar desligado ANTES de o
+        // ScrollSmoother arrancar (senão ele guarda-o e volta a pô-lo, e o scroll
+        // feito por código - setas e links do menu - deixa de funcionar)
+        root.classList.add('gsap-scroll');
+        root.style.scrollBehavior = 'auto';
+        root.classList.add('has-smoother');
+        ScrollSmoother.create({
+            wrapper: '#smooth-wrapper',
+            content: '#smooth-content',
+            smooth: 1,            // segundos que a página leva a "apanhar" o scroll
+            smoothTouch: false,
+            effects: false
+        });
     }
 
     function phoneTilt() {
@@ -584,26 +1034,44 @@
 
         gsap.set(phone, { transformPerspective: 1000 });
 
-        var rotY = gsap.quickTo(phone, 'rotationY', { duration: 0.6, ease: 'power3' });
-        var rotX = gsap.quickTo(phone, 'rotationX', { duration: 0.6, ease: 'power3' });
+        // O telemóvel inclina-se para o rato (também durante a montra:
+        // esta inclinação soma-se ao movimento do scroll, que é feito na caixa de fora)
+        var rotY = gsap.quickTo(phone, 'rotationY', { duration: 0.7, ease: 'power3' });
+        var rotX = gsap.quickTo(phone, 'rotationX', { duration: 0.7, ease: 'power3' });
+
+        // Reflexo de vidro no ecrã: desliza para o lado contrário ao rato
+        var glare = phone.querySelector('.phone__glare');
+        var glareX = glare ? gsap.quickTo(glare, 'xPercent', { duration: 0.8, ease: 'power3' }) : null;
+
+        // Foco de luz no fundo do início, que segue o rato
+        var spot = document.createElement('div');
+        spot.className = 'hero__spotlight';
+        spot.setAttribute('aria-hidden', 'true');
+        hero.appendChild(spot);
+        gsap.set(spot, { x: hero.clientWidth * 0.7, y: hero.clientHeight * 0.4, autoAlpha: 0 });
+        var spotX = gsap.quickTo(spot, 'x', { duration: 0.9, ease: 'power3' });
+        var spotY = gsap.quickTo(spot, 'y', { duration: 0.9, ease: 'power3' });
 
         // Posição do rato no ecrã (-0.5 a 0.5) -> graus de inclinação
         var toDeg = gsap.utils.mapRange(-0.5, 0.5, -9, 9);
 
         function onMove(e) {
-            // Durante a montra o telemóvel já se mexe com o scroll: fica direito
-            if (showcaseTL && showcaseTL.scrollTrigger && showcaseTL.scrollTrigger.progress > 0.01) {
-                rotY(0); rotX(0);
-                return;
-            }
             var x = e.clientX / window.innerWidth - 0.5;
             var y = e.clientY / window.innerHeight - 0.5;
             rotY(toDeg(x));
             rotX(-toDeg(y));
+            if (glareX) glareX(-x * 40);
+
+            var r = hero.getBoundingClientRect();
+            spotX(e.clientX - r.left);
+            spotY(e.clientY - r.top);
+            gsap.to(spot, { autoAlpha: 1, duration: 0.6, overwrite: 'auto' });
         }
 
         function onLeave() {
             rotY(0); rotX(0);
+            if (glareX) glareX(0);
+            gsap.to(spot, { autoAlpha: 0, duration: 0.6, overwrite: 'auto' });
         }
 
         hero.addEventListener('mousemove', onMove);
@@ -652,7 +1120,7 @@
             if (button) startAnim(button);
 
             var tl = gsap.timeline({
-                scrollTrigger: { trigger: box, start: 'top 82%', once: true },
+                scrollTrigger: { trigger: box, start: 'top 92%', once: true },
                 onComplete: function () {
                     split.revert();
                     if (button) endAnim(button);
@@ -686,7 +1154,7 @@
         gsap.set(all, { autoAlpha: 0, y: 50 });
 
         ScrollTrigger.batch(all, {
-            start: 'top 88%',
+            start: 'top 96%',
             once: true,
             onEnter: function (batch) {
                 startAnim(batch);
@@ -719,6 +1187,66 @@
 
 
     /* =====================================================
+       5b. SOBRE NÓS (página de chamada)
+       - A foto do autocarro afasta-se devagar enquanto a secção passa.
+       - Quando a secção chega: a etiqueta aproxima as letras, a frase
+         sobe de dentro de uma "janela" e o botão aparece suavemente.
+       - O efeito do botão ao passar o rato é só CSS (sobe um pouco).
+       ===================================================== */
+    function aboutSection() {
+        var sec = document.querySelector('.about');
+        if (!sec) return;
+
+        var img = sec.querySelector('.about__bg video, .about__bg img');
+        var video = sec.querySelector('.about__bg video');
+
+        // O vídeo só toca quando a secção está à vista (poupa bateria e processador)
+        if (video) {
+            var videoST = ScrollTrigger.create({
+                trigger: sec,
+                start: 'top bottom',
+                end: 'bottom top',
+                onToggle: function (self) {
+                    if (self.isActive) {
+                        var p = video.play();
+                        if (p && p.catch) p.catch(function () {});
+                    } else {
+                        video.pause();
+                    }
+                }
+            });
+            // Ao abrir a página (no topo) a secção ainda não está à vista: fica em pausa
+            if (!videoST.isActive) video.pause();
+        }
+        var eyebrow = sec.querySelector('.about__eyebrow');
+        var title = sec.querySelector('.about__title');
+        var cta = sec.querySelector('.about__cta');   // caixa do botão (o hover fica no CSS)
+
+        // Fundo: começa mais perto e vai-se afastando (efeito de câmara)
+        if (img) {
+            gsap.fromTo(img, { scale: 1.22, yPercent: -3 }, {
+                scale: 1.05,
+                yPercent: 3,
+                ease: 'none',
+                scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true }
+            });
+        }
+
+        // Entrada do conteúdo (e saída ao contrário se voltares para cima)
+        gsap.timeline({
+            scrollTrigger: { trigger: sec, start: 'top 55%', toggleActions: 'play none none reverse' }
+        })
+            .fromTo(eyebrow, { y: 20, autoAlpha: 0, letterSpacing: '12px' },
+                { y: 0, autoAlpha: 1, letterSpacing: '3px', duration: 0.8 }, 0)
+            .fromTo(title, { y: 50, autoAlpha: 0, clipPath: 'inset(0% 0% 100% 0%)' },
+                { y: 0, autoAlpha: 1, clipPath: 'inset(-20% -5% -20% -5%)', duration: 1.1, ease: 'power4.out' }, 0.1)
+            // O botão só aparece de mansinho, sem saltos
+            .fromTo(cta, { y: 16, autoAlpha: 0 },
+                { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, 0.5);
+    }
+
+
+    /* =====================================================
        6. IMAGENS
        Abrem como uma cortina (do lado de fora para dentro)
        e depois mexem-se um pouco mais devagar que o scroll.
@@ -735,7 +1263,7 @@
                 : 'inset(0% 100% 0% 0% round 16px)';
             var shown = 'inset(0% 0% 0% 0% round 16px)';
 
-            gsap.timeline({ scrollTrigger: { trigger: media, start: 'top 80%', once: true } })
+            gsap.timeline({ scrollTrigger: { trigger: media, start: 'top 92%', once: true } })
                 .fromTo(media, { clipPath: hidden }, { clipPath: shown, duration: 1.3, ease: 'power4.inOut' }, 0)
                 .fromTo(img, { scale: 1.35 }, { scale: 1.12, duration: 1.6 }, 0);
 
@@ -761,7 +1289,7 @@
         startAnim(cardsEls.concat(buttons));
 
         var tl = gsap.timeline({
-            scrollTrigger: { trigger: '.plans', start: 'top 80%', once: true },
+            scrollTrigger: { trigger: '.plans', start: 'top 90%', once: true },
             onComplete: function () {
                 endAnim(cardsEls.concat(buttons));
                 gsap.set('.plan__features li', { clearProps: 'transform,opacity,visibility' });
@@ -833,7 +1361,7 @@
         if (!card) return;
 
         gsap.timeline({
-            scrollTrigger: { trigger: card, start: 'top 82%', once: true },
+            scrollTrigger: { trigger: card, start: 'top 92%', once: true },
             onComplete: function () {
                 gsap.set(card.querySelectorAll('*'), { clearProps: 'transform,opacity,visibility' });
                 gsap.set(card, { clearProps: 'transform,opacity,visibility' });
@@ -861,7 +1389,7 @@
         if (!document.querySelector('.footer')) return;
 
         gsap.timeline({
-            scrollTrigger: { trigger: '.footer', start: 'top 92%', once: true },
+            scrollTrigger: { trigger: '.footer', start: 'top 98%', once: true },
             onComplete: function () {
                 gsap.set('.footer__col, .footer__region, .footer__bottom', { clearProps: 'transform,opacity,visibility' });
             }

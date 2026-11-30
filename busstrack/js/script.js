@@ -108,7 +108,8 @@
     function setOpen(open) {
         menu.classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+        var t = window.BT_t || function (s) { return s; };
+        toggle.setAttribute('aria-label', t(open ? 'Fechar menu' : 'Abrir menu'));
     }
 
     toggle.addEventListener('click', function () {
@@ -161,7 +162,6 @@
         '.stack > .card',
         '.plans > .plan',
         '.split__media',
-        '#sobre-nos .split__text',
         '.contact-card'
     ].join(',');
 

@@ -15,6 +15,8 @@
    9. Secção: Planos
   10. Rodapé
   11. Responsivo
+  12-15. Animações GSAP (montra, scroll suave, efeitos)
+  16. Tema (noturno e claro) e idioma
    ========================================================= */
 
 
@@ -548,14 +550,27 @@ section[id] {
     transform: translateY(-50%);
 }
 
+/* O tamanho do ponto vem de variáveis:
+   --s   = hover / secção atual (CSS)
+   --pop = entrada animada (GSAP, 0 -> 1)
+   --dx  = deslize da direita na entrada (GSAP) */
 .dots__dot {
+    --s: 1;
+    --pop: 1;
+    --dx: 0px;
     position: relative;
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background-color: #94a3b8;
     box-shadow: 0 0 0 1px rgba(11, 27, 42, 0.35);
+    transform: translateX(var(--dx)) scale(calc(var(--s) * var(--pop)));
     transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+
+/* Durante a entrada/saída animada, o GSAP controla o movimento sozinho */
+.dots.is-revealing .dots__dot {
+    transition: background-color 0.2s, box-shadow 0.2s;
 }
 
 /* Área de clique maior que o ponto */
@@ -587,7 +602,7 @@ section[id] {
 .dots__dot:hover,
 .dots__dot:focus-visible {
     background-color: var(--color-accent);
-    transform: scale(1.35);
+    --s: 1.35;
 }
 
 .dots__dot:hover::before,
@@ -601,7 +616,7 @@ section[id] {
     box-shadow:
         0 0 0 4px rgba(56, 189, 248, 0.25),
         0 0 14px rgba(56, 189, 248, 0.9);
-    transform: scale(1.45);
+    --s: 1.45;
 }
 
 
@@ -906,20 +921,150 @@ section[id] {
 /* =========================================================
    7. SECÇÃO: SOBRE NÓS
    ========================================================= */
-/* A imagem avança para a esquerda, para lá da margem do .container.
-   --image-bleed: 0 = alinhada com o conteúdo, 1 = encosta ao limite do ecrã. */
-#sobre-nos {
-    --image-bleed: 0.7;
+/* Página de chamada em tons claros: foto do autocarro clareada e
+   azulada em ecrã inteiro, a grelha do site, uma frase grande e um botão. */
+.about {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - var(--navbar-height));
+    padding: var(--space-xl) 0;
+    overflow: hidden;
+    background-color: #dcecfb;          /* azul muito claro: dá o tom à foto */
+    color: var(--color-dark);
+    text-align: center;
 }
 
-#sobre-nos .split__media {
-    flex: 1;
-    margin-left: calc(-1 * var(--image-bleed) * (max(100vw - var(--container-width), 0px) / 2 + var(--space-md)));
+/* Foto de fundo (mexida pelo GSAP: aproxima-se ao fazer scroll) */
+.about__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
 }
 
-/* Largura fixa do texto para não se mexer quando a imagem cresce */
-#sobre-nos .split__text {
-    flex: 0 0 calc((100% - 72px) * 0.475);
+/* Vídeo do autocarro visto de cima (já é muito claro: não precisa de filtros) */
+.about__bg video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    transform: scale(1.1);
+    will-change: transform;
+}
+
+/* Véu branco (para o texto se ler bem) + grelha suave */
+.about::before,
+.about::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.about::before {
+    background:
+        radial-gradient(ellipse 60% 45% at 50% 50%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.25) 70%, transparent 100%),
+        linear-gradient(180deg, rgba(238, 245, 255, 0.55) 0%, rgba(238, 245, 255, 0) 40%, rgba(238, 245, 255, 0.7) 100%);
+}
+
+.about::after {
+    background-image:
+        linear-gradient(rgba(0, 107, 145, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 107, 145, 0.08) 1px, transparent 1px);
+    background-size: 50px 50px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+}
+
+.about__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+}
+
+.about__eyebrow {
+    padding: 8px 18px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(0, 180, 216, 0.35);
+    border-radius: var(--radius-pill);
+    color: var(--color-accent-2);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.about__title {
+    max-width: 980px;
+    font-size: clamp(36px, 6vw, 80px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    color: var(--color-dark);
+}
+
+/* "PrimeTech Corporate" em gradiente azul (um pouco mais escuro, para se ler no claro) */
+.about__title span {
+    background: linear-gradient(90deg, #0284c7 0%, var(--color-accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+}
+
+/* Botão: azul-escuro do site, sem brilhos. Ao passar o rato só sobe
+   um pouco e a seta avança. */
+.about__cta {
+    margin-top: 8px;
+}
+
+.about__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 32px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-dark);
+    color: var(--color-white);
+    font-size: 18px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(11, 27, 42, 0.18);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.about__btn:hover,
+.about__btn:focus-visible {
+    background-color: #102b40;
+    box-shadow: 0 12px 28px rgba(11, 27, 42, 0.24);
+    transform: translateY(-3px);
+}
+
+.about__btn-arrow {
+    display: inline-block;
+    color: var(--color-accent);
+    transition: transform 0.25s ease;
+}
+
+.about__btn:hover .about__btn-arrow,
+.about__btn:focus-visible .about__btn-arrow {
+    transform: translateX(5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about__btn,
+    .about__btn-arrow { transition: none; }
+}
+
+@media (max-width: 700px) {
+    .about__btn {
+        padding: 16px 26px;
+        font-size: 16px;
+    }
 }
 
 
@@ -1046,118 +1191,6 @@ section[id] {
 
 
 /* =========================================================
-   9b. SECÇÃO: CONTACTOS
-   ========================================================= */
-.contact-card {
-    max-width: 670px;
-    margin: 0 auto;
-    padding: 40px;
-    background-color: var(--color-white);
-    border: 1px solid #dbe7f7;
-    border-radius: 24px;
-    box-shadow: 0 6px 24px rgba(11, 27, 42, 0.08);
-    text-align: center;
-}
-
-.contact-card__logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 64px;
-    margin-bottom: var(--space-sm);
-    border-radius: 16px;
-    background-color: var(--color-dark);
-    color: var(--color-accent-2);
-    font-size: 30px;
-}
-
-.contact-card__name {
-    font-size: 24px;
-    line-height: 1.3;
-}
-
-.contact-card__country {
-    margin: 4px 0 var(--space-lg);
-    color: var(--color-text-muted);
-    font-size: 17px;
-}
-
-.tag {
-    display: inline-block;
-    margin-left: 4px;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background-color: #e8eef7;
-    color: var(--color-text-muted);
-    font-size: 11px;
-    font-weight: 600;
-    vertical-align: middle;
-}
-
-.contact-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-bottom: var(--space-lg);
-    text-align: left;
-}
-
-.contact-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 18px;
-    background-color: #eef5ff;
-    border: 1px solid #dbe7f7;
-    border-radius: 12px;
-}
-
-.contact-item__icon {
-    flex-shrink: 0;
-    font-size: 24px;
-    color: var(--color-accent-2);
-}
-
-.contact-item__label {
-    display: block;
-    font-size: 12px;
-    color: var(--color-text-muted);
-}
-
-.contact-item__value {
-    display: block;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--color-text);
-}
-
-a.contact-item__value:hover {
-    color: var(--color-accent-2);
-}
-
-/* Aviso amarelo */
-.notice {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 14px 18px;
-    background-color: #fffbe6;
-    border: 1px solid #fdeeb0;
-    border-radius: 12px;
-    color: #b45309;
-    font-size: 14px;
-    text-align: left;
-}
-
-.notice .icon {
-    flex-shrink: 0;
-    font-size: 18px;
-}
-
-
-/* =========================================================
   10. RODAPÉ
    ========================================================= */
 /* Rodapé claro em colunas: títulos a negrito, links em cinzento
@@ -1184,21 +1217,81 @@ a.contact-item__value:hover {
     color: var(--color-text);
 }
 
-/* --- Parte de cima: colunas + país --- */
+/* --- Parte de cima: marca à esquerda + colunas de links e contactos --- */
 .footer__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-lg);
+    display: grid;
+    grid-template-columns: minmax(220px, 1.1fr) 3fr;
+    align-items: start;
+    gap: var(--space-xl);
     padding: var(--space-xl) 0 var(--space-lg);
     border-top: 1px solid var(--color-border);
 }
 
 .footer__columns {
-    flex: 1;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-lg) var(--space-md);
+}
+
+/* Marca: logótipo, frase curta e país */
+.footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 300px;
+}
+
+.footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-text);
+}
+
+.footer__logo-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: var(--color-dark);
+    color: var(--color-accent);
+    font-size: 22px;
+}
+
+.footer__logo-name {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.footer__about {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Coluna dos contactos: ícone + texto */
+.footer__contacts li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.footer__contacts li + li {
+    margin-top: 14px;
+}
+
+.footer__contacts .icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 17px;
+    color: var(--color-accent-2);
+}
+
+.footer__contacts a {
+    font-weight: 500;
+    overflow-wrap: anywhere;      /* o email não sai da coluna em ecrãs estreitos */
 }
 
 .footer__title {
@@ -1249,11 +1342,15 @@ a.contact-item__value:hover {
     gap: 12px 28px;
 }
 
-/* Tablet: duas colunas de links, país por baixo */
+/* Tablet: marca em cima, duas colunas de links por baixo */
 @media (max-width: 1000px) {
     .footer__top {
-        flex-direction: column;
+        grid-template-columns: 1fr;
         gap: var(--space-lg);
+    }
+
+    .footer__brand {
+        max-width: 520px;
     }
 
     .footer__columns {
@@ -1274,6 +1371,11 @@ a.contact-item__value:hover {
 
     .footer__links li + li {
         margin-top: 10px;
+    }
+
+    /* No telemóvel os contactos ocupam a largura toda (o email cabe numa linha) */
+    .footer__col:last-child {
+        grid-column: 1 / -1;
     }
 
     .footer__bottom {
@@ -1334,16 +1436,9 @@ a.contact-item__value:hover {
     }
 
     .split__media,
-    .split__text,
-    #sobre-nos .split__media,
-    #sobre-nos .split__text {
+    .split__text {
         width: 100%;
         flex: none;
-    }
-
-    /* Em ecrãs pequenos a imagem volta a ficar dentro das margens */
-    #sobre-nos .split__media {
-        margin-left: 0;
     }
 
 
@@ -1524,10 +1619,6 @@ a.contact-item__value:hover {
 
     .plan__value {
         font-size: 40px;
-    }
-
-    .contact-card {
-        padding: 28px 20px;
     }
 
     /* Pontos laterais mais pequenos e junto à borda */
@@ -2259,8 +2350,10 @@ html.gsap-scroll {
 }
 
 .showcase__steps li {
+    --on: 0;                 /* 0 = passo apagado, 1 = passo atual (mexido pelo GSAP) */
     padding: 9px 0;
     color: rgba(148, 163, 184, 0.55);
+    color: color-mix(in srgb, var(--step-on) calc(var(--on) * 100%), var(--step-off));
     font-size: 15px;
     font-weight: 600;
 }
@@ -2294,5 +2387,736 @@ html.gsap-scroll {
 
     .showcase__steps {
         display: none;
+    }
+}
+
+/* Frase final da montra (aparece depois de o telemóvel sair) */
+.showcase__outro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 0 var(--space-md);
+    text-align: center;
+}
+
+.showcase__outro-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background-color: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--color-accent);
+    font-size: 32px;
+    box-shadow: 0 0 40px rgba(56, 189, 248, 0.25);
+}
+
+.showcase__outro-title {
+    max-width: 900px;
+    color: var(--color-white);
+    font-size: clamp(34px, 5.2vw, 68px);
+    font-weight: 800;
+    line-height: 1.08;
+}
+
+.showcase__outro-title span {
+    color: var(--color-accent);
+}
+
+.showcase__outro-text {
+    color: var(--color-text-soft);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+
+/* =========================================================
+  14. SCROLL SUAVE E PASSAGEM PARA A SECÇÃO BUSSTRACK
+   ========================================================= */
+
+/* Com o ScrollSmoother, o conteúdo está dentro de #smooth-wrapper
+   (que fica fixo no ecrã): o espaço da barra de navegação passa
+   do body para o conteúdo */
+.has-smoother body {
+    padding-top: 0;
+}
+
+.has-smoother #smooth-content {
+    padding-top: var(--navbar-height);
+}
+
+/* A secção BussTrack sobe por cima do início como uma folha */
+.has-handoff #bustrack {
+    position: relative;
+    z-index: 2;
+    border-radius: 32px 32px 0 0;
+    border-top: 1px solid rgba(56, 189, 248, 0.4);   /* aresta de luz da "folha" */
+    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.45), 0 -2px 30px rgba(56, 189, 248, 0.18);
+}
+
+/* Véu escuro por cima do início enquanto fica para trás */
+.hero__shade {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background-color: #050c14;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Tablet e telemóvel: com a montra, o início tem a altura exata do ecrã
+   (assim "Sobre nós" chega mal a montra acaba, sem scroll "morto") */
+@media (max-width: 1000px) {
+    .has-showcase .hero {
+        align-items: flex-start;
+        height: calc(100vh - var(--navbar-height));
+        min-height: 0;
+    }
+}
+
+
+/* =========================================================
+  15. LUZES E EFEITOS DA MONTRA
+   Elementos criados pelo js/animacoes.js (só decorativos).
+   ========================================================= */
+
+/* Com a montra, a sombra preta grande do telemóvel dá lugar a uma
+   sombra mais curta e a um contorno de luz azul */
+.has-showcase .phone {
+    box-shadow:
+        0 0 0 1px rgba(125, 211, 252, 0.18),
+        0 0 40px rgba(56, 189, 248, 0.28),
+        0 30px 70px rgba(0, 0, 0, 0.55);
+}
+
+/* Camada atrás do telemóvel */
+.phone-fx {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Luz grande atrás do telemóvel (a cor vem de --glow e muda em cada ecrã) */
+.phone-fx__glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 820px;
+    height: 820px;
+    margin: -410px 0 0 -410px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--glow, rgba(56, 189, 248, 0.5)) 0%, transparent 62%);
+    will-change: transform, opacity;
+}
+
+/* Anel de luz que se expande quando o ecrã muda */
+.phone-fx__ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 420px;
+    height: 420px;
+    margin: -210px 0 0 -210px;
+    border: 2px solid rgba(125, 211, 252, 0.75);
+    border-radius: 50%;
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.5), inset 0 0 30px rgba(56, 189, 248, 0.35);
+    will-change: transform, opacity;
+}
+
+/* Partículas: pontinhos de luz a subir */
+.phone-fx__particles {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+}
+
+.phone-fx__particles i {
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #bae6fd;
+    box-shadow: 0 0 8px 2px rgba(56, 189, 248, 0.85);
+    will-change: transform, opacity;
+}
+
+/* Reflexo de vidro no ecrã (segue o rato) */
+.phone__glare {
+    position: absolute;
+    inset: -20%;
+    z-index: 27;
+    pointer-events: none;
+    background: linear-gradient(115deg,
+        transparent 38%,
+        rgba(255, 255, 255, 0.07) 46%,
+        rgba(255, 255, 255, 0.015) 54%,
+        transparent 62%);
+}
+
+/* Flash que varre o ecrã quando a app muda de ecrã */
+.phone__sweep {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 28;
+    width: 100%;
+    pointer-events: none;
+    background: linear-gradient(105deg,
+        transparent 35%,
+        rgba(186, 230, 253, 0.3) 50%,
+        transparent 65%);
+    will-change: transform;
+}
+
+/* Foco de luz no fundo do início, segue o rato (só no computador) */
+.hero__spotlight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 900px;
+    height: 900px;
+    margin: -450px 0 0 -450px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 60%);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+/* Fluidez: quando a secção BussTrack tapa o início, as animações do início param
+   (o js/animacoes.js põe a classe .hero-asleep) */
+.hero-asleep .phone__route,
+.hero-asleep .phone__progress span {
+    animation-play-state: paused;
+}
+
+/* Na passagem para o "Sobre nós", a frase final e o véu escuro mexem-se
+   numa camada própria (sem redesenhar) */
+.has-handoff .showcase,
+.has-handoff .hero__shade {
+    will-change: transform, opacity;
+}
+
+
+/* =========================================================
+  16. TEMA (NOTURNO / CLARO) E IDIOMA
+   O tema é o atributo data-theme do <html>:
+     - "dark"  (modo noturno, o de origem): o site todo escuro,
+                menos o "Sobre nós", que é sempre claro;
+     - "light" (modo claro): o site todo claro.
+   O js/tema.js troca o atributo; o js/idioma.js trata do idioma.
+   ========================================================= */
+
+/* Cores que mudam com o tema */
+:root {
+    --step-on:  #ffffff;                    /* passo atual da montra */
+    --step-off: rgba(148, 163, 184, 0.55);  /* outros passos */
+    --shade-color: #050c14;                 /* véu por cima do início quando a secção seguinte sobe */
+}
+
+/* --- Botões na barra de cima ------------------------------ */
+/* Computador: menu e botões ficam juntos à direita */
+@media (min-width: 1001px) {
+    .nav {
+        margin-left: auto;
+        padding-left: 24px;      /* nunca encosta ao logótipo */
+    }
+}
+
+.nav-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 22px;
+    flex-shrink: 0;
+}
+
+.theme-toggle,
+.lang__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--color-text-light);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.theme-toggle {
+    position: relative;
+    width: 38px;
+    overflow: hidden;
+    font-size: 18px;
+}
+
+.lang__btn {
+    padding: 0 10px;
+}
+
+.lang__btn .icon { font-size: 16px; }
+.lang__btn .lang__chevron { font-size: 14px; transition: transform 0.2s; }
+.lang.is-open .lang__chevron { transform: rotate(180deg); }
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible,
+.lang__btn:hover,
+.lang__btn:focus-visible,
+.lang.is-open .lang__btn {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+/* Sol e lua no mesmo sítio: um roda para dentro, o outro para fora */
+.theme-toggle .icon {
+    position: absolute;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s;
+}
+
+.theme-toggle__moon { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+[data-theme="light"] .theme-toggle__sun  { opacity: 0; transform: rotate(90deg) scale(0.4); }
+[data-theme="light"] .theme-toggle__moon { opacity: 1; transform: none; }
+
+/* Menu dos idiomas */
+.lang {
+    position: relative;
+}
+
+.lang__menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 5;
+    min-width: 170px;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    background-color: var(--color-dark);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+
+.lang.is-open .lang__menu {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+}
+
+.lang__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--color-text-light);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lang__option:hover,
+.lang__option:focus-visible {
+    background-color: rgba(56, 189, 248, 0.1);
+    color: var(--color-white);
+    outline: none;
+}
+
+.lang__code {
+    display: inline-flex;
+    justify-content: center;
+    width: 30px;
+    padding: 2px 0;
+    border-radius: 6px;
+    background-color: rgba(148, 163, 184, 0.15);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.lang__option[aria-checked="true"] {
+    color: var(--color-accent);
+}
+
+.lang__option[aria-checked="true"] .lang__code {
+    background-color: var(--color-accent);
+    color: var(--color-dark);
+}
+
+/* Ao mudar de idioma a página desvanece antes de recarregar */
+.is-switching-lang body {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+/* Portátil pequeno: menos espaço entre os links para caber tudo */
+@media (min-width: 1001px) and (max-width: 1240px) {
+    .navbar { padding: 0 32px; }
+    .nav { gap: 15px; }
+    .nav a { font-size: 13.5px; }
+    .nav-tools { margin-left: 16px; }
+    .logo__by { display: none; }        /* "by PrimeTech" sai para caber o menu */
+}
+
+@media (max-width: 1000px) {
+    .nav-tools { margin-left: 12px; }
+}
+
+/* Telemóvel: os botões ficam ao lado do botão do menu */
+@media (max-width: 700px) {
+    .nav-tools {
+        margin-left: auto;
+        margin-right: 8px;
+        gap: 6px;
+    }
+
+    .theme-toggle,
+    .lang__btn { height: 44px; }
+    .theme-toggle { width: 44px; }
+    .lang__btn { padding: 0 10px; }
+    .lang__btn .lang__chevron { display: none; }
+}
+
+@media (max-width: 360px) {
+    .logo__name { font-size: 18px; }
+    .lang__btn .icon:first-child { display: none; }
+}
+
+/* Troca de tema com desvanecer (o js/tema.js usa a View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.45s;
+}
+
+
+/* --- MODO NOTURNO: as secções que eram claras ficam escuras ---- */
+[data-theme="dark"] body {
+    background-color: var(--color-dark);
+}
+
+[data-theme="dark"] .section--alt {
+    background-color: var(--color-darker);
+    color: var(--color-white);
+}
+
+[data-theme="dark"] .section--light {
+    background-color: #0d2133;
+    color: var(--color-white);
+}
+
+[data-theme="dark"] .section--alt .section-lead,
+[data-theme="dark"] .section--light .section-lead {
+    color: var(--color-text-soft);
+}
+
+[data-theme="dark"] .card--tinted {
+    background-color: var(--color-panel);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    box-shadow: none;
+    color: var(--color-white);
+}
+
+[data-theme="dark"] .card--outline {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+[data-theme="dark"] .card--tinted p,
+[data-theme="dark"] .card--outline p {
+    color: var(--color-text-light);
+}
+
+[data-theme="dark"] .card__icon {
+    background-color: rgba(56, 189, 248, 0.14);
+    color: var(--color-accent);
+}
+
+@media (hover: hover) {
+    [data-theme="dark"] .card--tinted:hover  { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4); border-color: var(--color-accent-2); }
+    [data-theme="dark"] .card--outline:hover { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4); border-color: rgba(56, 189, 248, 0.5); }
+}
+
+/* Rodapé escuro */
+[data-theme="dark"] .footer {
+    background-color: var(--color-darker);
+    color: var(--color-text-soft);
+}
+
+[data-theme="dark"] .footer a:hover,
+[data-theme="dark"] .footer a:focus-visible,
+[data-theme="dark"] .footer__logo,
+[data-theme="dark"] .footer__title {
+    color: var(--color-white);
+}
+
+[data-theme="dark"] .footer__top,
+[data-theme="dark"] .footer__bottom {
+    border-color: rgba(148, 163, 184, 0.16);
+}
+
+[data-theme="dark"] .footer__logo-icon {
+    background-color: var(--color-panel);
+}
+
+[data-theme="dark"] .footer__contacts .icon {
+    color: var(--color-accent);
+}
+
+
+/* --- MODO CLARO: as partes escuras ficam claras ---------------- */
+[data-theme="light"] {
+    --step-on:  #0b1b2a;
+    --step-off: rgba(100, 116, 139, 0.6);
+    --shade-color: #dfe8f1;
+}
+
+html[data-theme="light"]::-webkit-scrollbar-track {
+    background-color: #e2e8f0;
+}
+
+html[data-theme="light"]::-webkit-scrollbar-thumb {
+    border-color: #e2e8f0;
+}
+
+/* Barra de navegação */
+[data-theme="light"] .navbar {
+    background-color: #ffffff;
+    color: var(--color-dark);
+    box-shadow: 0 1px 0 rgba(11, 27, 42, 0.08);
+}
+
+[data-theme="light"] .navbar.is-scrolled {
+    box-shadow: 0 6px 24px rgba(11, 27, 42, 0.1);
+}
+
+[data-theme="light"] .navbar::before,
+[data-theme="light"] .hero::before {
+    background-image:
+        linear-gradient(rgba(2, 132, 199, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(2, 132, 199, 0.07) 1px, transparent 1px);
+}
+
+[data-theme="light"] .logo__icon,
+[data-theme="light"] .nav a:hover,
+[data-theme="light"] .nav a.active {
+    color: #0284c7;
+}
+
+[data-theme="light"] .nav a { color: #475569; }
+[data-theme="light"] .logo__by { color: #64748b; }
+
+[data-theme="light"] .theme-toggle,
+[data-theme="light"] .lang__btn {
+    border-color: rgba(11, 27, 42, 0.14);
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+[data-theme="light"] .theme-toggle:hover,
+[data-theme="light"] .theme-toggle:focus-visible,
+[data-theme="light"] .lang__btn:hover,
+[data-theme="light"] .lang__btn:focus-visible,
+[data-theme="light"] .lang.is-open .lang__btn {
+    border-color: #0284c7;
+    color: #0284c7;
+}
+
+[data-theme="light"] .lang__menu {
+    border-color: rgba(11, 27, 42, 0.1);
+    background-color: #ffffff;
+    box-shadow: 0 18px 40px rgba(11, 27, 42, 0.14);
+}
+
+[data-theme="light"] .lang__option { color: #334155; }
+[data-theme="light"] .lang__option:hover,
+[data-theme="light"] .lang__option:focus-visible { background-color: #f1f5f9; color: var(--color-dark); }
+[data-theme="light"] .lang__option[aria-checked="true"] { color: #0284c7; }
+[data-theme="light"] .lang__code { background-color: #e2e8f0; }
+[data-theme="light"] .lang__option[aria-checked="true"] .lang__code { background-color: #0284c7; color: #ffffff; }
+
+/* Início: a mesma foto, com um véu branco por cima */
+[data-theme="light"] .hero {
+    color: var(--color-dark);
+    background:
+        linear-gradient(90deg,
+            rgba(248, 251, 255, 0.95) 0%,
+            rgba(248, 251, 255, 0.80) 50%,
+            rgba(248, 251, 255, 0.58) 100%),
+        var(--hero-image) center 75% / cover no-repeat,
+        #f8fbff;
+}
+
+[data-theme="light"] .hero h1 span,
+[data-theme="light"] .hero__features li::before,
+[data-theme="light"] .showcase__num,
+[data-theme="light"] .showcase__outro-title span {
+    color: #0284c7;
+}
+
+[data-theme="light"] .hero__content > p,
+[data-theme="light"] .showcase__text {
+    color: #475569;
+}
+
+[data-theme="light"] .hero__features,
+[data-theme="light"] .showcase__title,
+[data-theme="light"] .showcase__outro-title {
+    color: var(--color-dark);
+}
+
+[data-theme="light"] .showcase__outro-text { color: #64748b; }
+[data-theme="light"] .showcase__bar { background-color: rgba(11, 27, 42, 0.12); }
+
+[data-theme="light"] .badge {
+    background-color: #e0f2fe;
+    border-color: #bae6fd;
+    color: #0369a1;
+}
+
+[data-theme="light"] .btn--outline {
+    border-color: #94a3b8;
+    color: var(--color-dark);
+}
+
+[data-theme="light"] .btn--outline:hover {
+    background-color: #e2e8f0;
+    box-shadow: 0 8px 20px rgba(11, 27, 42, 0.12);
+}
+
+[data-theme="light"] .btn--primary:hover {
+    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
+}
+
+[data-theme="light"] .hero__spotlight {
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, transparent 60%);
+}
+
+/* O telemóvel continua escuro (é o ecrã da app); só a sombra fica mais leve */
+[data-theme="light"] .phone {
+    box-shadow: 0 0 0 1px rgba(11, 27, 42, 0.08), 0 24px 60px rgba(11, 27, 42, 0.3);
+}
+
+[data-theme="light"] .has-showcase .phone {
+    box-shadow:
+        0 0 0 1px rgba(2, 132, 199, 0.18),
+        0 0 40px rgba(56, 189, 248, 0.22),
+        0 30px 60px rgba(11, 27, 42, 0.28);
+}
+
+/* Véu por cima do início quando a secção BussTrack sobe */
+.hero__shade {
+    background-color: var(--shade-color);
+}
+
+[data-theme="light"] .has-handoff #bustrack {
+    border-top-color: rgba(2, 132, 199, 0.22);
+    box-shadow: 0 -24px 60px rgba(11, 27, 42, 0.12), 0 -2px 30px rgba(56, 189, 248, 0.12);
+}
+
+/* Secções escuras (BussTrack e Planos) */
+[data-theme="light"] .section--dark {
+    background-color: #f1f6fb;
+    color: var(--color-text);
+}
+
+[data-theme="light"] .section--dark .section-lead {
+    color: var(--color-text-muted);
+}
+
+[data-theme="light"] .card--panel {
+    background-color: #ffffff;
+    border-color: #cfe3f1;
+    box-shadow: var(--shadow-card);
+}
+
+[data-theme="light"] .card--panel p { color: var(--color-text-muted); }
+[data-theme="light"] .list li { color: #334155; }
+[data-theme="light"] .icon-box--danger { background-color: rgba(239, 68, 68, 0.14); color: #dc2626; }
+[data-theme="light"] .icon-box--accent { background-color: rgba(56, 189, 248, 0.18); color: #0284c7; }
+
+@media (hover: hover) {
+    [data-theme="light"] .card--panel:hover { box-shadow: 0 14px 30px rgba(11, 27, 42, 0.14); }
+    [data-theme="light"] .plan:hover        { box-shadow: 0 18px 40px rgba(11, 27, 42, 0.16); }
+}
+
+/* Planos: o Gratuito fica branco, o Premium mantém o azul */
+[data-theme="light"] .plan:not(.plan--premium) {
+    background-color: #ffffff;
+    box-shadow: 0 0 0 1px #dbe7f1, var(--shadow-card);
+}
+
+[data-theme="light"] .plan:not(.plan--premium) .plan__name,
+[data-theme="light"] .plan:not(.plan--premium) .plan__period,
+[data-theme="light"] .plan:not(.plan--premium) .plan__desc {
+    color: #64748b;
+}
+
+[data-theme="light"] .plan:not(.plan--premium) .plan__value,
+[data-theme="light"] .plan:not(.plan--premium) .plan__features li {
+    color: var(--color-dark);
+}
+
+[data-theme="light"] .plan:not(.plan--premium) .plan__features li::before {
+    color: #0284c7;
+}
+
+/* Tablet e telemóvel: véu branco de cima para baixo no início */
+@media (max-width: 1000px) {
+    [data-theme="light"] .hero {
+        background:
+            linear-gradient(180deg,
+                rgba(248, 251, 255, 0.92) 0%,
+                rgba(248, 251, 255, 0.78) 100%),
+            var(--hero-image) center / cover no-repeat,
+            #f8fbff;
+    }
+}
+
+/* Telemóvel: botão e painel do menu claros */
+@media (max-width: 700px) {
+    [data-theme="light"] .menu-toggle {
+        border-color: rgba(11, 27, 42, 0.18);
+        color: var(--color-dark);
+    }
+
+    [data-theme="light"] .menu-toggle:hover {
+        border-color: #0284c7;
+        color: #0284c7;
+    }
+
+    [data-theme="light"] .nav {
+        background-color: #ffffff;
+        border-bottom-color: rgba(11, 27, 42, 0.08);
+        box-shadow: 0 18px 30px rgba(11, 27, 42, 0.12);
+    }
+
+    [data-theme="light"] .nav a {
+        border-bottom-color: rgba(11, 27, 42, 0.07);
     }
 }

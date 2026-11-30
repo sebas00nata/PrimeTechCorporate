@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
         document.documentElement.classList.add('js');
+        // Tema (modo noturno / claro): aplicado já aqui para a página não piscar.
+        // Por defeito é o noturno; a escolha da pessoa fica guardada (js/tema.js)
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('bt-theme'); } catch (e) {}
+            document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+        })();
         // Esconde o topo da página até as animações começarem
         // (no máximo 3 segundos, caso o GSAP não carregue)
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -68,6 +75,10 @@
         <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
         <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
         <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+        <!-- Ícones dos botões de tema e idioma -->
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
         <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
     </svg>
 
@@ -83,13 +94,31 @@
 
         <nav class="nav" id="menu" aria-label="Navegação principal">
             <a href="#inicio" class="active">Início</a>
-            <a href="#sobre-nos">Sobre nós</a>
             <a href="#bustrack">BussTrack</a>
             <a href="#como-funciona">Como funciona</a>
             <a href="#funcionalidades">Funcionalidades</a>
             <a href="#planos">Planos</a>
+            <a href="#sobre-nos">Sobre nós</a>
             <a href="#contactos">Contactos</a>
         </nav>
+
+        <!-- Modo noturno / claro e idioma -->
+        <div class="nav-tools">
+            <button class="theme-toggle" type="button" aria-label="Mudar para modo claro">
+                <svg class="icon theme-toggle__sun"><use href="#i-sun"></use></svg>
+                <svg class="icon theme-toggle__moon"><use href="#i-moon"></use></svg>
+            </button>
+
+            <div class="lang">
+                <button class="lang__btn" type="button" aria-label="Escolher idioma" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu">
+                    <svg class="icon"><use href="#i-globe"></use></svg>
+                    <span class="lang__current">PT</span>
+                    <svg class="icon lang__chevron"><use href="#i-chevron"></use></svg>
+                </button>
+                <!-- As opções são criadas pelo js/idioma.js -->
+                <ul class="lang__menu" id="lang-menu" role="menu"></ul>
+            </div>
+        </div>
 
         <!-- Botão do menu (só aparece no telemóvel) -->
         <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
@@ -102,13 +131,18 @@
     <!-- Pontos de navegação laterais (acompanham o scroll e levam a cada secção) -->
     <nav class="dots" aria-label="Secções da página">
         <a href="#inicio" class="dots__dot" data-label="Início" aria-label="Início"></a>
-        <a href="#sobre-nos" class="dots__dot" data-label="Sobre nós" aria-label="Sobre nós"></a>
         <a href="#bustrack" class="dots__dot" data-label="BussTrack" aria-label="BussTrack"></a>
         <a href="#como-funciona" class="dots__dot" data-label="Como funciona" aria-label="Como funciona"></a>
         <a href="#funcionalidades" class="dots__dot" data-label="Funcionalidades" aria-label="Funcionalidades"></a>
         <a href="#planos" class="dots__dot" data-label="Planos" aria-label="Planos"></a>
+        <a href="#sobre-nos" class="dots__dot" data-label="Sobre nós" aria-label="Sobre nós"></a>
         <a href="#contactos" class="dots__dot" data-label="Contactos" aria-label="Contactos"></a>
     </nav>
+
+    <!-- Scroll suave (ScrollSmoother, js/animacoes.js): todo o conteúdo que faz scroll
+         fica dentro destas duas caixas. A barra de navegação e os pontos ficam fora. -->
+    <div id="smooth-wrapper">
+    <div id="smooth-content">
 
     <main>
 
@@ -325,6 +359,13 @@
                         </div>
                     </div>
 
+                    <!-- Frase final: aparece depois de o telemóvel sair -->
+                    <div class="showcase__outro">
+                        <span class="showcase__outro-icon"><svg class="icon"><use href="#i-bus"></use></svg></span>
+                        <p class="showcase__outro-title">Nunca mais esperes <span>sem saber.</span></p>
+                        <p class="showcase__outro-text">BussTrack · by PrimeTech</p>
+                    </div>
+
                     <div class="showcase__steps">
                         <span class="showcase__bar"><span></span></span>
                         <ol>
@@ -341,45 +382,7 @@
 
 
         <!-- =====================================================
-             2. SOBRE NÓS
-             ===================================================== -->
-        <section id="sobre-nos" class="section section--light">
-            <div class="container split split--stretch">
-
-                <div class="split__media">
-                    <img src="imagens/imgSobreNos.webp" width="1656" height="974" loading="lazy" decoding="async" alt="Equipa da PrimeTech Corporate a trabalhar" class="rounded-img">
-                </div>
-
-                <div class="split__text">
-                    <p class="eyebrow">Sobre nós</p>
-                    <h2 class="section-title section-title--left">PrimeTech Corporate</h2>
-
-                    <p class="lead">A PrimeTech Corporate é uma empresa tecnológica focada no desenvolvimento de soluções digitais inovadoras para melhorar o dia a dia das pessoas.</p>
-                    <p class="lead">Através da tecnologia, procuramos desenvolver soluções simples, modernas e acessíveis para resolver problemas reais da sociedade.</p>
-
-                    <div class="grid grid--2 mt-lg">
-                        <article class="card card--tinted">
-                            <div class="card__icon"><svg class="icon"><use href="#i-target"></use></svg></div>
-                            <h3 class="card__title">A nossa missão</h3>
-                            <p>Criar soluções tecnológicas que tornem a vida das pessoas mais simples, eficiente e conectada.</p>
-                        </article>
-
-                        <article class="card card--tinted">
-                            <div class="card__icon"><svg class="icon"><use href="#i-eye"></use></svg></div>
-                            <h3 class="card__title">A nossa visão</h3>
-                            <p>Construir um futuro onde a tecnologia ajuda as pessoas a tomar melhores decisões no seu dia a dia.</p>
-                        </article>
-                    </div>
-
-                    <a class="btn btn--primary mt-lg" href="https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/" target="_blank" rel="noopener">Visitar o site da PrimeTech →</a>
-                </div>
-
-            </div>
-        </section>
-
-
-        <!-- =====================================================
-             3. BUSSTRACK (O PRODUTO)
+             2. BUSSTRACK (O PRODUTO)
              ===================================================== -->
         <section id="bustrack" class="section section--dark">
             <div class="container">
@@ -576,48 +579,31 @@
 
 
         <!-- =====================================================
-             7. CONTACTOS
+             6. SOBRE NÓS
+             Página de chamada: vídeo do autocarro em ecrã inteiro,
+             uma frase e o botão para o site da empresa
              ===================================================== -->
-        <section id="contactos" class="section section--tint">
-            <div class="container">
+        <section id="sobre-nos" class="about">
+            <!-- Vídeo de fundo (feito em Remotion): autocarro visto de cima, em loop.
+                 Sem som, para o browser o deixar tocar sozinho. -->
+            <div class="about__bg" aria-hidden="true">
+                <video autoplay muted loop playsinline preload="auto" poster="imagens/fundo-autocarro.jpg">
+                    <!-- Só MP4 (H.264): toca em todos os browsers. A versão WebM dava
+                         erro de descodificação no Chrome e o vídeo ficava parado. -->
+                    <source src="imagens/fundo-autocarro.mp4" type="video/mp4">
+                </video>
+            </div>
 
-                <header class="section-header">
-                    <p class="eyebrow">Contactos</p>
-                    <h2 class="section-title">Entre em contacto connosco</h2>
-                    <p class="section-lead">Estamos disponíveis para responder às suas questões e receber sugestões sobre o BussTrack.</p>
-                </header>
+            <div class="container about__inner">
+                <p class="about__eyebrow">Sobre nós</p>
+                <h2 class="about__title">Por trás do BussTrack está a <span>PrimeTech Corporate</span>.</h2>
 
-                <article class="contact-card">
-                    <div class="contact-card__logo">
-                        <svg class="icon"><use href="#i-briefcase"></use></svg>
-                    </div>
-                    <h3 class="contact-card__name">PrimeTech Corporate</h3>
-                    <p class="contact-card__country">Portugal <span class="tag">PT</span></p>
-
-                    <ul class="contact-list">
-                        <li class="contact-item">
-                            <svg class="icon contact-item__icon"><use href="#i-mail"></use></svg>
-                            <div>
-                                <span class="contact-item__label">Email</span>
-                                <a class="contact-item__value" href="mailto:contacto@primetrack.pt">contacto@primetrack.pt</a>
-                            </div>
-                        </li>
-
-                        <li class="contact-item">
-                            <svg class="icon contact-item__icon"><use href="#i-share"></use></svg>
-                            <div>
-                                <span class="contact-item__label">Redes sociais</span>
-                                <span class="contact-item__value">Em breve disponibilizaremos os nossos canais oficiais.</span>
-                            </div>
-                        </li>
-                    </ul>
-
-                    <p class="notice">
-                        <svg class="icon"><use href="#i-alert"></use></svg>
-                        <span>Em breve disponibilizaremos todos os nossos canais oficiais de contacto.</span>
-                    </p>
-                </article>
-
+                <div class="about__cta">
+                    <a class="about__btn" href="https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/" target="_blank" rel="noopener">
+                        <span>Visitar o site da empresa</span>
+                        <span class="about__btn-arrow" aria-hidden="true">→</span>
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -627,10 +613,24 @@
     <!-- =====================================================
          RODAPÉ
          ===================================================== -->
-    <footer class="footer">
+    <!-- id="contactos": o link "Contactos" do menu traz aqui -->
+    <footer class="footer" id="contactos">
         <div class="container">
 
             <div class="footer__top">
+                <!-- Marca -->
+                <div class="footer__brand">
+                    <a href="#inicio" class="footer__logo">
+                        <span class="footer__logo-icon"><svg class="icon"><use href="#i-bus"></use></svg></span>
+                        <span class="footer__logo-name">BussTrack</span>
+                    </a>
+                    <p class="footer__about">Acompanha os autocarros em tempo real e planeia melhor as tuas deslocações. Uma aplicação da PrimeTech Corporate.</p>
+                    <p class="footer__region">
+                        <svg class="icon"><use href="#i-globe"></use></svg>
+                        <span>Portugal</span>
+                    </p>
+                </div>
+
                 <nav class="footer__columns" aria-label="Rodapé">
                     <div class="footer__col">
                         <h2 class="footer__title">BussTrack</h2>
@@ -652,29 +652,38 @@
                     </div>
 
                     <div class="footer__col">
-                        <h2 class="footer__title">Ajuda</h2>
-                        <ul class="footer__links">
-                            <li><a href="#contactos">Contacta-nos</a></li>
-                            <li><a href="mailto:contacto@primetrack.pt">Enviar um email</a></li>
-                            <li><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a></li>
-                        </ul>
-                    </div>
-
-                    <div class="footer__col">
                         <h2 class="footer__title">Empresa</h2>
                         <ul class="footer__links">
                             <li><a href="#sobre-nos">Sobre nós</a></li>
                             <li><a href="https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/" target="_blank" rel="noopener">PrimeTech Corporate</a></li>
                             <li><a href="https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/produto.html" target="_blank" rel="noopener">Os nossos produtos</a></li>
-                            <li><a href="https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/contactos.html" target="_blank" rel="noopener">Contactos da empresa</a></li>
+                            <li><a href="https://www.livroreclamacoes.pt/" target="_blank" rel="noopener">Livro de Reclamações</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Contactos (antes eram uma secção própria) -->
+                    <div class="footer__col">
+                        <h2 class="footer__title">Contactos</h2>
+                        <ul class="footer__contacts">
+                            <li>
+                                <svg class="icon"><use href="#i-mail"></use></svg>
+                                <a href="mailto:contacto@primetrack.pt">contacto@primetrack.pt</a>
+                            </li>
+                            <li>
+                                <svg class="icon"><use href="#i-pin"></use></svg>
+                                <span>Portugal</span>
+                            </li>
+                            <li>
+                                <svg class="icon"><use href="#i-share"></use></svg>
+                                <span>Redes sociais em breve</span>
+                            </li>
+                            <li>
+                                <svg class="icon"><use href="#i-briefcase"></use></svg>
+                                <a href="https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/contactos.html" target="_blank" rel="noopener">Contactos da empresa</a>
+                            </li>
                         </ul>
                     </div>
                 </nav>
-
-                <p class="footer__region">
-                    <svg class="icon"><use href="#i-globe"></use></svg>
-                    <span>Portugal</span>
-                </p>
             </div>
 
             <div class="footer__bottom">
@@ -689,13 +698,19 @@
         </div>
     </footer>
 
+    </div><!-- /#smooth-content -->
+    </div><!-- /#smooth-wrapper -->
+
     <!-- GSAP: biblioteca de animações e plugins usados em js/animacoes.js -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
 
+    <script src="js/idioma.js"></script>
+    <script src="js/tema.js"></script>
     <script src="js/script.js"></script>
     <script src="js/animacoes.js"></script>
 </body>
