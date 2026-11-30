@@ -81,6 +81,24 @@
     </header>
 
     <main class="auth">
+        <!-- Vídeo de fundo: autocarro a andar à noite (Pexels, uso gratuito).
+             Sem som, para o browser o deixar tocar sozinho.
+             data-loop-end: repete só os primeiros segundos, enquanto o autocarro está em cena. -->
+        <div class="auth__bg" aria-hidden="true">
+            <video autoplay muted loop playsinline preload="auto" data-loop-end="4.8">
+                <source src="imagens/autocarro-noite.mp4" type="video/mp4">
+            </video>
+        </div>
+        <script>
+            (function () {
+                var v = document.querySelector('.auth__bg video');
+                var fim = parseFloat(v.getAttribute('data-loop-end'));
+                v.addEventListener('timeupdate', function () {
+                    if (v.currentTime >= fim) { v.currentTime = 0; v.play(); }
+                });
+            })();
+        </script>
+
         <div class="container auth__inner">
 
             <!-- O que ganhas com uma conta -->

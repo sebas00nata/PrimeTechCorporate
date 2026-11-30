@@ -3652,32 +3652,47 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     margin-left: auto;
 }
 
+/* Botão "Voltar ao site": bem visível, com contorno */
 .auth-back {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 38px;
-    padding: 0 12px;
-    margin-right: 4px;
-    border-radius: 10px;
-    color: var(--color-text-light);
-    font-size: 13px;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px 0 12px;
+    margin-right: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 999px;
+    background-color: rgba(56, 189, 248, 0.12);
+    color: var(--color-white);
+    font-size: 14px;
     font-weight: 600;
-    transition: color 0.2s, background-color 0.2s;
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.2s;
 }
 
-.auth-back .icon { font-size: 16px; }
+.auth-back .icon {
+    font-size: 17px;
+    color: var(--color-accent);
+    transition: transform 0.2s;
+}
 
 .auth-back:hover,
 .auth-back:focus-visible {
-    background-color: rgba(56, 189, 248, 0.1);
-    color: var(--color-accent);
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-dark);
 }
 
-/* --- Fundo: o mesmo do início (foto do autocarro + grelha) --- */
+.auth-back:hover .icon,
+.auth-back:focus-visible .icon {
+    color: var(--color-dark);
+    transform: translateX(-3px);
+}
+
+/* --- Fundo: vídeo do autocarro + véu escuro + grelha --- */
 .auth {
     position: relative;
     isolation: isolate;
+    overflow: hidden;
     min-height: calc(100vh - var(--navbar-height));
     display: flex;
     /* Alinhado pelo topo (e não ao centro): quando aparecem mensagens de erro,
@@ -3685,13 +3700,33 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     align-items: flex-start;
     padding: clamp(40px, 11vh, 120px) 0 var(--space-xl);
     color: var(--color-white);
-    background:
-        linear-gradient(90deg,
-            rgba(11, 27, 42, 0.94) 0%,
-            rgba(11, 27, 42, 0.78) 55%,
-            rgba(11, 27, 42, 0.62) 100%),
-        url("imagens/imgSobreNos.webp") center 75% / cover no-repeat,
-        var(--color-dark);
+    background-color: var(--color-dark);
+}
+
+.auth__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+}
+
+.auth__bg video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+}
+
+/* Véu por cima do vídeo, para o texto e o formulário se lerem bem */
+.auth__bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+        rgba(11, 27, 42, 0.85) 0%,
+        rgba(11, 27, 42, 0.55) 55%,
+        rgba(11, 27, 42, 0.45) 100%);
 }
 
 .auth::before {
@@ -4157,7 +4192,7 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
         height: 44px;
         padding: 0;
         justify-content: center;
-        margin-right: 0;
+        margin-right: 4px;
     }
     .auth-back span {
         position: absolute;
@@ -4180,19 +4215,31 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
 }
 
 /* --- Modo claro --- */
-[data-theme="light"] .auth-back { color: #475569; }
+[data-theme="light"] .auth-back {
+    border-color: rgba(3, 105, 161, 0.35);
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+[data-theme="light"] .auth-back .icon { color: #0369a1; }
 [data-theme="light"] .auth-back:hover,
-[data-theme="light"] .auth-back:focus-visible { background-color: #e0f2fe; color: #0369a1; }
+[data-theme="light"] .auth-back:focus-visible {
+    border-color: #0369a1;
+    background-color: #0369a1;
+    color: #ffffff;
+}
+[data-theme="light"] .auth-back:hover .icon,
+[data-theme="light"] .auth-back:focus-visible .icon { color: #ffffff; }
 
 [data-theme="light"] .auth {
     color: var(--color-dark);
-    background:
-        linear-gradient(90deg,
-            rgba(248, 251, 255, 0.96) 0%,
-            rgba(248, 251, 255, 0.86) 55%,
-            rgba(248, 251, 255, 0.7) 100%),
-        url("imagens/imgSobreNos.webp") center 75% / cover no-repeat,
-        #f8fbff;
+    background-color: #f8fbff;
+}
+
+[data-theme="light"] .auth__bg::after {
+    background: linear-gradient(90deg,
+        rgba(248, 251, 255, 0.92) 0%,
+        rgba(248, 251, 255, 0.7) 55%,
+        rgba(248, 251, 255, 0.5) 100%);
 }
 
 [data-theme="light"] .auth::before {
