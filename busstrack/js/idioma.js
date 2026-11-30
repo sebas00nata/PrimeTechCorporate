@@ -198,7 +198,54 @@
         'Contactos da empresa': 'Company contacts',
         '© 2026 PrimeTech Corporate. Todos os direitos reservados.': '© 2026 PrimeTech Corporate. All rights reserved.',
         'Detalhes da empresa': 'Company details',
-        'Voltar ao topo ↑': 'Back to top ↑'
+        'Voltar ao topo ↑': 'Back to top ↑',
+
+        // Conta (botão da barra de cima e página entrar.html)
+        'Entrar': 'Sign in',
+        'Olá,': 'Hi,',
+        'Entra na tua conta BussTrack ou cria uma conta nova.': 'Sign in to your BussTrack account or create a new one.',
+        'Voltar ao site': 'Back to the site',
+        'A tua conta BussTrack': 'Your BussTrack account',
+        'As tuas linhas, sempre à mão': 'Your lines, always at hand',
+        'Com uma conta, o BussTrack lembra-se do que usas todos os dias.':
+            'With an account, BussTrack remembers what you use every day.',
+        'Linhas e paragens favoritas': 'Favourite lines and stops',
+        'Abres a app e já estão lá.': 'Open the app and they are already there.',
+        'Alertas de chegada': 'Arrival alerts',
+        'Um aviso quando o teu autocarro está perto.': 'A heads-up when your bus is close.',
+        'Vê por onde andaste e quanto tempo poupaste.': 'See where you have been and how much time you saved.',
+        'Premium quando quiseres': 'Premium whenever you want',
+        'Sem anúncios e com alertas ilimitados.': 'No ads and unlimited alerts.',
+        'Entrar ou criar conta': 'Sign in or create an account',
+        'Criar conta': 'Create account',
+        'Nome': 'Name',
+        'Palavra-passe': 'Password',
+        'Mostrar palavra-passe': 'Show password',
+        'Esconder palavra-passe': 'Hide password',
+        'Pelo menos 8 caracteres.': 'At least 8 characters.',
+        'Plano': 'Plan',
+        '0€/Mês': '€0/month',
+        '2,99€/Mês': '€2.99/month',
+        'Ainda não tens conta?': "Don't have an account yet?",
+        'Cria uma agora': 'Create one now',
+        'Já tens conta?': 'Already have an account?',
+        'Entra aqui': 'Sign in here',
+        'Tens sessão iniciada com': "You're signed in as",
+        'Ir para o BussTrack': 'Go to BussTrack',
+        'Terminar sessão': 'Sign out',
+        'Sessão terminada.': 'Signed out.',
+        'Demonstração: a conta fica guardada só neste browser. Não uses uma palavra-passe que uses noutros sites.':
+            "Demo: the account is only saved in this browser. Don't use a password you use on other sites.",
+        'Escreve o teu nome.': 'Enter your name.',
+        'Escreve o teu email.': 'Enter your email.',
+        'Este email não parece certo. Exemplo: nome@email.com': "This email doesn't look right. Example: name@email.com",
+        'Escreve a palavra-passe.': 'Enter your password.',
+        'A palavra-passe precisa de pelo menos 8 caracteres.': 'The password needs at least 8 characters.',
+        'Já existe uma conta com este email. Entra com ele.': 'There is already an account with this email. Sign in with it.',
+        'Não há nenhuma conta com este email. Cria uma conta primeiro.': 'There is no account with this email. Create an account first.',
+        'Palavra-passe errada. Tenta outra vez.': 'Wrong password. Try again.',
+        'Este browser não deixa guardar dados (modo privado?). Tenta noutra janela.':
+            "This browser won't let the site save data (private mode?). Try another window."
     };
 
     var DICTS = { en: EN };
