@@ -8,8 +8,9 @@
    ÍNDICE
    0. Arranque e funções de apoio
    1. Abertura da página (barra, texto do início e telemóvel)
-   2. Início: montra do telemóvel com scroll (o texto cai e o
-      telemóvel mostra 5 ecrãs da app) + inclinação com o rato
+   2. Início: montra do telemóvel com scroll (o texto cai, o
+      telemóvel mostra 5 ecrãs da app, depois as 6 funcionalidades
+      saem dele e por fim fica a frase final) + inclinação com o rato
    3. Barra de progresso do scroll e sombra da barra de navegação
    4. Cabeçalhos das secções (título palavra a palavra)
    5. Cards (aparecem em grupo, com o ícone a "saltar")
@@ -45,6 +46,9 @@
     var introTL = null;       // linha temporal da abertura
     var showcaseST = null;    // ScrollTrigger que prende o início durante a montra
     var linkScrolling = false; // true enquanto um link do menu está a fazer scroll
+    var linkReset = null;     // volta a pôr linkScrolling a false (depois de o scroll assentar)
+    var showcaseParts = 6;    // em quantas partes iguais está dividido o scroll da montra
+    var loops = phoneLoops(); // animações sem fim do telemóvel (pausam quando não se veem)
 
 
     /* =====================================================
@@ -85,6 +89,45 @@
 
     function isDesktop() {
         return window.matchMedia('(min-width: 1001px)').matches;
+    }
+
+    // O mapa do telemóvel tem animações que nunca acabam (autocarro a andar,
+    // percurso tracejado, barra de progresso, "AO VIVO"). Redesenhá-las a cada
+    // frame quando ninguém as vê só gasta bateria, por isso ficam em pausa:
+    //   - quando o telemóvel sai do ecrã;
+    //   - durante a montra, enquanto o mapa está tapado pelos outros ecrãs.
+    // (Quando a secção BussTrack tapa o início, o handoff() também as põe em pausa.)
+    function phoneLoops() {
+        var phone = document.querySelector('.phone');
+        var svg = document.querySelector('.phone__svg');
+        var offscreen = false;
+        var mapHidden = false;
+        var paused = false;
+
+        function apply() {
+            var p = offscreen || mapHidden;
+            if (!phone || p === paused) return;
+            paused = p;
+            phone.classList.toggle('loops-paused', p);                  // animações do CSS
+            if (svg && svg.pauseAnimations && !root.classList.contains('hero-asleep')) {
+                if (p) svg.pauseAnimations(); else svg.unpauseAnimations();   // animações do SVG
+            }
+        }
+
+        if (phone && 'IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                offscreen = !entries[0].isIntersecting;
+                apply();
+            }).observe(phone);
+        }
+
+        return {
+            setMapHidden: function (hidden) {
+                if (hidden === mapHidden) return;
+                mapHidden = hidden;
+                apply();
+            }
+        };
     }
 
     // Leva a página até "y" (em píxeis de scroll) de forma suave.
@@ -160,8 +203,12 @@
             // Durante este scroll, a montra do início anda mais depressa.
             // Mais longe = um pouco mais de tempo, mas nunca mais de 1,6 s.
             linkScrolling = true;
+            if (linkReset) linkReset.kill();
             scrollToY(y, gsap.utils.clamp(0.6, 1.6, Math.abs(y - now) / 2500), function () {
-                linkScrolling = false;
+                // O ScrollSmoother ainda leva ~1 s a chegar ao destino depois disto:
+                // a montra continua rápida até lá (senão o link "Funcionalidades"
+                // ficava vários segundos à espera que a montra chegasse à etapa)
+                linkReset = gsap.delayedCall(1.1, function () { linkScrolling = false; });
             });
         });
     }
@@ -341,8 +388,7 @@
         // Os estados iniciais já estão aplicados: pode mostrar a página
         root.classList.remove('anim-wait');
 
-        // "AO VIVO" a piscar devagar
-        gsap.to('.badge-live', { opacity: 0.35, duration: 0.9, ease: 'sine.inOut', repeat: -1, yoyo: true });
+        // ("AO VIVO" a piscar passou para o CSS: é mais leve)
     }
 
 
@@ -353,7 +399,11 @@
          2) o telemóvel viaja para o centro, a rodar em 3D;
          3) os ecrãs da app vão trocando (mapa -> paragens ->
             chegada -> alertas -> perfil), com o texto de cada
-            funcionalidade ao lado, letra a letra a descer.
+            funcionalidade ao lado, letra a letra a descer;
+         4) "Tudo o que precisas numa só app": o telemóvel volta ao
+            mapa e as 6 funcionalidades saem de dentro dele (3 de cada
+            lado). A descrição de cada uma abre ao passar o rato;
+         5) as caixas voltam para dentro, o telemóvel sai e fica a frase final.
        O scroll controla tudo (scrub), por isso também anda para trás.
        ===================================================== */
     var ACCENT = '#38bdf8';
@@ -426,6 +476,9 @@
         var steps = gsap.utils.toArray('.showcase__steps li');
         var stepsBar = document.querySelector('.showcase__bar span');
         var capBox = document.querySelector('.showcase__captions');
+        var allBox = document.querySelector('.showcase__all');
+        var allHead = document.querySelector('.showcase__all-head');
+        var feats = gsap.utils.toArray('.showcase__all .feat');
         // Os botões mexem-se pela caixa (.hero__buttons) para não estragar o hover deles
         var heroText = gsap.utils.toArray('.hero .badge, .hero__content > p, .hero__buttons, .hero__features li');
 
@@ -449,13 +502,32 @@
             return { x: cx, y: capBottom + 14 + (h * sm) / 2 - (pos.y + h / 2), s: sm };
         }
 
+        // Na etapa das funcionalidades (tablet/telemóvel) as caixas ocupam mais altura
+        // que os textos: o telemóvel desce e encolhe um pouco mais para não ficar tapado
+        function targetAll() {
+            if (isDesktop() || !allBox) return target();
+            var visH = window.innerHeight - navbar.offsetHeight;
+            var pos = offsetIn(wrap, hero);
+            var h = wrap.offsetHeight;
+            var allBottom = offsetIn(allBox, hero).y + allBox.offsetHeight;
+            var sm = Math.max(0.4, Math.min(0.95, (visH - allBottom - 24) / h));
+            return { x: target().x, y: allBottom + 14 + (h * sm) / 2 - (pos.y + h / 2), s: sm };
+        }
+
+        // De que lado do telemóvel está cada caixa (-1 esquerda, 1 direita)
+        function featSide(el) {
+            return el.closest('.showcase__feats--right') ? 1 : -1;
+        }
+
         // ---- Estados iniciais (tudo o que só aparece com o scroll) ----
         var capSplits = captions.map(function (c) {
             return SplitText.create(c.querySelector('.showcase__title'), { type: 'words,chars' });
         });
         captions.forEach(function (c, i) {
             gsap.set([c.querySelector('.showcase__num'), c.querySelector('.showcase__text')], { autoAlpha: 0 });
-            gsap.set(capSplits[i].chars, { autoAlpha: 0, transformPerspective: 400 });
+            // A perspetiva está no CSS (em cada palavra): assim as letras paradas
+            // ficam em 2D e o browser não guarda ~100 camadas 3D o tempo todo
+            gsap.set(capSplits[i].chars, { autoAlpha: 0 });
         });
 
         gsap.set(wrap, { transformPerspective: 1200 });
@@ -498,6 +570,13 @@
             defaults: { ease: 'power2.inOut', duration: 1 }
         });
         showcaseTL = tl;
+
+        // Entre a saída do mapa (2.7) e o regresso dele (11.35) o mapa está tapado:
+        // as animações dele ficam em pausa
+        tl.eventCallback('onUpdate', function () {
+            var now = tl.time();
+            loops.setMapHidden(now > 2.75 && now < 11.3);
+        });
 
         tl.addLabel('inicio', 0);
 
@@ -650,10 +729,60 @@
           .to(stars, { scale: 1, rotation: 0, duration: 0.5, ease: 'back.out(3)', stagger: 0.12 }, t + 0.95);
         tl.addLabel('premium', t + 1.8);
 
-        // 3) Saída: o telemóvel ganha balanço para a direita
-        //    e sai disparado pela esquerda, a rodar
+        // 3) "Tudo o que precisas numa só app": o telemóvel volta ao mapa
+        //    e as 6 funcionalidades saem de dentro dele, 3 para cada lado
         t = 11.0;
         captionOut(4, t);
+        tl.to(stepsBox, { x: 30, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, t);
+        swap(profile, [map, info], 2, t, 0);
+
+        if (allBox) {
+            gsap.set(allHead, { autoAlpha: 0 });
+            gsap.set(feats, { autoAlpha: 0 });
+
+            // Tablet/telemóvel: o telemóvel desce para dar lugar às caixas
+            tl.to(wrap, {
+                x: function () { return targetAll().x; },
+                y: function () { return targetAll().y; },
+                scale: function () { return targetAll().s; },
+                duration: 0.8
+            }, t + 0.2);
+
+            tl.fromTo(allBox, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, t + 0.4)
+              .fromTo(allHead, { y: -20, autoAlpha: 0 },
+                { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', immediateRender: false }, t + 0.45)
+              // As caixas saem de trás do telemóvel e afastam-se para o seu lado
+              .fromTo(feats, {
+                  x: function (i, el) { return isDesktop() ? -featSide(el) * 130 : 0; },
+                  y: function () { return isDesktop() ? 0 : 16; },
+                  scale: 0.85,
+                  autoAlpha: 0
+              }, {
+                  x: 0, y: 0, scale: 1, autoAlpha: 1,
+                  duration: 0.6, ease: 'power3.out', stagger: 0.08, immediateRender: false
+              }, t + 0.55);
+        }
+        tl.addLabel('tudo', t + 1.5);
+
+        // 4) As caixas voltam para dentro do telemóvel...
+        t = 13.0;
+        if (allBox) {
+            tl.to(feats, {
+                x: function (i, el) { return isDesktop() ? -featSide(el) * 80 : 0; },
+                y: function () { return isDesktop() ? 0 : -10; },
+                scale: 0.9,
+                autoAlpha: 0,
+                duration: 0.4,
+                ease: 'power2.in',
+                stagger: 0.03
+            }, t)
+              .to(allHead, { y: -20, autoAlpha: 0, duration: 0.4, ease: 'power2.in' }, t)
+              .to(allBox, { autoAlpha: 0, duration: 0.01 }, t + 0.5);
+        }
+
+        // 5) ...e o telemóvel ganha balanço para a direita
+        //    e sai disparado pela esquerda, a rodar
+        t = 13.3;
 
         // Até onde tem de ir para sair completamente do ecrã pela esquerda
         function exitX() {
@@ -661,9 +790,8 @@
             return -(pos.x + wrap.offsetWidth) - 160;
         }
 
-        tl.to(stepsBox, { x: 30, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, t)
-          // balanço (antecipação)
-          .to(wrap, {
+        // balanço (antecipação)
+        tl.to(wrap, {
               x: function () { return target().x + 46; },
               rotation: 5,
               rotationY: 14,
@@ -682,14 +810,14 @@
           }, t + 0.4)
           .to(wrap, { autoAlpha: 0, duration: 0.2, ease: 'none' }, t + 1.1);
 
-        // 4) Frase final: o ícone aparece e as letras descem até ao sítio
+        // 6) Frase final: o ícone aparece e as letras descem até ao sítio
         var outro = document.querySelector('.showcase__outro');
         if (outro) {
             var outroIcon = outro.querySelector('.showcase__outro-icon');
             var outroText = outro.querySelector('.showcase__outro-text');
             var outroSplit = SplitText.create(outro.querySelector('.showcase__outro-title'), { type: 'words,chars' });
             gsap.set([outroIcon, outroText], { autoAlpha: 0 });
-            gsap.set(outroSplit.chars, { autoAlpha: 0, transformPerspective: 400 });
+            gsap.set(outroSplit.chars, { autoAlpha: 0 });   // perspetiva no CSS (ver .showcase__outro-title div)
 
             tl.fromTo(outroIcon, { scale: 0.4, rotation: -30, autoAlpha: 0 },
                 { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.5, ease: 'back.out(2)', immediateRender: false }, t + 1.0)
@@ -706,10 +834,12 @@
         // ---- Passos: o scroll escolhe o ecrã, a animação anda sempre à mesma velocidade ----
         // O início fica preso enquanto fazes scroll. A zona de scroll está dividida
         // em partes iguais, uma por passo (início, mapa, paragens, chegada, alertas,
-        // premium, saída). Mal entras na parte seguinte, a animação vai até lá
-        // a uma velocidade fixa, quer o scroll seja lento quer seja rápido.
-        var stops = ['inicio', 'mapa', 'paragens', 'chegada', 'alertas', 'premium', 'fim']
-            .map(function (name) { return tl.labels[name]; });
+        // premium, funcionalidades, saída). Mal entras na parte seguinte, a animação
+        // vai até lá a uma velocidade fixa, quer o scroll seja lento quer seja rápido.
+        var stopNames = ['inicio', 'mapa', 'paragens', 'chegada', 'alertas', 'premium', 'tudo', 'fim']
+            .filter(function (name) { return name in tl.labels; });
+        var stops = stopNames.map(function (name) { return tl.labels[name]; });
+        showcaseParts = stops.length - 1;
         var SPEED = 1.7;          // unidades da linha temporal por segundo (~1,3 s por ecrã), sempre igual
         var FAST_TIME = 1.1;      // só para saltos de links do menu ou depois de saíres do início
         var last = stops.length - 1;
@@ -739,7 +869,7 @@
         }
 
         // Distância de scroll da montra: ~0,6 ecrã por passo
-        function stepsLength() { return Math.round(window.innerHeight * 3.6); }
+        function stepsLength() { return Math.round(window.innerHeight * 0.6 * showcaseParts); }
 
         // Espaço vazio a seguir ao início, do tamanho da montra. Enquanto fazes
         // scroll por ele, o início fica preso; no fim, "Sobre nós" (que vem a
@@ -799,6 +929,34 @@
                 tl.time(savedTime);
             }
         });
+
+        // O link "Funcionalidades" (menu, pontos e setas) passa a levar à etapa das
+        // funcionalidades. A secção normal fica escondida e o id vai para um
+        // marcador invisível, posto no sítio do scroll onde essa etapa aparece.
+        var oldSection = document.querySelector('.features-fallback');
+        var tudoIndex = stopNames.indexOf('tudo');
+        if (allBox && oldSection && tudoIndex > 0) {
+            oldSection.removeAttribute('id');
+
+            var marker = document.createElement('div');
+            marker.id = 'funcionalidades';
+            marker.className = 'showcase-anchor';
+            marker.setAttribute('aria-hidden', 'true');
+            spacer.parentNode.insertBefore(marker, spacer.nextSibling);
+
+            var placeMarker = function () {
+                // Scroll onde a etapa aparece: um pouco depois do início da parte "tudo"
+                // (para o passo contar logo)
+                var y = showcaseST.start + (showcaseST.end - showcaseST.start) * (tudoIndex + 0.05) / showcaseParts;
+                // sectionY(marcador) tem de dar "y": mede onde o marcador está com top 0
+                // e empurra-o o que faltar
+                marker.style.top = '0px';
+                var base = sectionY(marker);
+                marker.style.top = Math.round(y - base) + 'px';
+            };
+            ScrollTrigger.addEventListener('refresh', placeMarker);
+            placeMarker();
+        }
     }
 
     // Partículas de luz: pontinhos que nascem por baixo do telemóvel,
@@ -942,15 +1100,16 @@
 
             // Passos da montra: o início de cada parte do spacer
             if (showcaseST) {
-                for (var i = 1; i <= 6; i++) {
-                    list.push(showcaseST.start + (showcaseST.end - showcaseST.start) * i / 6);
+                for (var i = 1; i <= showcaseParts; i++) {
+                    list.push(showcaseST.start + (showcaseST.end - showcaseST.start) * i / showcaseParts);
                 }
             }
 
             // Secções (com o topo logo abaixo da barra de navegação)
             SECTIONS.forEach(function (id) {
                 var el = document.querySelector(id);
-                if (el) list.push(sectionY(el));
+                // (o marcador das funcionalidades já é um dos passos da montra)
+                if (el && !el.classList.contains('showcase-anchor')) list.push(sectionY(el));
             });
 
             var max = ScrollTrigger.maxScroll(window);

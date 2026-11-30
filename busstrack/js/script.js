@@ -21,20 +21,14 @@
         var item = items.filter(function (i) { return i.id === id; })[0];
 
         if (!item) {
-            var section = document.querySelector(id);
-            if (!section) return;
-            item = { id: id, section: section, links: [] };
+            if (!document.querySelector(id)) return;
+            item = { id: id, links: [] };
             items.push(item);
         }
         item.links.push(link);
     });
 
     if (!items.length) return;
-
-    // Ordem real das secções na página
-    items.sort(function (a, b) {
-        return a.section.offsetTop - b.section.offsetTop;
-    });
 
     var current = null;
     var ticking = false;
@@ -68,15 +62,30 @@
         // A secção ativa é a última cujo topo já passou desta linha
         // (um pouco abaixo da barra de navegação)
         var line = navbar.offsetHeight + window.innerHeight * 0.25;
-        var active = items[0];
 
-        items.forEach(function (item) {
-            if (item.section.getBoundingClientRect().top <= line) active = item;
+        // As secções são procuradas de novo a cada vez: com as animações ligadas,
+        // o id "funcionalidades" passa para a última etapa da montra do início
+        // (js/animacoes.js). Secções escondidas ficam de fora.
+        var found = items.map(function (item) {
+            return { item: item, el: document.querySelector(item.id) };
+        }).filter(function (x) {
+            return x.el && x.el.getClientRects().length;
+        });
+        if (!found.length) return;
+
+        // Ordem real das secções na página
+        found.sort(function (a, b) {
+            return a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+        });
+
+        var active = found[0].item;
+        found.forEach(function (x) {
+            if (x.el.getBoundingClientRect().top <= line) active = x.item;
         });
 
         // No fim da página, ativa sempre a última secção (Contactos)
         var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-        if (atBottom) active = items[items.length - 1];
+        if (atBottom) active = found[found.length - 1].item;
 
         setActive(active);
     }

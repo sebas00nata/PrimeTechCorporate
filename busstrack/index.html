@@ -329,9 +329,9 @@
                  ao lado do telemóvel enquanto fazes scroll.
                  (Só aparece com as animações ligadas.)
                  ================================================= -->
-            <div class="showcase" aria-hidden="true">
+            <div class="showcase">
                 <div class="container showcase__inner">
-                    <div class="showcase__captions">
+                    <div class="showcase__captions" aria-hidden="true">
                         <div class="showcase__caption">
                             <span class="showcase__num">01 / 05</span>
                             <p class="showcase__title">Mapa em tempo real</p>
@@ -360,13 +360,13 @@
                     </div>
 
                     <!-- Frase final: aparece depois de o telemóvel sair -->
-                    <div class="showcase__outro">
+                    <div class="showcase__outro" aria-hidden="true">
                         <span class="showcase__outro-icon"><svg class="icon"><use href="#i-bus"></use></svg></span>
                         <p class="showcase__outro-title">Nunca mais esperes <span>sem saber.</span></p>
                         <p class="showcase__outro-text">BussTrack · by PrimeTech</p>
                     </div>
 
-                    <div class="showcase__steps">
+                    <div class="showcase__steps" aria-hidden="true">
                         <span class="showcase__bar"><span></span></span>
                         <ol>
                             <li>Mapa</li>
@@ -375,6 +375,66 @@
                             <li>Alertas</li>
                             <li>Premium</li>
                         </ol>
+                    </div>
+
+                    <!-- Penúltima etapa da montra: "Tudo o que precisas numa só app".
+                         As 6 funcionalidades saem do telemóvel (3 de cada lado).
+                         Cada caixa mostra só o título; a descrição abre ao passar o rato.
+                         Na etapa seguinte o telemóvel sai e fica a frase final. -->
+                    <div class="showcase__all">
+                        <div class="showcase__col">
+                            <div class="showcase__all-head">
+                                <p class="showcase__all-eyebrow">Funcionalidades</p>
+                                <h2 class="showcase__all-title">Tudo o que precisas numa só app</h2>
+                            </div>
+                            <ul class="showcase__feats">
+                                <li class="feat" tabindex="0">
+                                    <span class="feat__icon"><svg class="icon"><use href="#i-pin"></use></svg></span>
+                                    <div class="feat__body">
+                                        <h3 class="feat__title">Localização em tempo real</h3>
+                                        <div class="feat__desc"><p>Acompanhe a localização dos autocarros através do mapa com atualizações ao segundo.</p></div>
+                                    </div>
+                                </li>
+                                <li class="feat" tabindex="0">
+                                    <span class="feat__icon"><svg class="icon"><use href="#i-map"></use></svg></span>
+                                    <div class="feat__body">
+                                        <h3 class="feat__title">Mapa interativo</h3>
+                                        <div class="feat__desc"><p>Consulte os autocarros e as paragens disponíveis de forma visual e intuitiva.</p></div>
+                                    </div>
+                                </li>
+                                <li class="feat" tabindex="0">
+                                    <span class="feat__icon"><svg class="icon"><use href="#i-route"></use></svg></span>
+                                    <div class="feat__body">
+                                        <h3 class="feat__title">Informação sobre percursos</h3>
+                                        <div class="feat__desc"><p>Veja os percursos completos realizados pelos autocarros e planeie melhor.</p></div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <ul class="showcase__feats showcase__feats--right">
+                            <li class="feat" tabindex="0">
+                                <span class="feat__icon"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                                <div class="feat__body">
+                                    <h3 class="feat__title">Melhor gestão do tempo</h3>
+                                    <div class="feat__desc"><p>Evite chegar demasiado cedo à paragem e esperar desnecessariamente.</p></div>
+                                </div>
+                            </li>
+                            <li class="feat" tabindex="0">
+                                <span class="feat__icon"><svg class="icon"><use href="#i-bell"></use></svg></span>
+                                <div class="feat__body">
+                                    <h3 class="feat__title">Notificações</h3>
+                                    <div class="feat__desc"><p>Receba alertas quando o autocarro se aproxima da sua paragem.</p></div>
+                                </div>
+                            </li>
+                            <li class="feat" tabindex="0">
+                                <span class="feat__icon"><svg class="icon"><use href="#i-chart"></use></svg></span>
+                                <div class="feat__body">
+                                    <h3 class="feat__title">Histórico de viagens</h3>
+                                    <div class="feat__desc"><p>Consulte as suas deslocações anteriores e padrões de utilização.</p></div>
+                                </div>
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -467,8 +527,11 @@
 
         <!-- =====================================================
              5. FUNCIONALIDADES
+             Com as animações ligadas, as funcionalidades aparecem
+             dentro da montra do início (penúltima etapa) e esta secção
+             fica escondida. Sem animações, é esta que se vê.
              ===================================================== -->
-        <section id="funcionalidades" class="section section--light">
+        <section id="funcionalidades" class="section section--light features-fallback">
             <div class="container">
 
                 <header class="section-header">

@@ -290,6 +290,12 @@ section[id] {
     font-weight: 700;
     letter-spacing: 0.5px;
     color: var(--color-accent);
+    /* "AO VIVO" a piscar devagar (só opacidade: a placa gráfica trata disto sozinha) */
+    animation: live-blink 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes live-blink {
+    to { opacity: 0.35; }
 }
 
 /* --- Botões --- */
@@ -663,7 +669,8 @@ section[id] {
 @media (prefers-reduced-motion: reduce) {
     .reveal.is-visible { animation: none; }
     .phone__route { animation: none; }
-    .phone__progress span { animation: none; width: 60%; }
+    .phone__progress span { animation: none; transform: scaleX(0.6); }
+    .badge-live { animation: none; }
 
     .card,
     .plan { transition: none; }
@@ -889,17 +896,21 @@ section[id] {
     border-radius: 3px;
 }
 
+/* A barra enche com transform (scaleX) e não com width:
+   assim o browser não tem de recalcular a página a cada frame */
 .phone__progress span {
     display: block;
+    width: 100%;
     height: 100%;
     background-color: var(--color-accent);
     border-radius: 3px;
+    transform-origin: 0 50%;
     animation: phone-progress 14s linear infinite;
 }
 
 @keyframes phone-progress {
-    from { width: 4%; }
-    to   { width: 100%; }
+    from { transform: scaleX(0.04); }
+    to   { transform: scaleX(1); }
 }
 
 .phone__info strong {
@@ -2272,7 +2283,7 @@ html.gsap-scroll {
     top: 0;
     left: 0;
     right: 0;
-    z-index: 3;
+    z-index: 5;              /* por cima do telemóvel: no telemóvel/tablet as caixas abertas podem tapá-lo */
     display: block;
     height: calc(100vh - var(--navbar-height));
     pointer-events: none;
@@ -2303,6 +2314,13 @@ html.gsap-scroll {
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 2px;
+}
+
+/* Profundidade para as letras que rodam: fica em cada palavra (o pai das letras)
+   e não em cada letra, para as letras paradas não ficarem em 3D para sempre */
+.showcase__title div,
+.showcase__outro-title div {
+    perspective: 400px;
 }
 
 .showcase__title {
@@ -2598,7 +2616,13 @@ html.gsap-scroll {
 /* Fluidez: quando a secção BussTrack tapa o início, as animações do início param
    (o js/animacoes.js põe a classe .hero-asleep) */
 .hero-asleep .phone__route,
-.hero-asleep .phone__progress span {
+.hero-asleep .phone__progress span,
+.hero-asleep .badge-live,
+/* ...e também quando o telemóvel sai do ecrã ou o mapa está tapado
+   pelos outros ecrãs da montra (classe .loops-paused, js/animacoes.js) */
+.phone.loops-paused .phone__route,
+.phone.loops-paused .phone__progress span,
+.phone.loops-paused .badge-live {
     animation-play-state: paused;
 }
 
@@ -3119,4 +3143,297 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     [data-theme="light"] .nav a {
         border-bottom-color: rgba(11, 27, 42, 0.07);
     }
+}
+
+/* =========================================================
+   FUNCIONALIDADES DENTRO DA MONTRA DO INÍCIO
+   ========================================================= */
+
+/* --- Penúltima etapa da montra: "Tudo o que precisas numa só app" ---
+   As 6 funcionalidades aparecem à volta do telemóvel (3 de cada lado).
+   Cada caixa mostra só o título; a descrição abre ao passar o rato
+   (ou ao tocar / chegar lá com o Tab). */
+
+/* Com a montra ligada, a secção normal das funcionalidades não é precisa */
+.has-showcase .features-fallback {
+    display: none;
+}
+
+.showcase__all {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px minmax(0, 1fr);
+    align-self: stretch;
+    align-items: start;
+    gap: 40px;
+    visibility: hidden;      /* o js/animacoes.js mostra-a na penúltima etapa da montra */
+    opacity: 0;
+}
+
+/* As caixas começam sempre à mesma altura (um pouco acima do meio do ecrã):
+   assim, quando uma abre, as outras não saltam */
+.showcase__col,
+.showcase__feats--right {
+    margin-top: calc((100vh - var(--navbar-height)) / 2 - 100px);
+}
+
+.showcase__col {
+    position: relative;
+    grid-column: 1;
+    justify-self: end;
+    width: 100%;
+    max-width: 340px;
+}
+
+/* O título fica por cima das caixas da esquerda, para os dois lados ficarem à mesma altura */
+.showcase__all-head {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    margin-bottom: 22px;
+}
+
+.showcase__all-eyebrow {
+    margin-bottom: 8px;
+    color: var(--color-accent);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.showcase__all-title {
+    color: var(--color-white);
+    font-size: clamp(26px, 2.4vw, 34px);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.showcase__feats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+}
+
+.showcase__feats--right {
+    grid-column: 3;
+    justify-self: start;
+    width: 100%;
+    max-width: 340px;
+}
+
+.feat {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    border-radius: 14px;
+    background-color: rgba(15, 27, 43, 0.92);
+    color: var(--color-white);
+    cursor: default;
+    pointer-events: auto;    /* a montra inteira ignora o rato; as caixas não */
+    outline: none;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.feat__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: rgba(56, 189, 248, 0.14);
+    color: var(--color-accent);
+    font-size: 18px;
+}
+
+.feat__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.feat__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 34px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+/* Seta que roda quando a caixa abre */
+.feat__title::after {
+    content: '';
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--color-accent);
+    border-bottom: 2px solid var(--color-accent);
+    transform: rotate(-45deg);
+    transition: transform 0.3s ease;
+}
+
+/* Descrição fechada: altura 0 (abre de forma suave com grid-template-rows) */
+.feat__desc {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s ease;
+}
+
+.feat__desc p {
+    overflow: hidden;
+    color: var(--color-text-light);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.feat:hover,
+.feat:focus,
+.feat:focus-within {
+    border-color: rgba(56, 189, 248, 0.6);
+    background-color: rgba(16, 43, 64, 0.96);
+}
+
+.feat:hover .feat__desc,
+.feat:focus .feat__desc,
+.feat:focus-within .feat__desc {
+    grid-template-rows: 1fr;
+}
+
+.feat:hover .feat__desc p,
+.feat:focus .feat__desc p,
+.feat:focus-within .feat__desc p {
+    padding-top: 6px;
+}
+
+.feat:hover .feat__title::after,
+.feat:focus .feat__title::after,
+.feat:focus-within .feat__title::after {
+    transform: rotate(45deg);
+}
+
+.feat:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+/* Tablet e telemóvel: título e caixas em cima (2 colunas), telemóvel por baixo */
+@media (max-width: 1000px) {
+    .showcase__all {
+        grid-template-columns: 1fr 1fr;
+        align-self: start;
+        gap: 8px;
+    }
+
+    .showcase__col {
+        display: contents;
+    }
+
+    .showcase__col,
+    .showcase__feats--right {
+        margin-top: 0;
+    }
+
+    .showcase__all-head {
+        position: static;
+        grid-column: 1 / -1;
+        margin-bottom: 4px;
+        text-align: center;
+    }
+
+    .showcase__all-eyebrow {
+        margin-bottom: 4px;
+        font-size: 12px;
+    }
+
+    .showcase__all-title {
+        font-size: clamp(20px, 5vw, 26px);
+    }
+
+    .showcase__feats {
+        gap: 8px;
+    }
+
+    .showcase__feats--right {
+        grid-column: 2;
+        max-width: none;
+    }
+
+    .feat {
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 12px;
+    }
+
+    .feat__icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .feat__title {
+        min-height: 26px;
+        font-size: 12.5px;
+    }
+
+    .feat__title::after {
+        display: none;
+    }
+
+    .feat__desc p {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feat,
+    .feat__desc,
+    .feat__title::after {
+        transition: none;
+    }
+}
+
+/* Marcador invisível para onde leva o link "Funcionalidades" quando a montra está ligada
+   (o js/animacoes.js põe-no no sítio certo da página) */
+.showcase-anchor {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+/* Modo claro: caixas brancas, como os outros cartões do site */
+[data-theme="light"] .showcase__all-eyebrow { color: #0284c7; }
+[data-theme="light"] .showcase__all-title { color: var(--color-dark); }
+
+[data-theme="light"] .feat {
+    border-color: rgba(2, 132, 199, 0.18);
+    background-color: rgba(255, 255, 255, 0.94);
+    color: var(--color-dark);
+    box-shadow: 0 6px 18px rgba(11, 27, 42, 0.08);
+}
+
+[data-theme="light"] .feat__icon {
+    background-color: #e0f2fe;
+    color: #0284c7;
+}
+
+[data-theme="light"] .feat__title::after {
+    border-color: #0284c7;
+}
+
+[data-theme="light"] .feat__desc p { color: #475569; }
+
+[data-theme="light"] .feat:hover,
+[data-theme="light"] .feat:focus,
+[data-theme="light"] .feat:focus-within {
+    border-color: rgba(2, 132, 199, 0.55);
+    background-color: #ffffff;
 }
