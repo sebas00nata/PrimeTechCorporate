@@ -15,7 +15,7 @@
    4. Cabeçalhos das secções (título palavra a palavra)
    5. Cards (aparecem em grupo, com o ícone a "saltar")
    6. Imagens (revelam-se como uma cortina e têm parallax)
-   7. Planos (entram dos lados, preço a contar e brilho no Premium)
+   7. Planos (entram dos lados e o preço conta)
    8. Contactos
    9. Rodapé
 
@@ -249,6 +249,7 @@
             sectionHeaders();
             cards();
             images();
+            stepsIntro();
             plans();
             contact();
             footer();
@@ -1036,6 +1037,95 @@
             onEnter: function () { sleepHero(true); },
             onLeaveBack: function () { sleepHero(false); }
         });
+
+        productIntro(next);
+    }
+
+    /* =====================================================
+       ENTRADA DAS SECÇÕES BUSSTRACK, COMO FUNCIONA E PLANOS
+       Quando a secção chega a meio do ecrã aparece tudo por ordem:
+       etiqueta -> título palavra a palavra -> texto -> caixas.
+       Ao voltar para cima esconde-se ao contrário (mais depressa),
+       para repetir da próxima vez que desces.
+       ===================================================== */
+    function sectionReveal(section, buildBoxes, start) {
+        var title = section && section.querySelector('.section-title');
+        if (!title) return null;
+
+        var eyebrow = section.querySelector('.section-header .eyebrow');
+        var lead = section.querySelector('.section-header .section-lead');
+        var boxes = [];
+
+        var tl = gsap.timeline({
+            paused: true,
+            defaults: { ease: 'power3.out' },
+            // Enquanto o GSAP mexe nas caixas, o hover do CSS fica desligado
+            onStart: function () { startAnim(boxes); },
+            onComplete: function () { boxes.forEach(function (b) { b.classList.remove('is-animating'); }); }
+        });
+
+        if (eyebrow) tl.from(eyebrow, { autoAlpha: 0, y: 10, letterSpacing: '8px', duration: 0.6 }, 0);
+        tl.from(splitWords(title).words, { yPercent: 110, duration: 0.7, stagger: 0.06, ease: 'power4.out' }, 0.08);
+        if (lead) tl.from(lead, { autoAlpha: 0, y: 20, duration: 0.6 }, 0.3);
+
+        // Cada secção acrescenta as suas caixas (a partir de 0.45 s)
+        boxes = buildBoxes(tl, 0.45) || [];
+
+        ScrollTrigger.create({
+            trigger: section,
+            start: start || 'top 60%',
+            onEnter: function () { tl.timeScale(1).play(); },
+            onLeaveBack: function () { tl.timeScale(1.6).reverse(); }
+        });
+        return tl;
+    }
+
+    // BussTrack: as duas caixas sobem, o ícone salta, texto e lista linha a linha
+    function productIntro(section) {
+        sectionReveal(section, function (tl, at) {
+            var cardsBox = gsap.utils.toArray(section.querySelectorAll('.product-grid > .card'));
+            var icons = cardsBox.map(function (c) { return c.querySelector('.icon-box'); }).filter(Boolean);
+            var cardTitles = cardsBox.map(function (c) { return c.querySelector('.card__title'); }).filter(Boolean);
+            var bodies = gsap.utils.toArray(section.querySelectorAll('.product-grid .card > p, .product-grid .list li'));
+
+            tl.from(cardsBox, { autoAlpha: 0, y: 60, scale: 0.96, duration: 0.7, stagger: 0.15 }, at)
+              .from(icons, { scale: 0, rotation: -25, duration: 0.5, stagger: 0.15, ease: 'back.out(2.2)' }, at + 0.2)
+              .from(cardTitles, { autoAlpha: 0, x: -12, duration: 0.45, stagger: 0.15 }, at + 0.25)
+              .from(bodies, { autoAlpha: 0, x: -14, duration: 0.4, stagger: 0.06 }, at + 0.4);
+            return cardsBox;
+        }, 'top 55%');   // a folha já tapa meio ecrã
+    }
+
+    // Como funciona: a linha de autocarro desenha-se da esquerda para a direita
+    // e cada paragem (1, 2, 3) acende quando a linha chega lá; a caixa sobe a seguir
+    function stepsIntro() {
+        var section = document.querySelector('#como-funciona');
+        if (!section || !section.querySelector('.steps')) return;
+
+        sectionReveal(section, function (tl, at) {
+            var steps = gsap.utils.toArray(section.querySelectorAll('.step'));
+            var line = section.querySelector('.steps__route-line');
+            var lineShown = line && line.offsetParent !== null;   // escondida no telemóvel
+            var travel = 1.1;                                       // tempo da linha de 1 a 3
+
+            if (lineShown) {
+                tl.fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: travel, ease: 'power1.inOut', immediateRender: true }, at);
+            }
+
+            steps.forEach(function (step, i) {
+                var when = at + (lineShown ? (travel * i) / Math.max(1, steps.length - 1) : i * 0.2);
+                // (a paragem está dentro da caixa: a caixa aparece primeiro, a paragem salta logo a seguir)
+                tl.from(step, { autoAlpha: 0, y: 50, duration: 0.7 }, when)
+                  .from(step.querySelector('.step__stop'), { scale: 0, duration: 0.5, ease: 'back.out(3)' }, when + 0.12)
+                  .from(step.querySelector('.card__icon'), { scale: 0, rotation: -25, duration: 0.5, ease: 'back.out(2.2)' }, when + 0.3)
+                  .from(step.querySelectorAll('.card__title, p'), { autoAlpha: 0, y: 12, duration: 0.45, stagger: 0.08 }, when + 0.35);
+            });
+
+            // A paragem e o ícone têm transição de CSS no transform (para o hover):
+            // também ficam com .is-animating, senão o GSAP lia o tamanho a meio
+            // da transição e eles acabavam com tamanho 0
+            return steps.concat(gsap.utils.toArray(section.querySelectorAll('.step__stop, .step .card__icon')));
+        });
     }
 
     /* =====================================================
@@ -1279,6 +1369,10 @@
        ===================================================== */
     function sectionHeaders() {
         gsap.utils.toArray('.section-title').forEach(function (titleEl) {
+            // A secção BussTrack tem entrada própria (productIntro, na passagem da montra)
+            if (titleEl.closest('#bustrack') && root.classList.contains('has-handoff')) return;
+            // Como funciona e Planos também (stepsIntro e plans, com sectionReveal)
+            if (titleEl.closest('#como-funciona, #planos')) return;
             var box = titleEl.closest('.section-header, .split__text') || titleEl.parentElement;
             var eyebrow = box.querySelector('.eyebrow');
             var texts = box.querySelectorAll(':scope > .section-lead, :scope > .lead');
@@ -1316,7 +1410,12 @@
        listas aparecem linha a linha.
        ===================================================== */
     function cards() {
-        var all = gsap.utils.toArray('.grid > .card, .stack > .card');
+        // As caixas da secção BussTrack só entram aqui se não houver a passagem da montra
+        // (com ela, têm entrada própria em productIntro)
+        var all = gsap.utils.toArray('.grid > .card, .stack > .card' +
+            (root.classList.contains('has-handoff') ? '' : ', .product-grid > .card'))
+            // Os passos do "Como funciona" têm entrada própria (stepsIntro)
+            .filter(function (card) { return !card.classList.contains('step'); });
         if (!all.length) return;
 
         gsap.set(all, { autoAlpha: 0, y: 50 });
@@ -1448,76 +1547,52 @@
     /* =====================================================
        7. PLANOS
        ===================================================== */
+    // Os planos entram com o cabeçalho (sectionReveal): o Gratuito vem da esquerda,
+    // o Premium da direita (no telemóvel vêm de baixo), a etiqueta "Recomendado"
+    // salta, o preço conta desde 0 e a lista e o botão aparecem a seguir.
     function plans() {
+        var section = document.querySelector('#planos');
         var cardsEls = gsap.utils.toArray('.plan');
-        if (!cardsEls.length) return;
+        if (!section || !cardsEls.length) return;
 
-        var desktop = isDesktop();
-        var buttons = gsap.utils.toArray('.plan .btn--plan');
-        startAnim(cardsEls.concat(buttons));
+        var tl = sectionReveal(section, function (tl, at) {
+            var desktop = isDesktop();
+            var buttons = gsap.utils.toArray('.plan .btn--plan');
 
-        var tl = gsap.timeline({
-            scrollTrigger: { trigger: '.plans', start: 'top 90%', once: true },
-            onComplete: function () {
-                endAnim(cardsEls.concat(buttons));
-                gsap.set('.plan__features li', { clearProps: 'transform,opacity,visibility' });
-                shine();
-            }
+            tl.from(cardsEls, {
+                autoAlpha: 0,
+                y: 60,
+                x: function (i) { return desktop ? (i === 0 ? -70 : 70) : 0; },
+                rotation: function (i) { return desktop ? (i === 0 ? -4 : 4) : 0; },
+                duration: 1,
+                stagger: 0.15
+            }, at)
+              .from('.plan__badge', { scale: 0, rotation: -12, duration: 0.5, ease: 'back.out(3)' }, at + 0.7)
+              .from('.plan__features li', { x: -14, autoAlpha: 0, duration: 0.35, stagger: 0.03 }, at + 0.45)
+              .from(buttons, { y: 16, autoAlpha: 0, duration: 0.5, stagger: 0.15 }, at + 0.9);
+
+            // Preço a contar desde 0 (ex.: 0,00€ -> 2,99€)
+            gsap.utils.toArray('.plan__value').forEach(function (el) {
+                var text = el.textContent.trim();
+                var value = parseFloat(text.replace(',', '.'));
+                if (!value) return;
+
+                var decimals = (text.split(',')[1] || '').replace(/\D/g, '').length;
+                var counter = { v: 0 };
+                var show = function () { el.textContent = counter.v.toFixed(decimals).replace('.', ',') + '€'; };
+                show();
+
+                tl.to(counter, { v: value, duration: 1.4, ease: 'power2.out', onUpdate: show }, at + 0.35);
+            });
+
+            return cardsEls.concat(buttons);
         });
 
-        // Gratuito vem da esquerda, Premium da direita (no telemóvel vêm de baixo)
-        tl.from(cardsEls, {
-            autoAlpha: 0,
-            y: 60,
-            x: function (i) { return desktop ? (i === 0 ? -70 : 70) : 0; },
-            rotation: function (i) { return desktop ? (i === 0 ? -4 : 4) : 0; },
-            duration: 1,
-            stagger: 0.15
-        }, 0);
-
-        tl.from('.plan__features li', { x: -14, autoAlpha: 0, duration: 0.35, stagger: 0.03 }, 0.45)
-          .from(buttons, { y: 16, autoAlpha: 0, duration: 0.5, stagger: 0.15 }, '-=0.25');
-
-        // Preço a contar desde 0 (ex.: 0,00€ -> 2,99€)
-        gsap.utils.toArray('.plan__value').forEach(function (el) {
-            var text = el.textContent.trim();
-            var value = parseFloat(text.replace(',', '.'));
-            if (!value) return;
-
-            var decimals = (text.split(',')[1] || '').replace(/\D/g, '').length;
-            var counter = { v: 0 };
-            el.textContent = (0).toFixed(decimals).replace('.', ',') + '€';
-
-            tl.to(counter, {
-                v: value,
-                duration: 1.4,
-                ease: 'power2.out',
-                onUpdate: function () {
-                    el.textContent = counter.v.toFixed(decimals).replace('.', ',') + '€';
-                }
-            }, 0.35);
-        });
-    }
-
-    // Reflexo de luz que passa de vez em quando pelo plano Premium
-    function shine() {
-        var premium = document.querySelector('.plan--premium');
-        if (!premium) return;
-
-        var light = document.createElement('span');
-        light.className = 'plan__shine';
-        light.setAttribute('aria-hidden', 'true');
-        premium.appendChild(light);
-
-        gsap.fromTo(light, { xPercent: -150, skewX: -18 }, {
-            xPercent: 350,
-            duration: 1.4,
-            ease: 'power2.inOut',
-            repeat: -1,
-            repeatDelay: 3.5,
-            // Pára quando o plano sai do ecrã (poupa bateria)
-            scrollTrigger: { trigger: premium, toggleActions: 'play pause resume pause' }
-        });
+        if (tl) {
+            tl.eventCallback('onComplete', function () {
+                cardsEls.concat(gsap.utils.toArray('.plan .btn--plan')).forEach(function (b) { b.classList.remove('is-animating'); });
+            });
+        }
     }
 
 

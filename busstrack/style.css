@@ -1466,11 +1466,6 @@ section[id] {
         min-height: 0;
         aspect-ratio: 16 / 10;
     }
-
-    /* Na versão de telemóvel a imagem do produto fica antes das caixas */
-    #bustrack .split__media {
-        order: -1;
-    }
 }
 
 /* Telemóvel */
@@ -1715,31 +1710,11 @@ section[id] {
     font-variant-numeric: tabular-nums;
 }
 
-/* Reflexo de luz no plano Premium */
-.plan--premium {
-    position: relative;
-    overflow: hidden;
-}
-
-.plan__shine {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 40%;
-    height: 100%;
-    background: linear-gradient(90deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.28) 50%,
-        rgba(255, 255, 255, 0) 100%);
-    pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .anim-wait .hero__inner,
     .anim-wait .navbar > *,
     .anim-wait .dots { opacity: 1; }
-    .scroll-progress,
-    .plan__shine { display: none; }
+    .scroll-progress { display: none; }
 }
 
 
@@ -4305,3 +4280,480 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
 [data-theme="light"] .auth-done__badge { background-color: #f1f5f9; color: #334155; }
 [data-theme="light"] .auth-done__badge.is-premium { background-color: #fef9c3; color: #854d0e; }
 [data-theme="light"] .auth-card__demo { border-color: #e2e8f0; color: #64748b; }
+
+
+/* =========================================================
+   SECÇÃO "O QUE É O BUSSTRACK?"
+   Sem imagem: título e as duas caixas centrados.
+   No computador a secção tem a altura do ecrã (abaixo da barra
+   de cima), por isso o link "BussTrack" do menu mostra-a inteira.
+   ========================================================= */
+#bustrack {
+    display: flex;
+    align-items: center;
+    min-height: calc(100vh - var(--navbar-height));
+    padding: clamp(40px, 6vh, 72px) 0;
+}
+
+#bustrack .section-header {
+    margin-bottom: clamp(28px, 5vh, 48px);
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--space-md);
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+.product-grid .list li:last-child {
+    margin-bottom: 0;
+}
+
+/* Tablet e telemóvel: uma caixa por baixo da outra, altura livre */
+@media (max-width: 800px) {
+    #bustrack {
+        display: block;
+        min-height: 0;
+        padding: var(--section-y) 0;
+    }
+
+    .product-grid {
+        grid-template-columns: 1fr;
+        max-width: 560px;
+    }
+}
+
+
+/* =========================================================
+   SECÇÃO "PLANOS": cabe num ecrã
+   No computador a secção tem a altura do ecrã (abaixo da barra
+   de cima) e os cartões ficam mais compactos (lista em duas
+   colunas), por isso o link "Planos" do menu mostra tudo.
+   ========================================================= */
+@media (min-width: 801px) {
+    #planos {
+        display: flex;
+        align-items: center;
+        min-height: calc(100vh - var(--navbar-height));
+        padding: clamp(24px, 5vh, 64px) 0;
+    }
+
+    #planos .section-header {
+        margin-bottom: clamp(20px, 4vh, 40px);
+    }
+
+    #planos .section-title {
+        font-size: clamp(28px, 4.2vh, 40px);
+    }
+
+    #planos .plans {
+        max-width: 1040px;
+        gap: var(--space-md);
+    }
+
+    #planos .plan {
+        padding: clamp(20px, 3.2vh, 32px) clamp(22px, 2.4vw, 32px);
+    }
+
+    #planos .plan__price {
+        margin: clamp(6px, 1.2vh, 12px) 0 4px;
+    }
+
+    #planos .plan__value {
+        font-size: clamp(34px, 5vh, 44px);
+    }
+
+    #planos .plan__desc {
+        margin-bottom: clamp(10px, 1.8vh, 18px);
+    }
+
+    /* Lista em duas colunas: metade da altura */
+    #planos .plan__features {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+        margin-bottom: clamp(12px, 2vh, 20px);
+    }
+
+    #planos .plan__features li {
+        padding: clamp(4px, 0.7vh, 7px) 0 clamp(4px, 0.7vh, 7px) 24px;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    #planos .btn--plan {
+        padding: clamp(11px, 1.6vh, 15px);
+    }
+}
+
+/* Portátil com ecrã baixo: menos espaço à volta para os planos caberem */
+@media (min-width: 801px) and (max-height: 720px) {
+    #planos {
+        padding: 16px 0;
+    }
+
+    #planos .section-header {
+        margin-bottom: 16px;
+    }
+
+    #planos .section-title {
+        margin-bottom: 8px;
+    }
+}
+
+
+/* =========================================================
+   "COMO FUNCIONA": OS 3 PASSOS COMO UMA LINHA DE AUTOCARRO
+   Cada passo é uma paragem (1, 2, 3) ligada por uma linha
+   tracejada. A linha desenha-se e as paragens acendem
+   por ordem (js/animacoes.js, sectionReveal).
+   ========================================================= */
+.steps {
+    position: relative;
+    padding-top: 26px;            /* espaço para as paragens por cima das caixas */
+}
+
+/* Linha entre o centro da 1.ª e da 3.ª coluna */
+.steps__route {
+    position: absolute;
+    top: 26px;
+    left: calc((100% - 2 * var(--space-md)) / 6);
+    right: calc((100% - 2 * var(--space-md)) / 6);
+    height: 3px;
+    margin-top: -1.5px;
+    pointer-events: none;
+}
+
+.steps__route-line {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    background-image: repeating-linear-gradient(90deg,
+        var(--color-accent-2) 0 10px,
+        transparent 10px 18px);
+    transform-origin: 0 50%;
+}
+
+.step {
+    position: relative;
+    padding-top: 44px;
+    text-align: center;
+    overflow: visible;
+}
+
+/* Paragem com o número do passo, em cima da caixa */
+.step__stop {
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-left: -23px;
+    border: 3px solid var(--color-accent-2);
+    border-radius: 50%;
+    background-color: var(--color-bg-alt);
+    color: var(--color-accent-2);
+    font-size: 18px;
+    font-weight: 800;
+    transition: background-color 0.25s, color 0.25s, transform 0.25s;
+}
+
+.step .card__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    font-size: 26px;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s, color 0.25s;
+}
+
+.step .card__title {
+    font-size: 19px;
+}
+
+@media (hover: hover) {
+    .step:hover .step__stop {
+        background-color: var(--color-accent-2);
+        color: #ffffff;
+        transform: scale(1.08);
+    }
+
+    .step:hover .card__icon {
+        transform: translateY(-3px) rotate(-6deg);
+        background-color: var(--color-accent-2);
+        color: #ffffff;
+    }
+}
+
+[data-theme="dark"] .step__stop {
+    border-color: var(--color-accent);
+    background-color: var(--color-darker);
+    color: var(--color-accent);
+}
+
+[data-theme="dark"] .steps__route-line {
+    background-image: repeating-linear-gradient(90deg,
+        var(--color-accent) 0 10px,
+        transparent 10px 18px);
+}
+
+@media (hover: hover) {
+    [data-theme="dark"] .step:hover .step__stop,
+    [data-theme="dark"] .step:hover .card__icon {
+        background-color: var(--color-accent);
+        color: var(--color-dark);
+    }
+}
+
+[data-theme="light"] .step__stop {
+    border-color: #0284c7;
+    background-color: #ffffff;
+    color: #0369a1;
+}
+
+[data-theme="light"] .steps__route-line {
+    background-image: repeating-linear-gradient(90deg,
+        #0284c7 0 10px,
+        transparent 10px 18px);
+}
+
+@media (hover: hover) {
+    [data-theme="light"] .step:hover .step__stop,
+    [data-theme="light"] .step:hover .card__icon {
+        background-color: #0369a1;
+        color: #ffffff;
+    }
+}
+
+/* Tablet e telemóvel: passos um por baixo do outro, sem a linha horizontal */
+@media (max-width: 1000px) {
+    .steps__route { display: none; }
+    .steps { row-gap: 48px; }
+}
+
+
+/* =========================================================
+   PLANOS: CAIXAS COM MAIS ACABAMENTO
+   ========================================================= */
+.plan {
+    position: relative;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background-image: linear-gradient(160deg, rgba(56, 189, 248, 0.07) 0%, rgba(56, 189, 248, 0) 45%);
+}
+
+/* Premium: degradé ciano -> azul e um brilho à volta */
+.plan--premium {
+    border-color: rgba(255, 255, 255, 0.35);
+    background-image: linear-gradient(150deg, #38d3f2 0%, #00b8d9 45%, #0ea5e9 100%);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 20px 50px rgba(0, 184, 217, 0.25);
+}
+
+/* Etiqueta "Recomendado" no canto */
+.plan__badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-dark);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+/* Linha fina entre o preço e a lista */
+.plan__desc {
+    padding-bottom: clamp(10px, 1.6vh, 16px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.plan--premium .plan__desc {
+    border-bottom-color: rgba(11, 27, 42, 0.16);
+}
+
+/* Visto dentro de um círculo */
+.plan__features li::before {
+    content: '✓';
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    margin-top: -8.5px;
+    border-radius: 50%;
+    background-color: rgba(56, 189, 248, 0.16);
+    font-size: 10px;
+    line-height: 1;
+}
+
+.plan--premium .plan__features li::before {
+    background-color: rgba(11, 27, 42, 0.14);
+}
+
+/* Botões: setinha que avança no hover */
+.btn--plan {
+    border-radius: 10px;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.25s;
+}
+
+@media (hover: hover) {
+    .plan:hover {
+        border-color: rgba(56, 189, 248, 0.5);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(56, 189, 248, 0.3);
+    }
+
+    .plan--premium:hover {
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 24px 60px rgba(0, 184, 217, 0.4);
+    }
+
+    .btn--plan:hover {
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+    }
+}
+
+[data-theme="light"] .plan:not(.plan--premium) {
+    border-color: #dbe7f1;
+    background-image: linear-gradient(160deg, #f0f9ff 0%, #ffffff 45%);
+}
+
+[data-theme="light"] .plan:not(.plan--premium) .plan__desc {
+    border-bottom-color: #e2e8f0;
+}
+
+[data-theme="light"] .plan:not(.plan--premium) .plan__features li::before {
+    background-color: #e0f2fe;
+}
+
+[data-theme="light"] .plan--premium {
+    box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.2), 0 20px 50px rgba(2, 132, 199, 0.22);
+}
+
+@media (hover: hover) {
+    [data-theme="light"] .plan:not(.plan--premium):hover {
+        border-color: rgba(2, 132, 199, 0.45);
+        box-shadow: 0 18px 40px rgba(11, 27, 42, 0.14);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .step__stop,
+    .step .card__icon,
+    .btn--plan { transition: none; }
+}
+
+
+/* =========================================================
+   "O QUE É O BUSSTRACK?": PROBLEMA -> SOLUÇÃO
+   Caixa vermelha (problema) e caixa azul (solução), lado a lado.
+   ========================================================= */
+.product-grid {
+    position: relative;
+    gap: 32px;
+}
+
+.product-card {
+    padding: clamp(24px, 3.4vh, 34px) clamp(22px, 2.6vw, 34px);
+    border-radius: 20px;
+}
+
+.product-card .card__head {
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.product-card .card__title {
+    font-size: 22px;
+}
+
+.product-card .icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+/* Problema: tom vermelho */
+.product-card--problem {
+    border-color: rgba(248, 113, 113, 0.32);
+    background-image: linear-gradient(160deg, rgba(248, 113, 113, 0.12) 0%, rgba(248, 113, 113, 0) 55%);
+}
+
+/* Solução: tom azul */
+.product-card--solution {
+    border-color: rgba(56, 189, 248, 0.4);
+    background-image: linear-gradient(160deg, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0) 55%);
+    box-shadow: 0 20px 50px rgba(0, 180, 216, 0.12);
+}
+
+@media (hover: hover) {
+    .product-card--problem:hover  { border-color: rgba(248, 113, 113, 0.6); }
+    .product-card--solution:hover { border-color: var(--color-accent); }
+}
+
+/* Tópicos com ✕ (problema) e ✓ (solução) dentro de um círculo */
+.product-card .list li {
+    margin-bottom: 12px;
+    padding-left: 34px;
+    font-size: 16px;
+}
+
+.product-card .list li::before {
+    top: 1px;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.list--x li::before {
+    content: '✕';
+    background-color: rgba(248, 113, 113, 0.16);
+    color: #fca5a5;
+}
+
+.list--check li::before {
+    content: '✓';
+    background-color: rgba(56, 189, 248, 0.16);
+    color: var(--color-accent);
+}
+
+/* Tablet e telemóvel: caixas uma por baixo da outra */
+@media (max-width: 800px) {
+    .product-grid { gap: var(--space-md); }
+}
+
+/* --- Modo claro --- */
+[data-theme="light"] .product-card .card__head { border-bottom-color: #e2e8f0; }
+
+[data-theme="light"] .product-card--problem {
+    border-color: rgba(220, 38, 38, 0.22);
+    background-color: #ffffff;
+    background-image: linear-gradient(160deg, #fef2f2 0%, #ffffff 55%);
+}
+
+[data-theme="light"] .product-card--solution {
+    border-color: rgba(2, 132, 199, 0.3);
+    background-color: #ffffff;
+    background-image: linear-gradient(160deg, #e0f2fe 0%, #ffffff 55%);
+    box-shadow: 0 20px 50px rgba(2, 132, 199, 0.12);
+}
+
+[data-theme="light"] .list--x li::before { background-color: #fee2e2; color: #dc2626; }
+[data-theme="light"] .list--check li::before { background-color: #e0f2fe; color: #0369a1; }
