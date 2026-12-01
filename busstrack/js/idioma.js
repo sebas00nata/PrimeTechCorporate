@@ -205,7 +205,7 @@
         'Detalhes da empresa': 'Company details',
         'Voltar ao topo ↑': 'Back to top ↑',
 
-        // Conta (botão da barra de cima e página entrar.html)
+        // Conta (botão da barra de cima e página login.html)
         'Entrar': 'Sign in',
         'Olá,': 'Hi,',
         'Entra na tua conta BussTrack ou cria uma conta nova.': 'Sign in to your BussTrack account or create a new one.',

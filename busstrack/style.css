@@ -3544,7 +3544,7 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
 
 
 /* =========================================================
-   PÁGINA DE INÍCIO DE SESSÃO (entrar.html)
+   PÁGINA DE LOGIN (login.html)
    e botão da conta na barra de cima (index.html)
    ========================================================= */
 
@@ -3622,7 +3622,7 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     color: #0369a1;
 }
 
-/* --- Barra de cima da página de entrar --- */
+/* --- Barra de cima da página de login --- */
 .page-auth .nav-tools {
     margin-left: auto;
 }
@@ -4132,6 +4132,56 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     color: var(--color-text-soft);
     font-size: 12.5px;
     line-height: 1.5;
+}
+
+/* --- Transição entre páginas (início <-> login) ---
+   Usa as "View Transitions" do browser: ao clicar num link para outra
+   página do site, a página antiga desvanece e a nova sobe suavemente.
+   Chrome, Edge e Safari fazem a animação; nos outros a página muda
+   normalmente, sem erros.
+   O tipo "bt-pagina" separa esta animação do desvanecer da troca de
+   tema (js/tema.js), que usa o mesmo mecanismo do browser. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+        types: bt-pagina;
+    }
+
+    html:active-view-transition-type(bt-pagina)::view-transition-old(root) {
+        animation: bt-page-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    html:active-view-transition-type(bt-pagina)::view-transition-new(root) {
+        animation: bt-page-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+    }
+
+    /* Entrada da página de login (funciona em todos os browsers):
+       o texto da esquerda e o cartão aparecem um a seguir ao outro */
+    .page-auth .auth__intro > *,
+    .page-auth .auth-card {
+        animation: bt-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .page-auth .auth__eyebrow { animation-delay: 0.1s; }
+    .page-auth .auth__title   { animation-delay: 0.16s; }
+    .page-auth .auth__lead    { animation-delay: 0.22s; }
+    .page-auth .auth__perks   { animation-delay: 0.28s; }
+    .page-auth .auth-card     { animation-delay: 0.2s; animation-name: bt-rise-card; }
+}
+
+@keyframes bt-page-out {
+    to { opacity: 0; transform: scale(0.985); }
+}
+
+@keyframes bt-page-in {
+    from { opacity: 0; transform: translateY(28px); }
+}
+
+@keyframes bt-rise {
+    from { opacity: 0; transform: translateY(18px); }
+}
+
+@keyframes bt-rise-card {
+    from { opacity: 0; transform: translateY(26px) scale(0.97); }
 }
 
 /* --- Tablet e telemóvel: formulário primeiro, vantagens depois --- */

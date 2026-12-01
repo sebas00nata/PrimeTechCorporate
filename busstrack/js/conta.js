@@ -1,7 +1,7 @@
 /* =========================================================
    BUSSTRACK - conta.js
 
-   Início de sessão e criação de conta (página entrar.html)
+   Início de sessão e criação de conta (página login.html)
    e o botão da conta na barra de cima (index.html).
 
    IMPORTANTE - é uma DEMONSTRAÇÃO:
@@ -112,7 +112,7 @@
 
 
     /* -----------------------------------------------------
-       Página entrar.html
+       Página login.html
        ----------------------------------------------------- */
     var form = document.getElementById('auth-form');
     if (!form) return;
@@ -127,10 +127,10 @@
         email: document.getElementById('f-email'),
         pass: document.getElementById('f-pass')
     };
-    var mode = 'entrar';
+    var mode = 'login';
 
 
-    // ---- Separadores: Entrar / Criar conta ----
+    // ---- Separadores: Login / Criar conta ----
     function setMode(next, focus) {
         mode = next;
         card.setAttribute('data-mode', mode);
@@ -233,7 +233,7 @@
     }
 
 
-    // ---- Entrar / criar conta ----
+    // ---- Login / criar conta ----
     form.addEventListener('submit', function (e) {
         e.preventDefault();
         clearErrors();
@@ -324,13 +324,13 @@
         card.querySelector('.auth-tabs').hidden = false;
         form.hidden = false;
         form.reset();
-        setMode('entrar', true);
+        setMode('login', true);
         showStatus('Sessão terminada.', 'ok');
     });
 
 
     // ---- Arranque ----
-    // Links como entrar.html?modo=criar&plano=premium (botões dos planos)
+    // Links como login.html?modo=criar&plano=premium (botões dos planos)
     var params = new URLSearchParams(location.search);
     var plan = params.get('plano');
     if (plan === 'premium' || plan === 'gratuito') {
@@ -338,6 +338,6 @@
         if (radio) radio.checked = true;
     }
 
-    setMode(params.get('modo') === 'criar' ? 'criar' : 'entrar', false);
+    setMode(params.get('modo') === 'criar' ? 'criar' : 'login', false);
     if (getSession()) showDone();
 })();

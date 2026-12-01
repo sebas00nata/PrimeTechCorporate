@@ -12,7 +12,7 @@
             document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
         })();
     </script>
-    <title>Entrar - BussTrack</title>
+    <title>Login - BussTrack</title>
     <meta name="description" content="Entra na tua conta BussTrack ou cria uma conta nova.">
     <meta name="theme-color" content="#0b1b2a">
     <!-- Página de conta: não aparece nos motores de busca -->
@@ -130,14 +130,14 @@
             <!-- Cartão com o formulário -->
             <section class="auth-card" aria-label="Entrar ou criar conta">
 
-                <!-- Separadores: entrar / criar conta -->
+                <!-- Separadores: login / criar conta -->
                 <div class="auth-tabs" role="tablist">
-                    <button class="auth-tabs__tab" type="button" role="tab" id="tab-entrar" aria-controls="auth-form" aria-selected="true" data-mode="entrar">Entrar</button>
+                    <button class="auth-tabs__tab" type="button" role="tab" id="tab-login" aria-controls="auth-form" aria-selected="true" data-mode="login">Entrar</button>
                     <button class="auth-tabs__tab" type="button" role="tab" id="tab-criar" aria-controls="auth-form" aria-selected="false" data-mode="criar">Criar conta</button>
                     <span class="auth-tabs__indicator" aria-hidden="true"></span>
                 </div>
 
-                <form class="auth-form" id="auth-form" role="tabpanel" aria-labelledby="tab-entrar" novalidate>
+                <form class="auth-form" id="auth-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
 
                     <!-- Só no "Criar conta" -->
                     <div class="field" data-only="criar" hidden>
@@ -181,17 +181,17 @@
                     <p class="auth-form__status" role="alert"></p>
 
                     <button class="btn btn--primary auth-form__submit" type="submit">
-                        <span data-only="entrar">Entrar</span>
+                        <span data-only="login">Entrar</span>
                         <span data-only="criar" hidden>Criar conta</span>
                     </button>
 
                     <p class="auth-form__switch">
-                        <span data-only="entrar">Ainda não tens conta? <button type="button" class="link-btn" data-go="criar">Cria uma agora</button></span>
-                        <span data-only="criar" hidden>Já tens conta? <button type="button" class="link-btn" data-go="entrar">Entra aqui</button></span>
+                        <span data-only="login">Ainda não tens conta? <button type="button" class="link-btn" data-go="criar">Cria uma agora</button></span>
+                        <span data-only="criar" hidden>Já tens conta? <button type="button" class="link-btn" data-go="login">Entra aqui</button></span>
                     </p>
                 </form>
 
-                <!-- Depois de entrar -->
+                <!-- Depois do login -->
                 <div class="auth-done" hidden>
                     <span class="auth-done__avatar"><svg class="icon"><use href="#i-user"></use></svg></span>
                     <p class="auth-done__hello">Olá, <b class="auth-done__name"></b>!</p>
