@@ -4148,40 +4148,42 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     }
 
     html:active-view-transition-type(bt-pagina)::view-transition-old(root) {
-        animation: bt-page-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+        animation: bt-page-out 0.45s cubic-bezier(0.4, 0, 1, 1) both;
     }
 
     html:active-view-transition-type(bt-pagina)::view-transition-new(root) {
-        animation: bt-page-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+        animation: bt-page-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
     }
 
     /* Entrada da página de login (funciona em todos os browsers):
        o texto da esquerda e o cartão aparecem um a seguir ao outro */
     .page-auth .auth__intro > *,
     .page-auth .auth-card {
-        animation: bt-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation: bt-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    .page-auth .auth__eyebrow { animation-delay: 0.1s; }
-    .page-auth .auth__title   { animation-delay: 0.16s; }
-    .page-auth .auth__lead    { animation-delay: 0.22s; }
-    .page-auth .auth__perks   { animation-delay: 0.28s; }
-    .page-auth .auth-card     { animation-delay: 0.2s; animation-name: bt-rise-card; }
+    .page-auth .auth__eyebrow { animation-delay: 0.35s; }
+    .page-auth .auth__title   { animation-delay: 0.45s; }
+    .page-auth .auth__lead    { animation-delay: 0.55s; }
+    .page-auth .auth__perks   { animation-delay: 0.65s; }
+    .page-auth .auth-card     { animation-delay: 0.5s; animation-name: bt-rise-card; }
 }
 
+/* A página antiga encolhe, desfoca e desaparece;
+   a nova entra de baixo, um pouco maior, e assenta no sítio */
 @keyframes bt-page-out {
-    to { opacity: 0; transform: scale(0.985); }
+    to { opacity: 0; transform: scale(0.92); filter: blur(8px); }
 }
 
 @keyframes bt-page-in {
-    from { opacity: 0; transform: translateY(28px); }
+    from { opacity: 0; transform: translateY(80px) scale(1.04); filter: blur(6px); }
 }
 
 @keyframes bt-rise {
-    from { opacity: 0; transform: translateY(18px); }
+    from { opacity: 0; transform: translateY(40px); }
 }
 
 @keyframes bt-rise-card {
-    from { opacity: 0; transform: translateY(26px) scale(0.97); }
+    from { opacity: 0; transform: translateY(60px) scale(0.94); }
 }
 
 /* --- Tablet e telemóvel: formulário primeiro, vantagens depois --- */
