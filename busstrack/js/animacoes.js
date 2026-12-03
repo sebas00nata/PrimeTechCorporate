@@ -954,6 +954,15 @@
             marker.setAttribute('aria-hidden', 'true');
             spacer.parentNode.insertBefore(marker, spacer.nextSibling);
 
+            // Agora as funcionalidades aparecem logo a seguir ao início: o link do
+            // menu e o ponto lateral passam para depois de "Início", senão o destaque
+            // saltava de "Início" para "Funcionalidades" e depois voltava para trás
+            document.querySelectorAll('.nav, .dots').forEach(function (list) {
+                var first = list.querySelector('a[href="#inicio"]');
+                var feat = list.querySelector('a[href="#funcionalidades"]');
+                if (first && feat) list.insertBefore(feat, first.nextSibling);
+            });
+
             var placeMarker = function () {
                 // Scroll onde a etapa aparece: um pouco depois do início da parte "tudo"
                 // (para o passo contar logo)
