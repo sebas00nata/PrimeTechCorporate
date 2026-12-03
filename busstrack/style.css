@@ -1310,7 +1310,7 @@ section[id] {
 
 .footer__contacts a {
     font-weight: 500;
-    overflow-wrap: anywhere;      /* o email não sai da coluna em ecrãs estreitos */
+    overflow-wrap: break-word;    /* o email não sai da coluna: parte antes do "@" (<wbr> no HTML) */
 }
 
 .footer__title {

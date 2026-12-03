@@ -929,3 +929,7 @@ html { overscroll-behavior: none; }   /* sem o efeito elástico no topo e no fun
     .legal-caixa h1 { font-size: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .legal-caixa { animation: none; } }
+
+/* Contactos: email e telefone clicáveis; o email longo parte antes do "@" (<wbr> no HTML) */
+.contacto-link { color: var(--ciano-texto); font-weight: 500; overflow-wrap: break-word; }
+.contacto-link:hover { text-decoration: underline; text-underline-offset: 2px; }
