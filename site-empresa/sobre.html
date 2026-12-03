@@ -4,16 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sobre nós - PrimeTech Corporate</title>
+    <meta name="description" content="Conhece a PrimeTech Corporate: quem somos, a nossa missão e a nossa visão.">
+    <meta name="theme-color" content="#0b1b2a">
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="pagina-clara pagina-sobre">
 
     <header class="topo">
-        <a href="index.html" class="logo">
-            <img class="logo-img" src="img/logo.svg" alt="Logótipo PrimeTech Corporate">
+        <a href="index.html" class="logo" aria-label="PrimeTech Corporate - página inicial">
+            <span class="logo-marca"><img class="logo-img" src="img/logo.svg" alt="" width="22" height="26"></span>
             <span class="logo-nome">PrimeTech</span>
-            <small>Technologies</small>
+            <small>Corporate</small>
         </a>
         <nav class="menu">
             <a href="index.html">Início</a>
@@ -25,8 +31,8 @@
 
     <main class="duas-colunas">
         <section class="col-texto">
-            <h4 class="eyebrow">SOBRE NÓS</h4>
-            <h1>PrimeTech Corporate</h1>
+            <p class="eyebrow">SOBRE NÓS</p>
+            <h1>Quem somos</h1>
             <p>A PrimeTech Corporate é uma empresa tecnológica focada no desenvolvimento de soluções digitais inovadoras para melhorar o dia a dia das pessoas.</p>
             <p>Através da tecnologia, procuramos desenvolver soluções simples, modernas e acessíveis para resolver problemas reais da sociedade.</p>
             <div class="etiquetas">
@@ -38,21 +44,21 @@
 
         <section class="col-cartoes">
             <article class="linha-cartao">
-                <span class="icone"><img class="icone-img" src="img/icons/alvo.svg" alt=""></span>
+                <span class="icone"><img class="icone-img" width="36" height="36" src="img/icons/alvo.svg" alt=""></span>
                 <div>
                     <h3>A nossa missão</h3>
                     <p>Criar soluções tecnológicas que tornem a vida das pessoas mais simples, eficiente e conectada.</p>
                 </div>
             </article>
             <article class="linha-cartao">
-                <span class="icone"><img class="icone-img" src="img/icons/olho.svg" alt=""></span>
+                <span class="icone"><img class="icone-img" width="36" height="36" src="img/icons/olho.svg" alt=""></span>
                 <div>
                     <h3>A nossa visão</h3>
                     <p>Construir um futuro onde a tecnologia ajuda as pessoas a tomar melhores decisões no seu dia a dia.</p>
                 </div>
             </article>
             <article class="linha-cartao destaque">
-                <span class="icone"><img class="icone-img" src="img/icons/autocarro-claro.svg" alt=""></span>
+                <span class="icone"><img class="icone-img" width="36" height="36" src="img/icons/autocarro-claro.svg" alt=""></span>
                 <div>
                     <h3>O nosso produto</h3>
                     <p>O BussTrack é a primeira solução da PrimeTech Corporate.</p>
@@ -60,7 +66,33 @@
                 </div>
             </article>
         </section>
+
+        <!-- A equipa: ocupa as duas colunas, por baixo -->
+        <section class="equipa" aria-labelledby="titulo-equipa">
+            <p class="eyebrow">A EQUIPA</p>
+            <h2 id="titulo-equipa">As pessoas por trás da PrimeTech</h2>
+            <ul class="equipa-lista">
+                <li class="membro"><span class="membro-iniciais" aria-hidden="true">DN</span><span class="membro-nome">David Neves</span></li>
+                <li class="membro"><span class="membro-iniciais" aria-hidden="true">LO</span><span class="membro-nome">Luis Oliveira</span></li>
+                <li class="membro"><span class="membro-iniciais" aria-hidden="true">ST</span><span class="membro-nome">Sebastião Torres</span></li>
+                <li class="membro"><span class="membro-iniciais" aria-hidden="true">AV</span><span class="membro-nome">Antônio Victor</span></li>
+            </ul>
+        </section>
     </main>
+
+    <footer class="rodape">
+        <div class="rodape-interior">
+            <span>© 2026 PrimeTech Corporate.<span class="rodape-direitos"> Todos os direitos reservados.</span></span>
+            <nav class="rodape-links" aria-label="Rodapé">
+                <a class="rodape-nav" href="sobre.html">Sobre nós</a>
+                <a class="rodape-nav" href="produto.html">Produto</a>
+                <a class="rodape-nav" href="contactos.html">Contactos</a>
+                <span class="rodape-sep" aria-hidden="true"></span>
+                <a href="termos.html">Termos de utilização</a>
+                <a href="privacidade.html">Privacidade</a>
+            </nav>
+        </div>
+    </footer>
 
     <script src="js/script.js"></script>
 </body>

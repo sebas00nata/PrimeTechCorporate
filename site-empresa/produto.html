@@ -4,16 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Produto BussTrack - PrimeTech Corporate</title>
+    <meta name="description" content="BussTrack, a aplicação da PrimeTech Corporate para acompanhar os autocarros em tempo real.">
+    <meta name="theme-color" content="#0b1b2a">
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="pagina-escura pagina-produto">
 
     <header class="topo">
-        <a href="index.html" class="logo">
-            <img class="logo-img" src="img/logo.svg" alt="Logótipo PrimeTech Corporate">
+        <a href="index.html" class="logo" aria-label="PrimeTech Corporate - página inicial">
+            <span class="logo-marca"><img class="logo-img" src="img/logo.svg" alt="" width="22" height="26"></span>
             <span class="logo-nome">PrimeTech</span>
-            <small>Technologies</small>
+            <small>Corporate</small>
         </a>
         <nav class="menu">
             <a href="index.html">Início</a>
@@ -25,17 +31,17 @@
 
     <main class="duas-colunas">
         <section class="col-texto">
-            <h4 class="eyebrow">O NOSSO PRODUTO</h4>
+            <p class="eyebrow">O NOSSO PRODUTO</p>
             <h1>BussTrack</h1>
             <p>Aplicação móvel que permite acompanhar a localização dos autocarros em tempo real, através de um mapa interativo.</p>
 
             <div class="par-caixas">
                 <div class="caixa-escura">
-                    <h3><span class="fundo-simb"><img class="mini" src="img/icons/x.svg" alt=""></span> O problema</h3>
+                    <h3><span class="fundo-simb"><img class="mini" width="18" height="18" src="img/icons/x.svg" alt=""></span> O problema</h3>
                     <p>Esperar nas paragens sem saber quando o autocarro chega.</p>
                 </div>
                 <div class="caixa-escura">
-                    <h3><span class="fundo-verde"><img class="mini" src="img/icons/certo.svg" alt=""></span> A solução</h3>
+                    <h3><span class="fundo-verde"><img class="mini" width="18" height="18" src="img/icons/certo.svg" alt=""></span> A solução</h3>
                     <p>Ver os autocarros no mapa e saber quando se aproximam.</p>
                 </div>
             </div>
@@ -48,11 +54,26 @@
             <div class="phone">
                 <div class="phone-top"></div>
                 <div class="map">
-                    <div class="route"></div>
-                    <span class="paragem p1"></span>
-                    <span class="paragem p2"></span>
-                    <span class="paragem p3"><em>Samora City</em></span>
-                    <div class="bus"><img src="img/icons/autocarro-app.png" alt=""></div>
+                    <!-- Linha, paragens e autocarro no mesmo desenho: o autocarro
+                         segue exatamente a linha (curva incluída) -->
+                    <svg class="map-rota" viewBox="0 0 284 359" aria-hidden="true">
+                        <path class="rota-linha" d="M36.5 264V97A30 30 0 0 1 66.5 67H233"/>
+                        <circle class="rota-paragem" cx="36.5" cy="264" r="6"/>
+                        <circle class="rota-paragem" cx="45.3" cy="75.8" r="6"/>
+                        <circle class="rota-paragem" cx="233" cy="67" r="6"/>
+                        <rect class="rota-etiqueta" x="197" y="80" width="72" height="19" rx="9.5"/>
+                        <text class="rota-etiqueta-texto" x="233" y="93" text-anchor="middle">Samora City</text>
+                        <g>
+                            <circle r="25" fill="#38bdf8" opacity=".3"/>
+                            <circle r="15" fill="#0b1b2a" stroke="#38bdf8" stroke-width="4"/>
+                            <image href="img/icons/autocarro-app.png" x="-10" y="-10" width="20" height="20"/>
+                            <!-- vai até ao fim da linha e volta (12 s), a abrandar nas pontas -->
+                            <animateMotion dur="12s" repeatCount="indefinite"
+                                path="M36.5 264V97A30 30 0 0 1 66.5 67H233"
+                                keyPoints="0;1;0" keyTimes="0;.5;1"
+                                calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1"/>
+                        </g>
+                    </svg>
                 </div>
                 <div class="bus-info">
                     <div class="bus-info-top">
@@ -65,6 +86,20 @@
             </div>
         </section>
     </main>
+
+    <footer class="rodape">
+        <div class="rodape-interior">
+            <span>© 2026 PrimeTech Corporate.<span class="rodape-direitos"> Todos os direitos reservados.</span></span>
+            <nav class="rodape-links" aria-label="Rodapé">
+                <a class="rodape-nav" href="sobre.html">Sobre nós</a>
+                <a class="rodape-nav" href="produto.html">Produto</a>
+                <a class="rodape-nav" href="contactos.html">Contactos</a>
+                <span class="rodape-sep" aria-hidden="true"></span>
+                <a href="termos.html">Termos de utilização</a>
+                <a href="privacidade.html">Privacidade</a>
+            </nav>
+        </div>
+    </footer>
 
     <script src="js/script.js"></script>
 </body>

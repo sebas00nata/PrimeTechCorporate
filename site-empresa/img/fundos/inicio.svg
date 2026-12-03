@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice">
+<style>
+  /* o brilho atrás do "P" acende e apaga devagar */
+  .respirar { animation: respirar 5s ease-in-out infinite; }
+  .marca-p  { animation: marca 5s ease-in-out infinite; }
+  @keyframes respirar { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  @keyframes marca    { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .respirar, .marca-p { animation: none; } }
+</style>
+<defs>
+  <radialGradient id="brilho" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#38bdf8" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="marca" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#38bdf8" stop-opacity=".02"/>
+    <stop offset="1" stop-color="#38bdf8" stop-opacity=".09"/>
+  </linearGradient>
+  <pattern id="grelha" width="60" height="60" patternUnits="userSpaceOnUse">
+    <path d="M60 0H0V60" fill="none" stroke="#1c4058" stroke-width="1" opacity=".45"/>
+  </pattern>
+</defs>
+
+<!-- fundo, grelha leve e brilho -->
+<rect width="900" height="900" fill="#0b1b2a"/>
+<rect width="900" height="900" fill="url(#grelha)"/>
+<rect class="respirar" width="900" height="900" fill="url(#brilho)"/>
+
+<!-- "P" do logótipo, grande e quase transparente -->
+<g class="marca-p" transform="translate(142.8 147.6) scale(.6)">
+  <path d="M208 863V367A222 222 0 0 1 430 145H594A222 222 0 0 1 816 367V465A222 222 0 0 1 594 687H480V527H594A62 62 0 0 0 656 465V367A62 62 0 0 0 594 305H430A62 62 0 0 0 368 367V863Z"
+        fill="url(#marca)" stroke="#38bdf8" stroke-opacity=".2" stroke-width="3"/>
+  <path d="M288 863V367A142 142 0 0 1 430 225H594A142 142 0 0 1 736 367V465A142 142 0 0 1 594 607H480"
+        fill="none" stroke="#38bdf8" stroke-opacity=".12" stroke-width="2" stroke-dasharray="8 14"/>
+</g>
+
+<!-- as linhas de cima e de baixo estão em linha-topo.svg e linha-base.svg (ver style.css) -->
+
+<!-- poeira de pontos -->
+<g fill="#7dd3fc">
+  <circle cx="760" cy="90" r="2" opacity=".5"/><circle cx="820" cy="210" r="1.5" opacity=".4"/>
+  <circle cx="860" cy="560" r="2" opacity=".35"/><circle cx="740" cy="820" r="1.5" opacity=".45"/>
+  <circle cx="330" cy="40" r="1.5" opacity=".35"/><circle cx="90" cy="860" r="2" opacity=".35"/>
+</g>
+</svg>

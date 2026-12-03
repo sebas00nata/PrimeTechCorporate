@@ -4,16 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PrimeTech Corporate</title>
+    <meta name="description" content="A PrimeTech Corporate desenvolve soluções digitais simples, modernas e acessíveis para resolver problemas reais, como o BussTrack.">
+    <meta name="theme-color" content="#0b1b2a">
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="pagina-inicio">
 
     <header class="topo">
-        <a href="index.html" class="logo">
-            <img class="logo-img" src="img/logo.svg" alt="Logótipo PrimeTech Corporate">
+        <a href="index.html" class="logo" aria-label="PrimeTech Corporate - página inicial">
+            <span class="logo-marca"><img class="logo-img" src="img/logo.svg" alt="" width="22" height="26"></span>
             <span class="logo-nome">PrimeTech</span>
-            <small>Technologies</small>
+            <small>Corporate</small>
         </a>
         <nav class="menu">
             <a href="index.html" class="ativo">Início</a>
@@ -26,7 +32,7 @@
     <main class="split">
         <section class="split-esq">
             <span class="badge">EMPRESA TECNOLÓGICA</span>
-            <h1>Tecnologia que <span>simplifica</span> o dia a dia</h1>
+            <h1>Tecnologia que <span class="sr-only">simplifica</span><span class="palavra" aria-hidden="true">simplifica</span> o dia a dia</h1>
             <p>A PrimeTech Corporate desenvolve soluções digitais simples, modernas e acessíveis para resolver problemas reais da sociedade.</p>
             <div class="botoes">
                 <a href="produto.html" class="btn-primario">Ver o produto</a>
@@ -35,25 +41,40 @@
         </section>
 
         <section class="split-dir">
-            <h4 class="eyebrow">EXPLORAR</h4>
+            <p class="eyebrow">EXPLORAR</p>
             <a href="sobre.html" class="atalho">
                 <span class="num">01</span>
                 <div><h3>Sobre nós</h3><p>Quem somos, missão e visão</p></div>
-                <span class="seta">→</span>
+                <span class="seta" aria-hidden="true">→</span>
             </a>
             <a href="produto.html" class="atalho">
                 <span class="num">02</span>
                 <div><h3>Produto: BussTrack</h3><p>A aplicação de autocarros em tempo real</p></div>
-                <span class="seta">→</span>
+                <span class="seta" aria-hidden="true">→</span>
             </a>
             <a href="contactos.html" class="atalho">
                 <span class="num">03</span>
                 <div><h3>Contactos</h3><p>Fala connosco</p></div>
-                <span class="seta">→</span>
+                <span class="seta" aria-hidden="true">→</span>
             </a>
         </section>
     </main>
 
+    <footer class="rodape">
+        <div class="rodape-interior">
+            <span>© 2026 PrimeTech Corporate.<span class="rodape-direitos"> Todos os direitos reservados.</span></span>
+            <nav class="rodape-links" aria-label="Rodapé">
+                <a class="rodape-nav" href="sobre.html">Sobre nós</a>
+                <a class="rodape-nav" href="produto.html">Produto</a>
+                <a class="rodape-nav" href="contactos.html">Contactos</a>
+                <span class="rodape-sep" aria-hidden="true"></span>
+                <a href="termos.html">Termos de utilização</a>
+                <a href="privacidade.html">Privacidade</a>
+            </nav>
+        </div>
+    </footer>
+
     <script src="js/script.js"></script>
+    <script src="js/inicio.js"></script>
 </body>
 </html>
