@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Estilos próprios do BussTrack (cartões, títulos, etiquetas).
+    As cores estão em Colors.xaml (chaves que começam por "Bt").
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ===== Textos ===== -->
+    <Style x:Key="BtGreeting" TargetType="Label">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextColor" Value="{StaticResource BtTextLight}" />
+    </Style>
+
+    <Style x:Key="BtHeadline" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="TextColor" Value="{StaticResource BtTextPrimary}" />
+        <!-- O leitor de ecrã (TalkBack) anuncia o título da página como cabeçalho. -->
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="BtSectionLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="CharacterSpacing" Value="1.5" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="TextColor" Value="{StaticResource BtTextSoft}" />
+        <Setter Property="Margin" Value="0,18,0,8" />
+    </Style>
+
+    <Style x:Key="BtCardTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="TextColor" Value="{StaticResource BtTextPrimary}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="BtCardSubtitle" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{StaticResource BtTextSoft}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <Style x:Key="BtMinutes" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="TextColor" Value="{StaticResource BtAccent}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="BtMinutesUnit" TargetType="Label">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextColor" Value="{StaticResource BtAccent}" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Margin" Value="4,0,0,4" />
+    </Style>
+
+    <Style x:Key="BtBody" TargetType="Label">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextColor" Value="{StaticResource BtTextLight}" />
+    </Style>
+
+    <!-- ===== Cartões e caixas ===== -->
+    <Style x:Key="BtCard" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource BtSurface}" />
+        <Setter Property="Stroke" Value="{StaticResource BtCardBorder}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+
+    <Style x:Key="BtFavCard" TargetType="Border" BasedOn="{StaticResource BtCard}">
+        <Setter Property="BackgroundColor" Value="{StaticResource BtSurfaceFav}" />
+        <Setter Property="Stroke" Value="{StaticResource BtFavBorder}" />
+    </Style>
+
+    <Style x:Key="BtSearchBox" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource BtSurface}" />
+        <Setter Property="Stroke" Value="{StaticResource BtCardBorder}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="14,2" />
+        <Setter Property="HeightRequest" Value="52" />
+    </Style>
+
+    <Style x:Key="BtLineBadge" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource BtAccent}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="BtLineBadgeText" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{StaticResource BtOnAccent}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+    </Style>
+
+    <!-- ===== Horários: botões de escolha (dias e linhas) ===== -->
+    <!-- O botão escolhido fica azul; quem muda as cores é o SchedulesPage.xaml.cs. -->
+    <Style x:Key="BtToggle" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource BtSurface}" />
+        <!-- 48 dp de altura mínima: o mínimo do Android para se conseguir tocar com o dedo. -->
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="Stroke" Value="{StaticResource BtCardBorder}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Padding" Value="14,10" />
+    </Style>
+
+    <Style x:Key="BtToggleText" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="TextColor" Value="{StaticResource BtTextLight}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <!-- Centrado também quando o texto passa a duas linhas (letra grande do Android). -->
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <!-- ===== Mapa: botões de zoom (+ e −) ===== -->
+    <!-- #F2132A3C = a cor BtSurface a 95% (por cima do mapa). -->
+    <Style x:Key="BtZoomButton" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="#F2132A3C" />
+        <Setter Property="Stroke" Value="{StaticResource BtCardBorder}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="WidthRequest" Value="52" />
+        <Setter Property="HeightRequest" Value="52" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style x:Key="BtZoomButtonText" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="TextColor" Value="{StaticResource BtAccent}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,3" />
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mapsui="clr-namespace:Mapsui.UI.Maui;assembly=Mapsui.UI.Maui"
+             xmlns:controls="clr-namespace:BussTrack.Controls"
+             x:Class="BussTrack.Views.MapPage"
+             Title="Mapa">
+
+    <Grid x:Name="RootGrid">
+        <!-- Mapa do OpenStreetMap (biblioteca Mapsui) -->
+        <mapsui:MapControl x:Name="MapView" />
+
+        <!-- Cartão do topo -->
+        <Border Style="{StaticResource BtCard}"
+                VerticalOptions="Start"
+                Margin="16,16,16,0"
+                Padding="14,12">
+            <!-- Sombra para o cartão se destacar do mapa escuro. -->
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.55" Radius="18" Offset="0,6" />
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Style="{StaticResource BtLineBadge}" Padding="8">
+                        <Image Source="ic_bus_dark.png" WidthRequest="22" HeightRequest="22" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                        <Label Text="Paragens da Ribatejana" Style="{StaticResource BtCardTitle}" FontSize="16" />
+                        <Label x:Name="StopsCountLabel" Text="Samora Correia" Style="{StaticResource BtCardSubtitle}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- Rotas: tocar numa mostra o percurso inteiro; tocar outra vez volta a Samora Correia. -->
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout x:Name="RouteChips" Spacing="10" />
+                </ScrollView>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Botões de zoom (à direita, a meio). Com uma rota escolhida, o zoom fica em cima da linha. -->
+        <VerticalStackLayout HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,16,0" Spacing="10">
+            <Border x:Name="ZoomInButton" Style="{StaticResource BtZoomButton}" SemanticProperties.Description="Aproximar o mapa">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Opacity="0.5" Radius="14" Offset="0,4" />
+                </Border.Shadow>
+                <Image Source="ic_plus.png" WidthRequest="24" HeightRequest="24" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnZoomInTapped" />
+                </Border.GestureRecognizers>
+            </Border>
+            <Border x:Name="ZoomOutButton" Style="{StaticResource BtZoomButton}" SemanticProperties.Description="Afastar o mapa">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Opacity="0.5" Radius="14" Offset="0,4" />
+                </Border.Shadow>
+                <Image Source="ic_minus.png" WidthRequest="24" HeightRequest="24" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnZoomOutTapped" />
+                </Border.GestureRecognizers>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- Cartão da paragem escolhida (aparece quando se toca num ícone), por cima da barra de vidro.
+             Fecha com o botão de fechar, arrastando-o para baixo ou tocando no mapa fora das paragens. -->
+        <Border x:Name="StopCard"
+                Style="{StaticResource BtFavCard}"
+                VerticalOptions="End"
+                Margin="16,0,16,112"
+                Padding="16,8,16,8"
+                IsVisible="False">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.6" Radius="22" Offset="0,-4" />
+            </Border.Shadow>
+            <Border.GestureRecognizers>
+                <PanGestureRecognizer PanUpdated="OnStopCardPanned" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout Spacing="12">
+                <!-- Pega: mostra que o cartão se pode arrastar para baixo. -->
+                <Border WidthRequest="40" HeightRequest="4" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 2" BackgroundColor="{StaticResource BtFavBorder}"
+                        HorizontalOptions="Center" Opacity="0.8" />
+
+                <Grid x:Name="StopHeader" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <!-- Ícone com a cor da linha (azul nas paragens de Samora Correia). -->
+                    <Border x:Name="StopBadge" WidthRequest="46" HeightRequest="46" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource BtAccent}"
+                            VerticalOptions="Center">
+                        <Image Source="ic_bus_dark.png" WidthRequest="24" HeightRequest="24" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label x:Name="StopNameLabel" Style="{StaticResource BtCardTitle}" LineBreakMode="TailTruncation" />
+                        <Label x:Name="StopStreetLabel" Style="{StaticResource BtCardSubtitle}" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <!-- Círculo de 34 dentro de uma área de toque de 48x48 (o mínimo do Android). -->
+                    <Grid Grid.Column="2" WidthRequest="48" HeightRequest="48" VerticalOptions="Start" Margin="0,-7,-7,0"
+                          SemanticProperties.Description="Fechar a paragem">
+                        <Border WidthRequest="34" HeightRequest="34" StrokeThickness="0" InputTransparent="True"
+                                StrokeShape="RoundRectangle 17" BackgroundColor="#33000000"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                            <Image Source="ic_close.png" WidthRequest="16" HeightRequest="16" />
+                        </Border>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCloseStopCard" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Grid>
+
+                <!-- Pastilhas: próximas passagens (paragens das rotas) ou o que a paragem tem (Samora Correia). -->
+                <FlexLayout x:Name="StopChips" Wrap="Wrap" AlignItems="Center" />
+
+                <Label x:Name="StopNoteLabel" Style="{StaticResource BtCardSubtitle}" LineBreakMode="WordWrap" IsVisible="False" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Botão "Linhas" (à esquerda, a meio): abre o painel com todas as linhas. -->
+        <Border x:Name="LinesPanelButton" Style="{StaticResource BtZoomButton}"
+                HorizontalOptions="Start" VerticalOptions="Center" Margin="16,0,0,0"
+                WidthRequest="60" HeightRequest="68"
+                SemanticProperties.Description="Abrir o painel das linhas">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.5" Radius="14" Offset="0,4" />
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                <Image Source="tab_lines.png" WidthRequest="24" HeightRequest="24" />
+                <Label Text="Linhas" FontSize="11" FontFamily="OpenSansSemibold"
+                       TextColor="{StaticResource BtAccent}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnLinesPanelButtonTapped" />
+            </Border.GestureRecognizers>
+        </Border>
+
+        <!-- Moldura que aparece enquanto se arrasta uma linha: mostra onde se pode largar (o mapa todo). -->
+        <Border x:Name="DropZone" InputTransparent="True" IsVisible="False"
+                Margin="10,10,10,104" StrokeThickness="3" StrokeDashArray="6,4"
+                StrokeShape="RoundRectangle 22" Stroke="{StaticResource BtAccent}" BackgroundColor="Transparent" />
+
+        <!-- Aviso em baixo (por cima da barra) enquanto se arrasta. A cor vai escrita (e não
+             {StaticResource BtCard}) porque "BtCard" também é o nome de um estilo. -->
+        <Border x:Name="DropHint" InputTransparent="True" IsVisible="False"
+                HorizontalOptions="Center" VerticalOptions="End" Margin="16,0,16,124"
+                Padding="18,12" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                BackgroundColor="#F2132A3C">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.5" Radius="16" Offset="0,4" />
+            </Border.Shadow>
+            <Label x:Name="DropHintLabel" FontSize="14" FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource BtTextPrimary}" />
+        </Border>
+
+        <!-- Painel das linhas: todas as linhas, a que está no mapa e as favoritas (estrela).
+             Toca numa linha ou arrasta-a para o mapa para a ver. -->
+        <Border x:Name="LinesPanel" Style="{StaticResource BtCard}"
+                HorizontalOptions="Start" WidthRequest="276"
+                Margin="12,12,0,108" Padding="0" IsVisible="False">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.6" Radius="24" Offset="4,0" />
+            </Border.Shadow>
+            <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="*,Auto" Padding="18,16,12,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Linhas" Style="{StaticResource BtCardTitle}" FontSize="20" />
+                        <Label Text="Toca numa linha ou arrasta-a para o mapa" Style="{StaticResource BtCardSubtitle}"
+                               FontSize="13" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                    <!-- Círculo de 34 dentro de uma área de toque de 48x48 (o mínimo do Android). -->
+                    <Grid Grid.Column="1" WidthRequest="48" HeightRequest="48" VerticalOptions="Start" Margin="0,-7,-7,0"
+                          SemanticProperties.Description="Fechar o painel das linhas">
+                        <Border WidthRequest="34" HeightRequest="34" StrokeThickness="0" InputTransparent="True"
+                                StrokeShape="RoundRectangle 17" BackgroundColor="#33000000"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                            <Image Source="ic_close.png" WidthRequest="16" HeightRequest="16" />
+                        </Border>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnLinesPanelCloseTapped" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Grid>
+                <ScrollView Grid.Row="1" VerticalScrollBarVisibility="Never">
+                    <VerticalStackLayout x:Name="LinesPanelList" Padding="12,0,12,14" Spacing="8" />
+                </ScrollView>
+            </Grid>
+        </Border>
+
+        <!-- Barra de baixo de vidro: o mapa passa por baixo dela. -->
+        <controls:GlassTabBar Selected="mapa" />
+
+        <!-- Por cima de tudo: a linha que está a ser arrastada segue o dedo aqui. -->
+        <AbsoluteLayout x:Name="DragLayer" InputTransparent="True" CascadeInputTransparent="True" />
+    </Grid>
+
+</ContentPage>

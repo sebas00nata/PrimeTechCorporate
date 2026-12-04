@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Horários da Ribatejana. Escolhe-se o dia e a linha; aparecem os autocarros.
+    Ao tocar num autocarro abre-se o horário dele (as paragens aparecem uma a uma)
+    e quanto falta para chegar à próxima localidade. Os cartões são feitos no .xaml.cs.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:BussTrack.Controls"
+             x:Class="BussTrack.Views.SchedulesPage"
+             Title="Horários">
+
+  <Grid>
+    <!-- Espaço em baixo (110) para o fim da lista não ficar escondido atrás da barra de vidro. -->
+    <ScrollView x:Name="Scroller">
+        <VerticalStackLayout Padding="20,28,20,110">
+
+            <Label Text="Horários" Style="{StaticResource BtHeadline}" />
+            <Label Text="Autocarros da Ribatejana que passam em Samora Correia"
+                   Style="{StaticResource BtGreeting}" Margin="0,2,0,18" />
+
+            <!-- Dias úteis / fim de semana -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Border x:Name="WeekdaysButton" Style="{StaticResource BtToggle}">
+                    <Label x:Name="WeekdaysLabel" Text="Dias úteis" Style="{StaticResource BtToggleText}" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnWeekdaysTapped" />
+                    </Border.GestureRecognizers>
+                </Border>
+                <Border x:Name="WeekendsButton" Grid.Column="1" Style="{StaticResource BtToggle}">
+                    <Label x:Name="WeekendsLabel" Text="Fim de semana" Style="{StaticResource BtToggleText}" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnWeekendsTapped" />
+                    </Border.GestureRecognizers>
+                </Border>
+            </Grid>
+
+            <!-- Período escolar / férias (só nos dias úteis: ao fim de semana o horário é sempre o mesmo) -->
+            <Grid x:Name="PeriodRow" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,10,0,0">
+                <Border x:Name="SchoolButton" Style="{StaticResource BtToggle}">
+                    <Label x:Name="SchoolLabel" Text="Período escolar" Style="{StaticResource BtToggleText}" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSchoolTapped" />
+                    </Border.GestureRecognizers>
+                </Border>
+                <Border x:Name="HolidaysButton" Grid.Column="1" Style="{StaticResource BtToggle}">
+                    <Label x:Name="HolidaysLabel" Text="Período não escolar" Style="{StaticResource BtToggleText}" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHolidaysTapped" />
+                    </Border.GestureRecognizers>
+                </Border>
+            </Grid>
+
+            <!-- Linhas -->
+            <Label Text="Linhas" Style="{StaticResource BtSectionLabel}" Margin="0,22,0,10" />
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout x:Name="LinesBar" Spacing="10" />
+            </ScrollView>
+            <Label x:Name="LineNameLabel" Style="{StaticResource BtCardSubtitle}" Margin="2,10,0,0" />
+
+            <!-- Autocarros da linha escolhida -->
+            <Label Text="Autocarros" Style="{StaticResource BtSectionLabel}" Margin="0,18,0,10" />
+            <VerticalStackLayout x:Name="BusList" />
+            <Label x:Name="EmptyLabel" IsVisible="False" Style="{StaticResource BtBody}"
+                   Text="Esta linha não tem autocarros nestes dias e neste período." />
+
+            <Label Style="{StaticResource BtCardSubtitle}" LineBreakMode="WordWrap" Margin="0,14,0,0"
+                   Text="Horários tirados dos PDFs da Ribatejana (ribatejana.pt). Feriados e férias escolares podem mudar os horários." />
+        </VerticalStackLayout>
+    </ScrollView>
+
+    <controls:GlassTabBar Selected="horarios" />
+  </Grid>
+
+</ContentPage>

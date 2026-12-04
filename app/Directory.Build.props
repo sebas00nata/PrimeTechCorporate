@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Os ficheiros gerados pela compilação (bin e obj) ficam fora do OneDrive,
+    em C:\BussTrackBuild. Dentro do OneDrive a sincronização bloqueia estas
+    pastas e a compilação para Android falha (erro XARDF7024).
+  -->
+  <PropertyGroup>
+    <BussTrackBuildRoot>C:\BussTrackBuild\$(MSBuildProjectName)\</BussTrackBuildRoot>
+    <BaseIntermediateOutputPath>$(BussTrackBuildRoot)obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(BussTrackBuildRoot)bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

@@ -28,6 +28,7 @@ Tudo o que for enviado para o ramo `main` fica publicado passado um ou dois minu
 |---|---|---|
 | `site-empresa/` | Site institucional da PrimeTech Corporate | `sebas00nata/primetrack-corporate-website` |
 | `busstrack/` | Site do BussTrack | `sebas00nata/BussTrack` |
+| `app/` | Aplicação Android do BussTrack (.NET MAUI) | — |
 | `base-dados/` | Estrutura e dados de teste da base de dados | — |
 
 O histórico de commits dos dois repositórios antigos foi mantido.
@@ -38,6 +39,17 @@ Os sites são HTML, CSS e JavaScript, por isso não é preciso instalar nada:
 
 1. Abre a pasta do repositório no VS Code.
 2. Abre o `index.html` de `site-empresa/` ou de `busstrack/` com a extensão **Live Server**.
+
+## Aplicação (app/)
+
+A aplicação é feita em .NET MAUI (Android) e abre-se no Visual Studio pelo ficheiro `app/BussTrack.slnx`.
+
+- **Abre sempre pelo atalho `C:BussTrack` (`C:BussTrackBussTrack.slnx`).** O caminho verdadeiro tem "ç" e "ã"
+  (`Programação`) e com esses caracteres a compilação para Android falha. O atalho aponta para a pasta `app/`.
+- Os ficheiros gerados (`bin` e `obj`) ficam em `C:BussTrackBuild` (ver `app/Directory.Build.props`), fora do
+  OneDrive, que os bloqueava.
+- O emulador abre centrado no ecrã com `app/abrir-emulador.ps1`.
+- O GitHub Pages também publica esta pasta, mas é só código: não há chaves nem palavras-passe.
 
 ## Chaves e palavras-passe
 

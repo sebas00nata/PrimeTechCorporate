@@ -1,0 +1,66 @@
+﻿using BussTrack.Services;
+using BussTrack.ViewModels;
+using BussTrack.Views;
+using Microsoft.Extensions.Logging;
+using Microsoft.Maui.Handlers;
+using SkiaSharp.Views.Maui.Controls.Hosting;
+#if ANDROID
+using Microsoft.Maui.Platform;
+#endif
+
+namespace BussTrack;
+
+public static class MauiProgram
+{
+	public static MauiApp CreateMauiApp()
+	{
+		var builder = MauiApp.CreateBuilder();
+		builder
+			.UseMauiApp<App>()
+			.UseSkiaSharp() // necessário para o mapa (Mapsui)
+			.ConfigureFonts(fonts =>
+			{
+				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+			});
+
+		// Dados: por agora, dados de exemplo. Mais tarde troca-se pelo serviço que fala com a API.
+		builder.Services.AddSingleton<IBusDataService, MockBusDataService>();
+
+		builder.Services.AddTransient<HomeViewModel>();
+		builder.Services.AddTransient<HomePage>();
+		builder.Services.AddTransient<MapPage>();
+		builder.Services.AddTransient<SchedulesPage>();
+		builder.Services.AddTransient<LinesPage>();
+
+		RemoveEntryUnderline();
+
+#if DEBUG
+		builder.Logging.AddDebug();
+#endif
+
+		return builder.Build();
+	}
+
+	/// <summary>
+	/// No Android as caixas de texto e as listas de escolha (Picker) têm uma linha por baixo;
+	/// o design do BussTrack não a usa.
+	/// </summary>
+	static void RemoveEntryUnderline()
+	{
+		EntryHandler.Mapper.AppendToMapping("BtNoUnderline", (handler, view) =>
+		{
+#if ANDROID
+			handler.PlatformView.BackgroundTintList =
+				Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
+#endif
+		});
+		PickerHandler.Mapper.AppendToMapping("BtNoUnderline", (handler, view) =>
+		{
+#if ANDROID
+			handler.PlatformView.BackgroundTintList =
+				Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
+#endif
+		});
+	}
+}

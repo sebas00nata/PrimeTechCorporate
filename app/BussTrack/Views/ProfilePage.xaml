@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Perfil: a zona da app, as linhas favoritas, acessibilidade e de onde vêm os dados.
+    Os números (linhas, paragens, favoritas, versão) são preenchidos no ProfilePage.xaml.cs.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:BussTrack.Controls"
+             x:Class="BussTrack.Views.ProfilePage"
+             Title="Perfil">
+
+  <Grid>
+    <ScrollView>
+        <VerticalStackLayout Padding="20,28,20,110">
+            <Label Text="Perfil" Style="{StaticResource BtHeadline}" />
+            <Label Text="A tua zona, as tuas linhas e como a app funciona"
+                   Style="{StaticResource BtGreeting}" Margin="0,2,0,6" />
+
+            <!-- Zona -->
+            <Label Text="A tua zona" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource BtFavCard}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Border Style="{StaticResource BtLineBadge}" Padding="10">
+                        <Image Source="ic_bus_dark.png" WidthRequest="22" HeightRequest="22" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                        <Label Text="Samora Correia" Style="{StaticResource BtCardTitle}" />
+                        <Label x:Name="ZoneDetails" Text="Linhas da Ribatejana que passam cá"
+                               Style="{StaticResource BtCardSubtitle}" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Favoritas -->
+            <Label Text="As tuas linhas" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource BtCard}">
+                <VerticalStackLayout Spacing="2">
+                    <Label x:Name="FavoritesTitle" Text="Sem linhas favoritas" Style="{StaticResource BtCardTitle}" />
+                    <Label x:Name="FavoritesDetails" Style="{StaticResource BtBody}" LineBreakMode="WordWrap"
+                           Text="No Mapa, abre o painel Linhas e toca na estrela de uma linha." />
+                    <Border Style="{StaticResource BtToggle}" HorizontalOptions="Start" Margin="0,12,0,0" Padding="18,10"
+                            SemanticProperties.Description="Gerir linhas favoritas no Mapa">
+                        <Label Text="Gerir no Mapa" Style="{StaticResource BtToggleText}" TextColor="{StaticResource BtAccent}" />
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnOpenMapTapped" />
+                        </Border.GestureRecognizers>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Acessibilidade -->
+            <Label Text="Acessibilidade" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource BtCard}" Padding="16,4">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="56" Padding="0,12">
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                            <Label Text="Animações" Style="{StaticResource BtCardTitle}" FontSize="16" />
+                            <Label Text="Segue a opção &quot;Remover animações&quot; do Android"
+                                   Style="{StaticResource BtCardSubtitle}" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                        <Label x:Name="MotionState" Grid.Column="1" Text="Ligadas" FontSize="14"
+                               FontFamily="OpenSansSemibold" FontAttributes="Bold"
+                               TextColor="{StaticResource BtSuccess}" VerticalOptions="Center" />
+                    </Grid>
+                    <Border HeightRequest="1" StrokeThickness="0" BackgroundColor="{StaticResource BtCardBorder}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="56" Padding="0,12">
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                            <Label Text="Tamanho do texto" Style="{StaticResource BtCardTitle}" FontSize="16" />
+                            <Label Text="Segue o tamanho de letra do Android"
+                                   Style="{StaticResource BtCardSubtitle}" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                        <Label x:Name="FontScaleState" Grid.Column="1" Text="100%" FontSize="14"
+                               FontFamily="OpenSansSemibold" FontAttributes="Bold"
+                               TextColor="{StaticResource BtTextLight}" VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Dados -->
+            <Label Text="De onde vêm os dados" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource BtCard}" Padding="16,4">
+                <VerticalStackLayout>
+                    <VerticalStackLayout Padding="0,12" Spacing="2">
+                        <Label Text="Horários" Style="{StaticResource BtCardTitle}" FontSize="16" />
+                        <Label x:Name="TimetableSource" Style="{StaticResource BtBody}" LineBreakMode="WordWrap"
+                               Text="PDFs dos horários da Ribatejana (ribatejana.pt)." />
+                    </VerticalStackLayout>
+                    <Border HeightRequest="1" StrokeThickness="0" BackgroundColor="{StaticResource BtCardBorder}" />
+                    <VerticalStackLayout Padding="0,12" Spacing="2">
+                        <Label Text="Mapa" Style="{StaticResource BtCardTitle}" FontSize="16" />
+                        <Label Style="{StaticResource BtBody}" LineBreakMode="WordWrap"
+                               Text="© colaboradores do OpenStreetMap (licença ODbL). Percursos calculados com o OSRM." />
+                    </VerticalStackLayout>
+                    <Border HeightRequest="1" StrokeThickness="0" BackgroundColor="{StaticResource BtCardBorder}" />
+                    <VerticalStackLayout Padding="0,12" Spacing="2">
+                        <Label Text="Tempo real" Style="{StaticResource BtCardTitle}" FontSize="16" />
+                        <Label Style="{StaticResource BtBody}" LineBreakMode="WordWrap"
+                               Text="Ainda não. As horas são as previstas nos horários; atrasos e feriados podem mudá-las." />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Sobre -->
+            <Label Text="Sobre" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource BtCard}">
+                <VerticalStackLayout Spacing="2">
+                    <Label x:Name="VersionLabel" Text="BussTrack" Style="{StaticResource BtCardTitle}" />
+                    <Label Style="{StaticResource BtBody}" LineBreakMode="WordWrap"
+                           Text="Projeto PAP: os autocarros da Ribatejana em Samora Correia, num só sítio." />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+
+    <controls:GlassTabBar Selected="perfil" />
+  </Grid>
+
+</ContentPage>

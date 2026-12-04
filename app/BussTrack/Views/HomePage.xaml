@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Início: para onde vais (pesquisa e destinos rápidos), os próximos autocarros que saem de
+    Samora Correia e as linhas favoritas. Tudo vem dos horários da Ribatejana; os cartões
+    são feitos no HomePage.xaml.cs.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:BussTrack.ViewModels"
+             xmlns:controls="clr-namespace:BussTrack.Controls"
+             x:Class="BussTrack.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             Title="Início">
+
+  <Grid>
+    <!-- Espaço em baixo (110) para o fim da lista não ficar escondido atrás da barra de vidro. -->
+    <ScrollView x:Name="Scroller">
+        <VerticalStackLayout Padding="20,28,20,110">
+
+            <!-- Cabeçalho -->
+            <Label Text="{Binding Greeting}" Style="{StaticResource BtGreeting}" />
+            <Label Text="Para onde vais?" Style="{StaticResource BtHeadline}" Margin="0,2,0,18" />
+
+            <!-- Pesquisa de destino: ao escrever aparecem as localidades onde se chega de Samora Correia. -->
+            <Border x:Name="SearchBox" Style="{StaticResource BtSearchBox}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Image Source="ic_search.png" WidthRequest="22" HeightRequest="22"
+                           VerticalOptions="Center" />
+                    <Entry x:Name="SearchEntry" Grid.Column="1"
+                           Placeholder="Procurar destino (ex.: Lisboa)"
+                           PlaceholderColor="{StaticResource BtTextSoft}"
+                           TextColor="{StaticResource BtTextPrimary}"
+                           BackgroundColor="Transparent"
+                           FontSize="16" ReturnType="Search"
+                           VerticalOptions="Center"
+                           SemanticProperties.Description="Procurar destino"
+                           TextChanged="OnSearchTextChanged"
+                           Completed="OnSearchCompleted" />
+                    <Grid x:Name="ClearSearchButton" Grid.Column="2" WidthRequest="48" HeightRequest="48"
+                          Margin="0,0,-12,0" IsVisible="False" VerticalOptions="Center"
+                          SemanticProperties.Description="Limpar a pesquisa">
+                        <Image Source="ic_close.png" WidthRequest="18" HeightRequest="18" />
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnClearSearchTapped" />
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Sugestões da pesquisa (só enquanto se escreve). -->
+            <Border x:Name="SuggestionsBox" Style="{StaticResource BtCard}" Padding="0,4"
+                    Margin="0,8,0,0" IsVisible="False">
+                <VerticalStackLayout x:Name="SuggestionsList" />
+            </Border>
+
+            <!-- Destinos rápidos: as localidades com mais autocarros a partir de Samora Correia. -->
+            <ScrollView x:Name="QuickDestinationsScroller" Orientation="Horizontal"
+                        HorizontalScrollBarVisibility="Never" Margin="-20,12,-20,0">
+                <HorizontalStackLayout x:Name="QuickDestinations" Spacing="8" Padding="20,0" />
+            </ScrollView>
+
+            <!-- Próximos autocarros -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,26,0,10">
+                <Label x:Name="NextTitle" Text="Próximos autocarros" Style="{StaticResource BtSectionLabel}"
+                       Margin="0" VerticalOptions="Center" SemanticProperties.HeadingLevel="Level2" />
+                <Label x:Name="NextPlace" Grid.Column="1" Text="em Samora Correia"
+                       Style="{StaticResource BtCardSubtitle}" VerticalOptions="Center" />
+            </Grid>
+            <VerticalStackLayout x:Name="NextList" />
+            <Label x:Name="NextEmpty" Style="{StaticResource BtBody}" LineBreakMode="WordWrap" IsVisible="False" />
+
+            <!-- Linhas favoritas -->
+            <Label Text="As tuas linhas" Style="{StaticResource BtSectionLabel}" Margin="0,18,0,10"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <VerticalStackLayout x:Name="FavoritesList" />
+
+            <Label Style="{StaticResource BtCardSubtitle}" LineBreakMode="WordWrap" Margin="0,14,0,0"
+                   Text="Horas previstas nos horários da Ribatejana (ribatejana.pt). Ainda não há posição dos autocarros em tempo real." />
+        </VerticalStackLayout>
+    </ScrollView>
+
+    <controls:GlassTabBar Selected="inicio" />
+  </Grid>
+
+</ContentPage>

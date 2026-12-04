@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Ecrã provisório: o conteúdo ainda vai ser decidido. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BussTrack.Views.AlertsPage"
+             Title="Alertas">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,28,20,20" Spacing="6">
+            <Label Text="Alertas" Style="{StaticResource BtHeadline}" />
+
+            <Label Text="Em construção" Style="{StaticResource BtSectionLabel}" />
+            <Border Style="{StaticResource BtCard}">
+                <Label Text="Aqui vão aparecer os avisos de atrasos e alterações nas linhas." Style="{StaticResource BtBody}" />
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

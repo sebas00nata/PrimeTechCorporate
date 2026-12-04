@@ -23,3 +23,10 @@ obj/
 Thumbs.db
 desktop.ini
 *.log
+
+# Aplicação (.NET MAUI): ficheiros do Visual Studio e de cada pessoa
+.vs/
+*.user
+*.suo
+.claude/
+.superpowers/

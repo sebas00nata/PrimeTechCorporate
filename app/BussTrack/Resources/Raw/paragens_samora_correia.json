@@ -1,0 +1,115 @@
+{
+    "source":  "OpenStreetMap (© contribuidores do OpenStreetMap, licença ODbL), obtido em 2026-11-27",
+    "operator":  "Ribatejana",
+    "area":  "Samora Correia",
+    "stops":  [
+                  {
+                      "osmId":  10656447068,
+                      "name":  "EN 118 · Sophia de Mello Breyner",
+                      "street":  "Rua Sophia de Mello Breyner",
+                      "latitude":  38.9370699,
+                      "longitude":  -8.8633195,
+                      "hasShelter":  true,
+                      "hasBench":  true
+                  },
+                  {
+                      "osmId":  10656447069,
+                      "name":  "EN 118 · Sophia de Mello Breyner",
+                      "street":  "EN 118",
+                      "latitude":  38.9372718,
+                      "longitude":  -8.8637318,
+                      "hasShelter":  true,
+                      "hasBench":  true
+                  },
+                  {
+                      "osmId":  11308227852,
+                      "name":  "Samora Correia Sul",
+                      "street":  "Saída sul da vila",
+                      "latitude":  38.922563,
+                      "longitude":  -8.8815827,
+                      "hasShelter":  true,
+                      "hasBench":  false
+                  },
+                  {
+                      "osmId":  12296230882,
+                      "name":  "EN 118 Nascente",
+                      "street":  "EN 118",
+                      "latitude":  38.9362641,
+                      "longitude":  -8.8557623,
+                      "hasShelter":  true,
+                      "hasBench":  false
+                  },
+                  {
+                      "osmId":  12296230883,
+                      "name":  "EN 118 Nascente",
+                      "street":  "EN 118",
+                      "latitude":  38.936408,
+                      "longitude":  -8.8560071,
+                      "hasShelter":  true,
+                      "hasBench":  false
+                  },
+                  {
+                      "osmId":  12600824311,
+                      "name":  "Avenida O Século (sul)",
+                      "street":  "Avenida O Século",
+                      "latitude":  38.926963,
+                      "longitude":  -8.8803441,
+                      "hasShelter":  true,
+                      "hasBench":  true
+                  },
+                  {
+                      "osmId":  12601261512,
+                      "name":  "Avenida O Século (norte)",
+                      "street":  "Avenida O Século",
+                      "latitude":  38.9347115,
+                      "longitude":  -8.8729347,
+                      "hasShelter":  false,
+                      "hasBench":  false
+                  },
+                  {
+                      "osmId":  12601271341,
+                      "name":  "Avenida O Século (centro)",
+                      "street":  "Avenida O Século",
+                      "latitude":  38.9314538,
+                      "longitude":  -8.876187,
+                      "hasShelter":  true,
+                      "hasBench":  true
+                  },
+                  {
+                      "osmId":  12601275419,
+                      "name":  "Avenida O Século (centro)",
+                      "street":  "Avenida O Século",
+                      "latitude":  38.9317168,
+                      "longitude":  -8.8757336,
+                      "hasShelter":  true,
+                      "hasBench":  true
+                  },
+                  {
+                      "osmId":  12601275421,
+                      "name":  "Avenida O Século (norte)",
+                      "street":  "Avenida O Século",
+                      "latitude":  38.9348251,
+                      "longitude":  -8.8729377,
+                      "hasShelter":  true,
+                      "hasBench":  true
+                  },
+                  {
+                      "osmId":  12943367883,
+                      "name":  "EN 10",
+                      "street":  "EN 10",
+                      "latitude":  38.9231413,
+                      "longitude":  -8.8869122,
+                      "hasShelter":  true,
+                      "hasBench":  false
+                  },
+                  {
+                      "osmId":  12943367884,
+                      "name":  "EN 10",
+                      "street":  "EN 10",
+                      "latitude":  38.9236755,
+                      "longitude":  -8.887739,
+                      "hasShelter":  true,
+                      "hasBench":  false
+                  }
+              ]
+}
