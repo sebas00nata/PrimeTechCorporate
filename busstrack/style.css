@@ -792,6 +792,8 @@ section[id] {
     height: 66%;
     overflow: hidden;
     background-color: #35465c;
+    /* As unidades "cqw" (largura do mapa) põem o autocarro no sítio certo do SVG */
+    container-type: inline-size;
 }
 
 /* Mapa animado (SVG): ruas, percurso tracejado, paragens e autocarro */
@@ -848,9 +850,109 @@ section[id] {
     stroke: var(--color-white);
 }
 
+/* --- Autocarro do mapa ---
+   Camada própria por cima do SVG do mapa, mexida só com "transform" e
+   "opacity" (animações que a placa gráfica faz sozinha, sem redesenhar
+   o mapa). Antes eram animações SMIL dentro do SVG, que obrigavam o
+   browser a recalcular e redesenhar a página a cada imagem.
+
+   Contas: o SVG do mapa (viewBox 300x400, "slice") ocupa a largura toda,
+   por isso 1 unidade do SVG = 100cqw / 300 = 1/3 cqw. O ponto (0,0) do
+   SVG fica a meia altura menos 200 unidades (o SVG é cortado em cima e
+   em baixo por igual). */
+.phone__bus {
+    position: absolute;
+    left: 0;
+    top: calc(50% - 66.6667cqw);
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    animation: bus-move 14s linear infinite;
+}
+
+/* Halo, ponto e ícone, centrados no autocarro (68x68 unidades do SVG) */
+.phone__bus-svg {
+    position: absolute;
+    left: -11.3333cqw;
+    top: -11.3333cqw;
+    width: 22.6667cqw;
+    height: 22.6667cqw;
+    overflow: visible;
+}
+
+/* Onda que sai do autocarro: raio 16 -> 34 unidades e desvanece */
 .phone__pulse {
-    fill: var(--color-accent);
-    opacity: 0.4;
+    position: absolute;
+    left: -5.3333cqw;
+    top: -5.3333cqw;
+    width: 10.6667cqw;
+    height: 10.6667cqw;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    opacity: 0.45;
+    animation: bus-pulse 1.8s linear infinite;
+}
+
+@keyframes bus-pulse {
+    from { transform: scale(1);     opacity: 0.45; }
+    to   { transform: scale(2.125); opacity: 0; }
+}
+
+/* Percurso do autocarro: o mesmo caminho do #bus-route (index.html),
+   em 48 troços do mesmo comprimento, por isso anda sempre à mesma
+   velocidade, como antes. Os pontos foram calculados com
+   getPointAtLength() a partir do "d" do percurso: se mudares o
+   percurso, é preciso calculá-los de novo (cada número = x/3 e y/3). */
+@keyframes bus-move {
+    0% { transform: translate(13.3333cqw, 133.3333cqw); }
+    2.0833% { transform: translate(14.2269cqw, 130.4821cqw); }
+    4.1667% { transform: translate(15.2694cqw, 127.682cqw); }
+    6.25% { transform: translate(16.4648cqw, 124.9437cqw); }
+    8.3333% { transform: translate(17.8125cqw, 122.2771cqw); }
+    10.4167% { transform: translate(19.3064cqw, 119.6894cqw); }
+    12.5% { transform: translate(20.9349cqw, 117.1843cqw); }
+    14.5833% { transform: translate(22.6807cqw, 114.7593cqw); }
+    16.6667% { transform: translate(24.5224cqw, 112.4062cqw); }
+    18.75% { transform: translate(26.4348cqw, 110.1102cqw); }
+    20.8333% { transform: translate(28.3908cqw, 107.8511cqw); }
+    22.9167% { transform: translate(30.3614cqw, 105.6045cqw); }
+    25% { transform: translate(32.3168cqw, 103.3449cqw); }
+    27.0833% { transform: translate(34.2262cqw, 101.0464cqw); }
+    29.1667% { transform: translate(36.0582cqw, 98.6858cqw); }
+    31.25% { transform: translate(37.7823cqw, 96.2454cqw); }
+    33.3333% { transform: translate(39.3709cqw, 93.7149cqw); }
+    35.4167% { transform: translate(40.801cqw, 91.0917cqw); }
+    37.5% { transform: translate(42.057cqw, 88.3807cqw); }
+    39.5833% { transform: translate(43.1311cqw, 85.5928cqw); }
+    41.6667% { transform: translate(44.1128cqw, 82.7705cqw); }
+    43.75% { transform: translate(45.1858cqw, 79.9817cqw); }
+    45.8333% { transform: translate(46.3457cqw, 77.2278cqw); }
+    47.9167% { transform: translate(47.5823cqw, 74.5075cqw); }
+    50% { transform: translate(48.8859cqw, 71.8187cqw); }
+    52.0833% { transform: translate(50.248cqw, 69.1589cqw); }
+    54.1667% { transform: translate(51.6603cqw, 66.5255cqw); }
+    56.25% { transform: translate(53.115cqw, 63.9153cqw); }
+    58.3333% { transform: translate(54.605cqw, 61.325cqw); }
+    60.4167% { transform: translate(56.1231cqw, 58.7511cqw); }
+    62.5% { transform: translate(57.6626cqw, 56.1899cqw); }
+    64.5833% { transform: translate(59.2163cqw, 53.6372cqw); }
+    66.6667% { transform: translate(60.7769cqw, 51.0889cqw); }
+    68.75% { transform: translate(62.337cqw, 48.5402cqw); }
+    70.8333% { transform: translate(63.888cqw, 45.986cqw); }
+    72.9167% { transform: translate(65.4206cqw, 43.4207cqw); }
+    75% { transform: translate(66.9234cqw, 40.8378cqw); }
+    77.0833% { transform: translate(68.3829cqw, 38.2302cqw); }
+    79.1667% { transform: translate(69.7824cqw, 35.59cqw); }
+    81.25% { transform: translate(71.0998cqw, 32.908cqw); }
+    83.3333% { transform: translate(72.3356cqw, 30.1873cqw); }
+    85.4167% { transform: translate(73.6219cqw, 27.4902cqw); }
+    87.5% { transform: translate(74.9957cqw, 24.8366cqw); }
+    89.5833% { transform: translate(76.4803cqw, 22.2435cqw); }
+    91.6667% { transform: translate(78.1028cqw, 19.7347cqw); }
+    93.75% { transform: translate(79.8766cqw, 17.3303cqw); }
+    95.8333% { transform: translate(81.7428cqw, 14.9964cqw); }
+    97.9167% { transform: translate(83.5113cqw, 12.589cqw); }
+    100% { transform: translate(85cqw, 10cqw); }
 }
 
 .phone__bus-dot {
@@ -2571,7 +2673,8 @@ html.gsap-scroll {
     will-change: transform, opacity;
 }
 
-/* Reflexo de vidro no ecrã (segue o rato) */
+/* Reflexo de vidro no ecrã (segue o rato). Tem camada própria: ao mexer-se
+   não obriga a redesenhar o telemóvel */
 .phone__glare {
     position: absolute;
     inset: -20%;
@@ -2582,6 +2685,7 @@ html.gsap-scroll {
         rgba(255, 255, 255, 0.07) 46%,
         rgba(255, 255, 255, 0.015) 54%,
         transparent 62%);
+    will-change: transform;
 }
 
 /* Flash que varre o ecrã quando a app muda de ecrã */
@@ -2620,11 +2724,15 @@ html.gsap-scroll {
 .hero-asleep .phone__route,
 .hero-asleep .phone__progress span,
 .hero-asleep .badge-live,
+.hero-asleep .phone__bus,
+.hero-asleep .phone__pulse,
 /* ...e também quando o telemóvel sai do ecrã ou o mapa está tapado
    pelos outros ecrãs da montra (classe .loops-paused, js/animacoes.js) */
 .phone.loops-paused .phone__route,
 .phone.loops-paused .phone__progress span,
-.phone.loops-paused .badge-live {
+.phone.loops-paused .badge-live,
+.phone.loops-paused .phone__bus,
+.phone.loops-paused .phone__pulse {
     animation-play-state: paused;
 }
 

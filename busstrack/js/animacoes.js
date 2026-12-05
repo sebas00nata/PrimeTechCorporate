@@ -48,6 +48,7 @@
     var linkScrolling = false; // true enquanto um link do menu está a fazer scroll
     var linkReset = null;     // volta a pôr linkScrolling a false (depois de o scroll assentar)
     var showcaseParts = 6;    // em quantas partes iguais está dividido o scroll da montra
+    var sparkState = sparkControl(); // partículas de luz: só se mexem quando se veem
     var loops = phoneLoops(); // animações sem fim do telemóvel (pausam quando não se veem)
 
 
@@ -97,9 +98,9 @@
     //   - quando o telemóvel sai do ecrã;
     //   - durante a montra, enquanto o mapa está tapado pelos outros ecrãs.
     // (Quando a secção BussTrack tapa o início, o handoff() também as põe em pausa.)
+    // São todas animações do CSS: a classe .loops-paused pára-as (style.css).
     function phoneLoops() {
         var phone = document.querySelector('.phone');
-        var svg = document.querySelector('.phone__svg');
         var offscreen = false;
         var mapHidden = false;
         var paused = false;
@@ -108,16 +109,14 @@
             var p = offscreen || mapHidden;
             if (!phone || p === paused) return;
             paused = p;
-            phone.classList.toggle('loops-paused', p);                  // animações do CSS
-            if (svg && svg.pauseAnimations && !root.classList.contains('hero-asleep')) {
-                if (p) svg.pauseAnimations(); else svg.unpauseAnimations();   // animações do SVG
-            }
+            phone.classList.toggle('loops-paused', p);
         }
 
         if (phone && 'IntersectionObserver' in window) {
             new IntersectionObserver(function (entries) {
                 offscreen = !entries[0].isIntersecting;
                 apply();
+                sparkState.set('offscreen', offscreen);   // as partículas estão à volta do telemóvel
             }).observe(phone);
         }
 
@@ -127,6 +126,33 @@
                 mapHidden = hidden;
                 apply();
             }
+        };
+    }
+
+    // Partículas de luz à volta do telemóvel (ver sparks): são 16 pontinhos com
+    // animações sem fim. Ficam em pausa enquanto houver um motivo para isso:
+    //   hidden   - a caixa das partículas está invisível (antes de a montra as
+    //              acender e depois de o telemóvel sair);
+    //   offscreen - o telemóvel saiu do ecrã;
+    //   asleep   - a secção BussTrack tapou o início (handoff).
+    // Assim, no topo da página (onde ainda não se veem) não gastam nada.
+    function sparkControl() {
+        var reasons = {};
+        var paused = false;
+        var dots = [];
+
+        function sync() {
+            var p = Object.keys(reasons).some(function (k) { return reasons[k]; });
+            if (p === paused) return;
+            paused = p;
+            gsap.getTweensOf(dots).forEach(function (tw) { tw.paused(p); });
+        }
+
+        return {
+            dots: dots,
+            set: function (reason, on) { reasons[reason] = !!on; sync(); },
+            // Uma partícula que acabou a volta só começa outra se não estiver em pausa
+            isPaused: function () { return paused; }
         };
     }
 
@@ -462,6 +488,7 @@
         gsap.set(ring, { autoAlpha: 0, scale: 0.7 });
         gsap.set(sweep, { xPercent: -130 });
         gsap.set(sparkBox, { autoAlpha: 0 });
+        sparkState.set('hidden', true);   // só acendem com a montra (ver o onUpdate da linha temporal)
         sparks(sparkBox, 16);
 
         var map = document.querySelector('.phone__map');
@@ -569,10 +596,13 @@
         showcaseTL = tl;
 
         // Entre a saída do mapa (2.7) e o regresso dele (11.35) o mapa está tapado:
-        // as animações dele ficam em pausa
+        // as animações dele ficam em pausa.
+        // As partículas só se veem depois de acenderem (0.6) e até o telemóvel
+        // sair de vez (14.6): fora disso também ficam em pausa.
         tl.eventCallback('onUpdate', function () {
             var now = tl.time();
             loops.setMapHidden(now > 2.75 && now < 11.3);
+            sparkState.set('hidden', now <= 0.6 || now >= 14.6);
         });
 
         tl.addLabel('inicio', 0);
@@ -897,9 +927,18 @@
         // Basta entrar 12% na parte seguinte para avançar (e o mesmo para voltar
         // atrás), assim um scroll pequeno já conta.
         var lastY = 0;
+        // Ler window.scrollY obriga o browser a pôr o layout em dia. No evento de scroll
+        // isso é de graça (ainda ninguém mexeu na página nesta imagem); dentro do
+        // ScrollTrigger (depois de o GSAP animar) já obrigava a recalcular tudo.
+        // Por isso guarda-se o valor no evento e o pickStep usa esse.
+        var scrollYNow = window.scrollY;
+        function onWindowScroll() {
+            scrollYNow = window.scrollY;
+            pickStep();
+        }
         function pickStep() {
             if (!showcaseST) return;
-            var y = window.scrollY;
+            var y = scrollYNow;
             var direction = y >= lastY ? 1 : -1;
             lastY = y;
 
@@ -915,7 +954,7 @@
             if (progress === 1) index = last;
             goTo(index, linkScrolling);
         }
-        window.addEventListener('scroll', pickStep, { passive: true });
+        window.addEventListener('scroll', onWindowScroll, { passive: true });
 
         // Os passos: o scroll pelo spacer escolhe o ecrã da montra
         // (começa logo no topo da página e acaba quando o spacer acaba)
@@ -976,12 +1015,15 @@
         for (var i = 0; i < count; i++) {
             (function (dot) {
                 box.appendChild(dot);
+                sparkState.dots.push(dot);
                 function loop(first) {
                     var dur = rand(3.5, 6.5);
                     var delay = first ? rand(0, 4) : rand(0, 1.5);
                     gsap.set(dot, { x: rand(-240, 240), y: rand(120, 330), scale: rand(0.4, 1.3), autoAlpha: 0 });
                     gsap.to(dot, { y: '-=' + rand(280, 520), x: '+=' + rand(-50, 50), duration: dur, delay: delay, ease: 'none', onComplete: loop });
                     gsap.to(dot, { autoAlpha: rand(0.5, 1), duration: dur / 2, delay: delay, ease: 'sine.inOut', yoyo: true, repeat: 1 });
+                    // Criadas já em pausa se as partículas não se estão a ver
+                    if (sparkState.isPaused()) gsap.getTweensOf(dot).forEach(function (tw) { tw.pause(); });
                 }
                 loop(true);
             })(document.createElement('i'));
@@ -1022,14 +1064,11 @@
             .to(shade, { opacity: 0.7, ease: 'none' }, 0);
 
         // Quando a secção BussTrack tapa o início por completo, as animações do início
-        // (partículas, mapa, "AO VIVO"...) ficam em pausa; voltam quando regressas
-        var mapSvg = document.querySelector('.phone__svg');
+        // (partículas, mapa, "AO VIVO"...) ficam em pausa; voltam quando regressas.
+        // As do mapa são do CSS (a classe .hero-asleep pára-as); as partículas são do GSAP.
         function sleepHero(sleep) {
             root.classList.toggle('hero-asleep', sleep);
-            heroLoops().forEach(function (tw) { tw.paused(sleep); });
-            if (mapSvg && mapSvg.pauseAnimations) {
-                if (sleep) mapSvg.pauseAnimations(); else mapSvg.unpauseAnimations();
-            }
+            sparkState.set('asleep', sleep);
         }
         ScrollTrigger.create({
             trigger: next,
@@ -1165,14 +1204,6 @@
                 tl.reverse();
             }
         });
-    }
-
-    // Animações que repetem para sempre no início (partículas e "AO VIVO")
-    function heroLoops() {
-        var targets = gsap.utils.toArray('.phone-fx__particles i, .badge-live');
-        var list = [];
-        targets.forEach(function (el) { list = list.concat(gsap.getTweensOf(el)); });
-        return list;
     }
 
     /* =====================================================
@@ -1313,6 +1344,26 @@
         // Posição do rato no ecrã (-0.5 a 0.5) -> graus de inclinação
         var toDeg = gsap.utils.mapRange(-0.5, 0.5, -9, 9);
 
+        // Onde está o início no ecrã. Medir isto obriga o browser a acabar o layout,
+        // por isso só se mede de novo depois de um scroll ou de mudar o tamanho
+        // (e não em cada movimento do rato, que são dezenas por segundo)
+        var heroBox = null;
+        function forgetBox() { heroBox = null; }
+        window.addEventListener('scroll', forgetBox, { passive: true });
+        window.addEventListener('resize', forgetBox);
+        // O scroll suave ainda anda um pouco depois do último evento de scroll
+        ScrollTrigger.addEventListener('scrollEnd', forgetBox);
+        ScrollTrigger.addEventListener('refresh', forgetBox);
+
+        // O foco de luz só acende/apaga quando muda de estado (antes criava
+        // uma animação nova a cada movimento do rato)
+        var spotOn = false;
+        function showSpot(on) {
+            if (on === spotOn) return;
+            spotOn = on;
+            gsap.to(spot, { autoAlpha: on ? 1 : 0, duration: 0.6, overwrite: 'auto' });
+        }
+
         function onMove(e) {
             var x = e.clientX / window.innerWidth - 0.5;
             var y = e.clientY / window.innerHeight - 0.5;
@@ -1320,16 +1371,16 @@
             rotX(-toDeg(y));
             if (glareX) glareX(-x * 40);
 
-            var r = hero.getBoundingClientRect();
-            spotX(e.clientX - r.left);
-            spotY(e.clientY - r.top);
-            gsap.to(spot, { autoAlpha: 1, duration: 0.6, overwrite: 'auto' });
+            if (!heroBox) heroBox = hero.getBoundingClientRect();
+            spotX(e.clientX - heroBox.left);
+            spotY(e.clientY - heroBox.top);
+            showSpot(true);
         }
 
         function onLeave() {
             rotY(0); rotX(0);
             if (glareX) glareX(0);
-            gsap.to(spot, { autoAlpha: 0, duration: 0.6, overwrite: 'auto' });
+            showSpot(false);
         }
 
         hero.addEventListener('mousemove', onMove);
@@ -1469,6 +1520,20 @@
 
         // O vídeo só toca quando a secção está à vista (poupa bateria e processador)
         if (video) {
+            // Começa a descarregar um ecrã antes de a secção aparecer
+            // (no index.html está com preload="none": não pesa na abertura da página)
+            ScrollTrigger.create({
+                trigger: sec,
+                start: 'top bottom+=100%',
+                once: true,
+                onEnter: function () {
+                    if (video.preload !== 'auto') {
+                        video.preload = 'auto';
+                        video.load();
+                    }
+                }
+            });
+
             var videoST = ScrollTrigger.create({
                 trigger: sec,
                 start: 'top bottom',

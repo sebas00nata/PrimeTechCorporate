@@ -200,20 +200,20 @@
                                 <text x="245" y="61" text-anchor="middle">Samora City</text>
                             </g>
 
-                            <!-- Autocarro: anda ao longo do percurso -->
-                            <g class="phone__bus">
-                                <animateMotion dur="14s" repeatCount="indefinite" rotate="0">
-                                    <mpath href="#bus-route"/>
-                                </animateMotion>
+                        </svg>
+
+                        <!-- Autocarro: anda ao longo do percurso (#bus-route).
+                             Está numa camada à parte, por cima do mapa, e é movido por uma
+                             animação do CSS (style.css, "bus-move"): assim é a placa gráfica
+                             que o mexe e o browser não tem de redesenhar o mapa a cada imagem. -->
+                        <div class="phone__bus" aria-hidden="true">
+                            <span class="phone__pulse"></span>
+                            <svg class="phone__bus-svg" viewBox="-34 -34 68 68">
                                 <circle class="phone__halo" r="23"/>
-                                <circle class="phone__pulse" r="16">
-                                    <animate attributeName="r" values="16;34" dur="1.8s" repeatCount="indefinite"/>
-                                    <animate attributeName="opacity" values="0.45;0" dur="1.8s" repeatCount="indefinite"/>
-                                </circle>
                                 <circle class="phone__bus-dot" r="13"/>
                                 <use class="phone__bus-icon" href="#i-bus" x="-9" y="-9" width="18" height="18"/>
-                            </g>
-                        </svg>
+                            </svg>
+                        </div>
                     </div>
 
                     <div class="phone__info">
@@ -656,9 +656,12 @@
              ===================================================== -->
         <section id="sobre-nos" class="about">
             <!-- Vídeo de fundo (feito em Remotion): autocarro visto de cima, em loop.
-                 Sem som, para o browser o deixar tocar sozinho. -->
+                 Sem som, para o browser o deixar tocar sozinho.
+                 Não carrega ao abrir a página (preload="none"): o js/animacoes.js
+                 começa a carregá-lo um ecrã antes de esta secção aparecer e
+                 só o põe a tocar quando ela está à vista. Até lá vê-se a capa. -->
             <div class="about__bg" aria-hidden="true">
-                <video autoplay muted loop playsinline preload="auto" poster="imagens/fundo-autocarro.jpg">
+                <video muted loop playsinline preload="none" poster="imagens/fundo-autocarro.jpg">
                     <!-- Só MP4 (H.264): toca em todos os browsers. A versão WebM dava
                          erro de descodificação no Chrome e o vídeo ficava parado. -->
                     <source src="imagens/fundo-autocarro.mp4" type="video/mp4">
