@@ -56,50 +56,89 @@
         }
     }
 
-    function update() {
-        ticking = false;
+    // Posição de scroll que se está a ver. Com o scroll suave do GSAP
+    // (ScrollSmoother) a página desliza atrás do scroll "verdadeiro".
+    function scrollPos() {
+        var s = window.ScrollSmoother && ScrollSmoother.get();
+        return s ? s.scrollTop() : window.scrollY;
+    }
 
+    // Onde começa cada secção na página (em píxeis de scroll) e onde a página acaba.
+    // Medir obriga o browser a acabar o layout, por isso só se mede quando a página
+    // muda (abrir, mudar de tamanho, o GSAP recalcular) e não a cada imagem do scroll.
+    var found = null;
+    var line = 0;
+    var maxScroll = 0;
+    // window.scrollY lido no evento de scroll (aí é de graça). Lido mais tarde, depois
+    // de as animações mexerem na página, obrigava o browser a recalcular o layout.
+    var targetY = window.scrollY;
+
+    function measure() {
+        targetY = window.scrollY;
         // A secção ativa é a última cujo topo já passou desta linha
         // (um pouco abaixo da barra de navegação)
-        var line = navbar.offsetHeight + window.innerHeight * 0.25;
+        line = navbar.offsetHeight + window.innerHeight * 0.25;
+        maxScroll = document.documentElement.scrollHeight - window.innerHeight;
 
-        // As secções são procuradas de novo a cada vez: com as animações ligadas,
+        // As secções são procuradas de novo: com as animações ligadas,
         // o id "funcionalidades" passa para a última etapa da montra do início
         // (js/animacoes.js). Secções escondidas ficam de fora.
-        var found = items.map(function (item) {
+        var pos = scrollPos();
+        found = items.map(function (item) {
             return { item: item, el: document.querySelector(item.id) };
         }).filter(function (x) {
             return x.el && x.el.getClientRects().length;
         });
-        if (!found.length) return;
 
         // Ordem real das secções na página
         found.sort(function (a, b) {
             return a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
         });
+        found.forEach(function (x) { x.top = x.el.getBoundingClientRect().top + pos; });
+    }
 
+    function update() {
+        ticking = false;
+        if (!found) measure();
+        if (!found.length) return;
+
+        var pos = scrollPos();
         var active = found[0].item;
         found.forEach(function (x) {
-            if (x.el.getBoundingClientRect().top <= line) active = x.item;
+            if (x.top - pos <= line) active = x.item;
         });
 
         // No fim da página, ativa sempre a última secção (Contactos)
-        var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-        if (atBottom) active = found[found.length - 1].item;
+        if (targetY >= maxScroll - 2) active = found[found.length - 1].item;
 
         setActive(active);
     }
 
-    function onScroll() {
+    function onScroll(e) {
+        if (e && e.type === 'scroll') targetY = window.scrollY;
         if (!ticking) {
             ticking = true;
             window.requestAnimationFrame(update);
         }
     }
 
+    // A página mudou: mede tudo de novo na próxima imagem
+    function remeasure() {
+        found = null;
+        onScroll();
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    window.addEventListener('load', update);
+    window.addEventListener('resize', remeasure);
+    window.addEventListener('load', remeasure);
+
+    // Com o GSAP: mede de novo depois de ele recalcular as posições (a montra muda
+    // a altura da página e o marcador das funcionalidades muda de sítio) e
+    // atualiza quando o scroll suave assenta (continua depois do último evento de scroll)
+    if (window.ScrollTrigger) {
+        ScrollTrigger.addEventListener('refresh', remeasure);
+        ScrollTrigger.addEventListener('scrollEnd', onScroll);
+    }
     update();
 })();
 
@@ -141,6 +180,30 @@
     window.matchMedia('(min-width: 701px)').addEventListener('change', function () {
         setOpen(false);
     });
+})();
+
+
+/* =========================================================
+   Vídeo do "Sobre nós" sem o GSAP (por exemplo, sem internet)
+   O vídeo não carrega ao abrir a página (preload="none"); com o
+   GSAP é o js/animacoes.js que o carrega e toca. Sem ele, toca
+   quando a secção está perto do ecrã e pára quando sai.
+   ========================================================= */
+(function () {
+    if (window.gsap && window.ScrollTrigger) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var video = document.querySelector('.about__bg video');
+    if (!video || !('IntersectionObserver' in window)) return;
+
+    new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+            var p = video.play();
+            if (p && p.catch) p.catch(function () {});
+        } else {
+            video.pause();
+        }
+    }, { rootMargin: '50% 0px' }).observe(video);
 })();
 
 
