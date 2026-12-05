@@ -1,4 +1,5 @@
 using System.Globalization;
+using BussTrack.Controls;
 using BussTrack.Models;
 using BussTrack.Services;
 
@@ -7,6 +8,8 @@ namespace BussTrack.Views;
 /// <summary>
 /// Pesquisa "de onde → para onde", como na app da Ribatejana: as localidades vêm de todas as linhas,
 /// e o resultado são todos os autocarros que passam na partida e depois no destino, por ordem de hora.
+/// Escolhe-se o dia (mini calendário): o dia decide o horário (dias úteis ou fim de semana/feriado)
+/// e dá um palpite para o período escolar, que também se pode mudar à mão.
 /// </summary>
 public partial class LinesPage : ContentPage
 {
@@ -15,14 +18,20 @@ public partial class LinesPage : ContentPage
 	const string DefaultTo = "Lisboa";
 
 	static readonly StringComparer PortugueseOrder = StringComparer.Create(new CultureInfo("pt-PT"), ignoreCase: true);
+	static readonly CultureInfo Portuguese = new("pt-PT");
 
 	readonly IBusDataService _data;
 	IReadOnlyList<BusLine> _lines = [];
 	Dictionary<string, Color> _lineColors = [];
 	List<string> _towns = [];
 	List<string> _destinations = [];
-	ServiceDays _selectedDays = TodaysServiceDays();
+
+	/// <summary>O dia da viagem. Decide o horário (<see cref="SelectedDays"/>) e o palpite do período.</summary>
+	DateTime _date = DateTime.Today;
 	SchoolPeriod _selectedPeriod = SchoolCalendar.Today();
+	/// <summary>Só os autocarros desta linha, ou null para todas.</summary>
+	string? _lineFilter;
+
 	readonly List<JourneyCard> _cards = [];
 	JourneyCard? _openCard;
 	IDispatcherTimer? _clock;
@@ -39,10 +48,16 @@ public partial class LinesPage : ContentPage
 
 	string? SelectedFrom => FromPicker.SelectedItem as string;
 	string? SelectedTo => ToPicker.SelectedItem as string;
+	ServiceDays SelectedDays => SchoolCalendar.ServiceDaysFor(_date);
+	bool IsToday => _date == DateTime.Today;
 
 	protected override async void OnAppearing()
 	{
 		base.OnAppearing();
+
+		// A app ficou aberta de um dia para o outro: um dia que já passou volta a ser hoje.
+		if (_date < DateTime.Today)
+			SetDate(DateTime.Today, refresh: false);
 
 		if (_lines.Count == 0)
 		{
@@ -63,21 +78,21 @@ public partial class LinesPage : ContentPage
 			_updatingPickers = false;
 
 			FillDestinations(preferred: DefaultTo);
-			PaintDays();
+			PaintFilters();
 			if (TripRequest.From is null)
 				ShowResults();
 		}
 
-		// Pedido do Início (ex.: tocou em "Lisboa"): abre já essa viagem, nos dias de hoje.
+		// Pedido do Início (ex.: tocou em "Lisboa"): abre já essa viagem, hoje.
 		if (TripRequest.Take() is { } request && _towns.Contains(request.From))
 		{
 			_updatingPickers = true;
 			FromPicker.SelectedItem = request.From;
 			_updatingPickers = false;
 			FillDestinations(preferred: request.To);
-			_selectedDays = TodaysServiceDays();
+			SetDate(DateTime.Today, refresh: false);
 			_showDeparted = false;
-			PaintDays();
+			PaintFilters();
 			ShowResults();
 			await Scroller.ScrollToAsync(0, 0, false);
 		}
@@ -102,24 +117,110 @@ public partial class LinesPage : ContentPage
 		return clock;
 	}
 
-	static ServiceDays TodaysServiceDays() =>
-		DateTime.Now.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
-			? ServiceDays.Weekends
-			: ServiceDays.Weekdays;
+	// ===== Dia da viagem =====
 
-	// ===== Escolhas =====
+	/// <summary>Muda o dia: o período volta ao palpite do calendário para esse dia.</summary>
+	void SetDate(DateTime date, bool refresh = true)
+	{
+		_date = date.Date;
+		_selectedPeriod = SchoolCalendar.For(_date);
+		_showDeparted = false;
+		Calendar.SelectedDate = _date;
+		if (refresh)
+		{
+			PaintFilters();
+			ShowResults();
+		}
+	}
 
-	void OnSchoolTapped(object? sender, TappedEventArgs e) => SelectPeriod(SchoolPeriod.School);
-	void OnHolidaysTapped(object? sender, TappedEventArgs e) => SelectPeriod(SchoolPeriod.Holidays);
+	async void OnDateButtonTapped(object? sender, TappedEventArgs e)
+	{
+		if (Calendar.IsVisible)
+			await HideCalendarAsync();
+		else
+			await ShowCalendarAsync();
+	}
+
+	async void OnCalendarDateSelected(object? sender, DateTime date)
+	{
+		SetDate(date);
+		await Motion.Pause(120); // deixa ver o dia escolhido a ficar azul antes de fechar
+		await HideCalendarAsync();
+	}
+
+	async Task ShowCalendarAsync()
+	{
+		Calendar.SelectedDate = _date;
+		Calendar.IsVisible = true;
+		if (Motion.IsReduced)
+		{
+			DateChevron.Rotation = 180;
+			return;
+		}
+
+		Calendar.Opacity = 0;
+		Calendar.TranslationY = -8;
+		await Task.WhenAll(
+			DateChevron.RotateToAsync(180, 200, Easing.CubicOut),
+			Calendar.FadeToAsync(1, 180, Easing.CubicOut),
+			Calendar.TranslateToAsync(0, 0, 220, Easing.CubicOut));
+	}
+
+	async Task HideCalendarAsync()
+	{
+		if (!Motion.IsReduced)
+		{
+			await Task.WhenAll(
+				DateChevron.RotateToAsync(0, 200, Easing.CubicOut),
+				Calendar.FadeToAsync(0, 140, Easing.SinIn));
+		}
+		DateChevron.Rotation = 0;
+		Calendar.IsVisible = false;
+		Calendar.Opacity = 1;
+	}
+
+	/// <summary>"Sexta-feira, 4 de dezembro" e por baixo "Hoje · horário de dias úteis".</summary>
+	void PaintDate()
+	{
+		var text = _date.ToString("dddd, d 'de' MMMM", Portuguese);
+		DateTitle.Text = char.ToUpper(text[0]) + text[1..];
+
+		var when = IsToday ? "Hoje"
+			: _date == DateTime.Today.AddDays(1) ? "Amanhã"
+			: null;
+		var schedule = SchoolCalendar.IsHoliday(_date) ? "feriado · horário de fim de semana"
+			: SelectedDays == ServiceDays.Weekends ? "horário de fim de semana"
+			: "horário de dias úteis";
+		DateSubtitle.Text = when is null ? char.ToUpper(schedule[0]) + schedule[1..] : $"{when} · {schedule}";
+	}
+
+	// Dias úteis / fim de semana: o horário vem do dia, por isso escolher um tipo leva ao próximo dia desse tipo.
+	void OnWeekdaysTapped(object? sender, EventArgs e) => JumpTo(ServiceDays.Weekdays);
+	void OnWeekendsTapped(object? sender, EventArgs e) => JumpTo(ServiceDays.Weekends);
+
+	void JumpTo(ServiceDays days)
+	{
+		if (SelectedDays == days)
+			return;
+		var date = _date;
+		while (SchoolCalendar.ServiceDaysFor(date) != days)
+			date = date.AddDays(1);
+		SetDate(date);
+	}
+
+	void OnSchoolTapped(object? sender, EventArgs e) => SelectPeriod(SchoolPeriod.School);
+	void OnHolidaysTapped(object? sender, EventArgs e) => SelectPeriod(SchoolPeriod.Holidays);
 
 	void SelectPeriod(SchoolPeriod period)
 	{
 		if (period == _selectedPeriod)
 			return;
 		_selectedPeriod = period;
-		PaintDays();
+		PaintFilters();
 		ShowResults();
 	}
+
+	// ===== De onde → para onde =====
 
 	void OnFromChanged(object? sender, EventArgs e)
 	{
@@ -131,8 +232,10 @@ public partial class LinesPage : ContentPage
 
 	void OnToChanged(object? sender, EventArgs e)
 	{
-		if (!_updatingPickers)
-			ShowResults();
+		if (_updatingPickers)
+			return;
+		FillLineChips();
+		ShowResults();
 	}
 
 	async void OnSwapTapped(object? sender, TappedEventArgs e)
@@ -149,21 +252,11 @@ public partial class LinesPage : ContentPage
 		ShowResults();
 	}
 
+	void OnTomorrowTapped(object? sender, TappedEventArgs e) => SetDate(DateTime.Today.AddDays(1));
+
 	void OnDepartedToggleTapped(object? sender, TappedEventArgs e)
 	{
 		_showDeparted = !_showDeparted;
-		ShowResults();
-	}
-
-	void OnWeekdaysTapped(object? sender, TappedEventArgs e) => SelectDays(ServiceDays.Weekdays);
-	void OnWeekendsTapped(object? sender, TappedEventArgs e) => SelectDays(ServiceDays.Weekends);
-
-	void SelectDays(ServiceDays days)
-	{
-		if (days == _selectedDays)
-			return;
-		_selectedDays = days;
-		PaintDays();
 		ShowResults();
 	}
 
@@ -181,22 +274,67 @@ public partial class LinesPage : ContentPage
 		ToPicker.ItemsSource = _destinations;
 		ToPicker.SelectedItem = preferred is not null && _destinations.Contains(preferred) ? preferred : null;
 		_updatingPickers = false;
+		FillLineChips();
 	}
 
-	void PaintDays()
+	// ===== Linhas =====
+
+	/// <summary>
+	/// Um botão por cada linha que faz esta viagem (em qualquer dia), mais "Todas".
+	/// Se a linha escolhida já não faz a viagem nova, volta a "Todas".
+	/// </summary>
+	void FillLineChips()
 	{
-		Paint(WeekdaysButton, WeekdaysLabel, _selectedDays == ServiceDays.Weekdays);
-		Paint(WeekendsButton, WeekendsLabel, _selectedDays == ServiceDays.Weekends);
-		Paint(SchoolButton, SchoolLabel, _selectedPeriod == SchoolPeriod.School);
-		Paint(HolidaysButton, HolidaysLabel, _selectedPeriod == SchoolPeriod.Holidays);
-		PeriodRow.IsVisible = _selectedDays == ServiceDays.Weekdays;
+		var lines = SelectedFrom is { } from && SelectedTo is { } to
+			? _lines.Where(line => line.Trips.Any(trip => trip.FindJourney(from, to) is not null)).ToList()
+			: [];
+		if (_lineFilter is not null && lines.All(line => line.Number != _lineFilter))
+			_lineFilter = null;
+
+		LineChips.Children.Clear();
+		LineChips.Children.Add(CreateLineChip(null, "Todas"));
+		foreach (var line in lines)
+			LineChips.Children.Add(CreateLineChip(line.Number, line.Number));
+		// Com uma linha só, "Todas" e essa linha mostram o mesmo: não vale a pena escolher.
+		LineChipsScroller.IsVisible = lines.Count > 1;
 	}
 
-	static void Paint(Border button, Label text, bool selected)
+	IconToggle CreateLineChip(string? number, string text)
 	{
-		button.BackgroundColor = Res<Color>(selected ? "BtAccent" : "BtSurface");
-		button.Stroke = Res<Color>(selected ? "BtAccent" : "BtCardBorder");
-		text.TextColor = Res<Color>(selected ? "BtOnAccent" : "BtTextLight");
+		var color = number is null ? null : _lineColors.GetValueOrDefault(number);
+		var chip = new IconToggle
+		{
+			Text = text,
+			Outlined = true,
+			Icon = number is null ? "ic_bus" : null,
+			DotColor = number is null ? null : color ?? Res<Color>("BtAccent"),
+			SelectedColor = color,
+			IsSelected = _lineFilter == number,
+			MinimumWidthRequest = 72,
+		};
+		SemanticProperties.SetDescription(chip, number is null ? "Todas as linhas" : $"Só a linha {number}");
+		chip.Tapped += (_, _) =>
+		{
+			if (_lineFilter == number)
+				return;
+			_lineFilter = number;
+			foreach (var other in LineChips.Children.OfType<IconToggle>())
+				other.IsSelected = other == chip;
+			ShowResults();
+		};
+		return chip;
+	}
+
+	void PaintFilters()
+	{
+		PaintDate();
+		WeekdaysButton.IsSelected = SelectedDays == ServiceDays.Weekdays;
+		WeekendsButton.IsSelected = SelectedDays == ServiceDays.Weekends;
+		SchoolButton.IsSelected = _selectedPeriod == SchoolPeriod.School;
+		HolidaysButton.IsSelected = _selectedPeriod == SchoolPeriod.Holidays;
+		PeriodRow.IsVisible = SelectedDays == ServiceDays.Weekdays;
+		PeriodHint.Text = SchoolCalendar.TimetableHint(SelectedDays, _date, _selectedPeriod);
+		PeriodHint.IsVisible = PeriodHint.Text is not null;
 	}
 
 	// ===== Resultado =====
@@ -205,7 +343,7 @@ public partial class LinesPage : ContentPage
 	int _listVersion;
 
 	/// <summary>
-	/// Mostra todos os autocarros (de todas as linhas) que fazem a viagem escolhida nos dias escolhidos.
+	/// Mostra todos os autocarros (de todas as linhas, ou da escolhida) que fazem a viagem no dia escolhido.
 	/// Os cartões entram em grupos pequenos, para o ecrã não ficar parado a criá-los todos de uma vez.
 	/// </summary>
 	async void ShowResults()
@@ -218,16 +356,20 @@ public partial class LinesPage : ContentPage
 		if (SelectedFrom is not { } from || SelectedTo is not { } to)
 		{
 			ResultsTitle.Text = "Autocarros";
+			DepartedToggle.IsVisible = false;
 			EmptyLabel.Text = SelectedFrom is null
 				? "Escolhe de onde partes."
 				: "Escolhe para onde vais.";
 			EmptyLabel.IsVisible = true;
+			TomorrowButton.IsVisible = false;
 			return;
 		}
 
+		var days = SelectedDays;
 		var all = _lines
+			.Where(line => _lineFilter is null || line.Number == _lineFilter)
 			.SelectMany(line => line.Trips)
-			.Where(trip => trip.Days == _selectedDays && trip.RunsIn(_selectedPeriod))
+			.Where(trip => trip.Days == days && trip.RunsOn(_date, _selectedPeriod))
 			.Select(trip => trip.FindJourney(from, to))
 			.OfType<Journey>()
 			.OrderBy(j => j.From.Time)
@@ -236,7 +378,7 @@ public partial class LinesPage : ContentPage
 
 		// Hoje começa-se pelo próximo autocarro; os que já partiram só aparecem se se pedir.
 		var now = DateTime.Now.TimeOfDay;
-		var departed = _selectedDays == TodaysServiceDays() ? all.Count(j => j.From.Time < now) : 0;
+		var departed = IsToday ? all.Count(j => j.From.Time < now) : 0;
 		var journeys = _showDeparted ? all : all.Skip(departed).ToList();
 
 		DepartedToggle.IsVisible = departed > 0;
@@ -250,13 +392,15 @@ public partial class LinesPage : ContentPage
 			1 => "1 autocarro",
 			_ => $"{all.Count} autocarros",
 		};
+		var line = _lineFilter is null ? "" : $" na linha {_lineFilter}";
 		EmptyLabel.Text = all.Count == 0
-			? _selectedDays == ServiceDays.Weekdays
-				? $"Não há autocarros de {from} para {to} de segunda a sexta "
-					+ (_selectedPeriod == SchoolPeriod.School ? "no período escolar." : "fora do período escolar.")
-				: $"Não há autocarros de {from} para {to} ao fim de semana e feriados."
+			? $"Não há autocarros de {from} para {to}{line} neste dia"
+				+ (days == ServiceDays.Weekdays
+					? _selectedPeriod == SchoolPeriod.School ? " (período escolar)." : " (período não escolar)."
+					: ".")
 			: "Já não há mais autocarros hoje.";
 		EmptyLabel.IsVisible = journeys.Count == 0;
+		TomorrowButton.IsVisible = IsToday && all.Count > 0 && departed == all.Count && !_showDeparted;
 
 		const int CardsPerGroup = 4;
 		foreach (var group in journeys.Chunk(CardsPerGroup))
@@ -278,16 +422,15 @@ public partial class LinesPage : ContentPage
 
 	/// <summary>
 	/// Hoje: os autocarros que já partiram ficam esbatidos e o próximo fica marcado.
-	/// Noutro tipo de dia (ex.: ver o fim de semana numa terça) ficam todos normais.
+	/// Noutro dia ficam todos normais.
 	/// </summary>
 	void RefreshCards()
 	{
-		var isToday = _selectedDays == TodaysServiceDays();
 		var now = DateTime.Now.TimeOfDay;
-		var next = isToday ? _cards.FirstOrDefault(c => c.Journey.From.Time >= now) : null;
+		var next = IsToday ? _cards.FirstOrDefault(c => c.Journey.From.Time >= now) : null;
 
 		foreach (var card in _cards)
-			card.SetState(isToday ? now : null, isNext: card == next);
+			card.SetState(IsToday ? now : null, isNext: card == next);
 	}
 
 	/// <summary>Toca-se num autocarro: fecha o que estava aberto e abre (ou fecha) este.</summary>
@@ -348,7 +491,7 @@ public partial class LinesPage : ContentPage
 				Children =
 				{
 					new Label { Text = journey.From.TimeText, Style = Res<Style>("BtMinutes"), FontSize = 22, TextColor = Res<Color>("BtTextPrimary") },
-					new Label { Text = "→", FontSize = 18, TextColor = Res<Color>("BtTextSoft"), VerticalOptions = LayoutOptions.Center },
+					new Image { Source = "ic_arrow_right.png", WidthRequest = 18, HeightRequest = 18, VerticalOptions = LayoutOptions.Center },
 					new Label { Text = journey.To.TimeText, Style = Res<Style>("BtMinutes"), FontSize = 22, TextColor = Res<Color>("BtTextPrimary") },
 				},
 			};

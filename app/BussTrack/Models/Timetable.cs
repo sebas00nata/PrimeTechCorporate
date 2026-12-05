@@ -20,20 +20,93 @@ public enum SchoolPeriod
 	Holidays,
 }
 
+/// <summary>
+/// O calendário que decide que horário vale num dia: feriados nacionais (que usam o horário de
+/// fim de semana) e um palpite para o período escolar. O palpite pode falhar uns dias (cada
+/// agrupamento de escolas tem o seu calendário): por isso o período também se escolhe à mão.
+/// </summary>
 public static class SchoolCalendar
 {
+	/// <summary>Palpite para o período escolar de hoje.</summary>
+	public static SchoolPeriod Today() => For(DateTime.Today);
+
 	/// <summary>
-	/// Palpite para o período de hoje, a partir das férias que se repetem todos os anos
-	/// (verão e Natal). A Páscoa e outras pausas mudam de ano para ano: aí escolhe-se à mão.
+	/// Palpite para o período escolar de <paramref name="date"/>: férias de verão (julho a meados de
+	/// setembro), Natal (20 dez – 3 jan), Carnaval (seg–qua) e Páscoa (da segunda antes à sexta depois).
 	/// </summary>
-	public static SchoolPeriod Today()
+	public static SchoolPeriod For(DateTime date)
 	{
-		var today = DateTime.Today;
-		var holidays = today.Month is 7 or 8
-			|| (today.Month == 9 && today.Day < 14)
-			|| (today.Month == 12 && today.Day >= 20)
-			|| (today.Month == 1 && today.Day <= 3);
+		date = date.Date;
+		var easter = EasterSunday(date.Year);
+		var holidays = date.Month is 7 or 8
+			|| (date.Month == 9 && date.Day < 14)
+			|| (date.Month == 12 && date.Day >= 20)
+			|| (date.Month == 1 && date.Day <= 3)
+			|| (date >= easter.AddDays(-48) && date <= easter.AddDays(-46)) // Carnaval
+			|| (date >= easter.AddDays(-6) && date <= easter.AddDays(5));   // Páscoa
 		return holidays ? SchoolPeriod.Holidays : SchoolPeriod.School;
+	}
+
+	/// <summary>Que horário vale em <paramref name="date"/>: ao sábado, domingo e feriados é o de fim de semana.</summary>
+	public static ServiceDays ServiceDaysFor(DateTime date) =>
+		date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday || IsHoliday(date)
+			? ServiceDays.Weekends
+			: ServiceDays.Weekdays;
+
+	/// <summary>Feriados nacionais de Portugal (os fixos e os que dependem da Páscoa).</summary>
+	public static bool IsHoliday(DateTime date)
+	{
+		date = date.Date;
+		if (FixedHolidays.Contains((date.Month, date.Day)))
+			return true;
+
+		var easter = EasterSunday(date.Year);
+		return date == easter.AddDays(-2)  // Sexta-feira Santa
+			|| date == easter               // Páscoa
+			|| date == easter.AddDays(60);  // Corpo de Deus
+	}
+
+	/// <summary>Nos dias úteis de agosto, fora do período escolar, a Ribatejana tem um horário próprio (com menos autocarros).</summary>
+	public static bool IsAugustTimetable(DateTime date, SchoolPeriod period) =>
+		date.Month == 8 && period == SchoolPeriod.Holidays;
+
+	/// <summary>
+	/// Frase curta a mostrar por baixo da escolha do período, ou null quando não há nada a explicar.
+	/// Ao fim de semana não se escolhe período: a Ribatejana tem um só horário, sem notas de período.
+	/// </summary>
+	public static string? TimetableHint(ServiceDays days, DateTime date, SchoolPeriod period) =>
+		days == ServiceDays.Weekends
+			? "Ao fim de semana e nos feriados há um só horário, igual no período escolar e no não escolar."
+			: IsAugustTimetable(date, period)
+				? "Em agosto vale o horário de verão da Ribatejana, com menos autocarros."
+				: null;
+
+	/// <summary>Quinta-feira da Ascensão (39 dias depois da Páscoa): alguns autocarros não se fazem.</summary>
+	public static DateTime AscensionThursday(int year) => EasterSunday(year).AddDays(39);
+
+	static readonly HashSet<(int Month, int Day)> FixedHolidays =
+	[
+		(1, 1), (4, 25), (5, 1), (6, 10), (8, 15), (10, 5), (11, 1), (12, 1), (12, 8), (12, 25),
+	];
+
+	/// <summary>Domingo de Páscoa (calendário gregoriano, algoritmo de Meeus/Jones/Butcher).</summary>
+	static DateTime EasterSunday(int year)
+	{
+		var a = year % 19;
+		var b = year / 100;
+		var c = year % 100;
+		var d = b / 4;
+		var e = b % 4;
+		var f = (b + 8) / 25;
+		var g = (b - f + 1) / 3;
+		var h = (19 * a + b - d - g + 15) % 30;
+		var i = c / 4;
+		var k = c % 4;
+		var l = (32 + 2 * e + 2 * i - h - k) % 7;
+		var m = (a + 11 * h + 22 * l) / 451;
+		var month = (h + l - 7 * m + 114) / 31;
+		var day = (h + l - 7 * m + 114) % 31 + 1;
+		return new DateTime(year, month, day);
 	}
 }
 
@@ -74,8 +147,35 @@ public class BusTrip
 	/// <summary>O único período em que circula (nota A ou D do PDF), ou null quando circula nos dois.</summary>
 	public SchoolPeriod? OnlyIn { get; init; }
 
-	/// <summary>Se este autocarro circula no período <paramref name="period"/>.</summary>
-	public bool RunsIn(SchoolPeriod period) => OnlyIn is null || OnlyIn == period;
+	/// <summary>Não circula nos dias úteis de agosto, que têm horário próprio (nota N).</summary>
+	public bool SkipsAugust { get; init; }
+
+	/// <summary>Só circula nos dias úteis de agosto (nota G).</summary>
+	public bool OnlyInAugust { get; init; }
+
+	/// <summary>Não circula na quinta-feira da Ascensão (nota L do PDF).</summary>
+	public bool SkipsAscension { get; init; }
+
+	/// <summary>Não circula a 13 de junho, feriado em Lisboa (nota K do PDF).</summary>
+	public bool SkipsJune13 { get; init; }
+
+	/// <summary>
+	/// Se este autocarro circula no dia <paramref name="date"/>, no período <paramref name="period"/>.
+	/// Agosto só conta fora do período escolar (o horário de agosto da Ribatejana é de férias).
+	/// </summary>
+	public bool RunsOn(DateTime date, SchoolPeriod period)
+	{
+		if (OnlyIn is not null && OnlyIn != period)
+			return false;
+
+		var august = SchoolCalendar.IsAugustTimetable(date, period);
+		if ((SkipsAugust && august) || (OnlyInAugust && !august))
+			return false;
+
+		if (SkipsAscension && date.Date == SchoolCalendar.AscensionThursday(date.Year))
+			return false;
+		return !(SkipsJune13 && date.Month == 6 && date.Day == 13);
+	}
 
 	public required IReadOnlyList<TripStop> Stops { get; init; }
 

@@ -39,6 +39,7 @@ public partial class MapPage
 	async Task OpenLinesPanelAsync()
 	{
 		var animation = ++_panelAnimation;
+		HideZoomScale(); // o painel ficava por cima da escala
 		if (StopCard.IsVisible)
 			_ = CloseStopCardAsync(); // o cartão ficava por baixo do painel
 

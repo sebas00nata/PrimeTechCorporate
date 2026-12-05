@@ -106,11 +106,11 @@ public partial class HomePage : ContentPage
 	List<Departure> DeparturesOn(DateTime date)
 	{
 		var days = DaysOf(date);
-		var period = SchoolCalendar.Today();
+		var period = SchoolCalendar.For(date);
 		var list = new List<Departure>();
 		foreach (var trip in _lines.SelectMany(l => l.Trips))
 		{
-			if (trip.Days != days || !trip.RunsIn(period))
+			if (trip.Days != days || !trip.RunsOn(date, period))
 				continue;
 			var stop = trip.Stops.FirstOrDefault(s => s.Town == HomeTown);
 			if (stop is null || trip.Last.Town == HomeTown)
@@ -166,8 +166,8 @@ public partial class HomePage : ContentPage
 				new Label { Text = departure.Destination, Style = Theme.Get<Style>("BtCardTitle"), MaxLines = 2, LineBreakMode = LineBreakMode.WordWrap },
 				new Label
 				{
-					// O nome da paragem só aparece quando diz mais do que "Samora Correia" (ex.: "Samora Correia (Urb. Brejo)").
-					Text = departure.Stop.Name == HomeTown
+					// O nome da paragem só aparece quando não é a principal (ex.: "Samora Correia (Urb. Brejo)").
+					Text = departure.Stop.Name is HomeTown or TripRequest.HomeStop
 						? $"Chega às {arrival.TimeText} · {DurationText(arrival.Time - departure.Time)}"
 						: $"{departure.Stop.Name} · chega às {arrival.TimeText}",
 					Style = Theme.Get<Style>("BtCardSubtitle"), MaxLines = 2, LineBreakMode = LineBreakMode.WordWrap,

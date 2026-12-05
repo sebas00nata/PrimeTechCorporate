@@ -37,27 +37,37 @@
             </VerticalStackLayout>
         </Border>
 
-        <!-- Botões de zoom (à direita, a meio). Com uma rota escolhida, o zoom fica em cima da linha. -->
-        <VerticalStackLayout HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,16,0" Spacing="10">
-            <Border x:Name="ZoomInButton" Style="{StaticResource BtZoomButton}" SemanticProperties.Description="Aproximar o mapa">
-                <Border.Shadow>
-                    <Shadow Brush="Black" Opacity="0.5" Radius="14" Offset="0,4" />
-                </Border.Shadow>
-                <Image Source="ic_plus.png" WidthRequest="24" HeightRequest="24" />
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnZoomInTapped" />
-                </Border.GestureRecognizers>
-            </Border>
-            <Border x:Name="ZoomOutButton" Style="{StaticResource BtZoomButton}" SemanticProperties.Description="Afastar o mapa">
-                <Border.Shadow>
-                    <Shadow Brush="Black" Opacity="0.5" Radius="14" Offset="0,4" />
-                </Border.Shadow>
-                <Image Source="ic_minus.png" WidthRequest="24" HeightRequest="24" />
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnZoomOutTapped" />
-                </Border.GestureRecognizers>
-            </Border>
-        </VerticalStackLayout>
+        <!-- Zoom (à direita, a meio): um botão redondo com "+". Ao tocar (ou ao fazer zoom com os dedos),
+             o botão cresce e transforma-se na escala de zoom; parado uns segundos, volta a ser botão.
+             São três camadas no mesmo sítio (ver MapPage.ZoomScale.cs):
+             ZoomMorph = o fundo que muda de forma, ZoomButtonIcon = o "+", ZoomScale = a régua. -->
+        <Border x:Name="ZoomMorph" Style="{StaticResource BtCard}"
+                HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,16,0" Padding="0"
+                WidthRequest="60" HeightRequest="60" StrokeShape="RoundRectangle 30"
+                SemanticProperties.Description="Zoom: abre a escala para aproximar ou afastar o mapa">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.5" Radius="16" Offset="0,5" />
+            </Border.Shadow>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnZoomButtonTapped" />
+            </Border.GestureRecognizers>
+        </Border>
+
+        <GraphicsView x:Name="ZoomButtonIcon" InputTransparent="True" BackgroundColor="Transparent"
+                      HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,16,0"
+                      WidthRequest="60" HeightRequest="60" />
+
+        <Grid x:Name="ZoomScale" HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,16,0"
+              WidthRequest="132" HeightRequest="310" Opacity="0" InputTransparent="True" IsVisible="False"
+              SemanticProperties.Description="Escala de zoom: toca no mais ou no menos, ou arrasta na régua">
+            <GraphicsView x:Name="ZoomScaleCanvas" BackgroundColor="Transparent"
+                          StartInteraction="OnScaleTouchDown" DragInteraction="OnScaleDragged"
+                          EndInteraction="OnScaleTouchUp" CancelInteraction="OnScaleTouchCancelled" />
+            <AbsoluteLayout x:Name="ZoomScaleLabels" InputTransparent="True" CascadeInputTransparent="True">
+                <Label x:Name="ZoomScaleDistance" AbsoluteLayout.LayoutBounds="16,14,104,22"
+                       FontSize="15" FontFamily="OpenSansSemibold" TextColor="{StaticResource BtTextPrimary}" />
+            </AbsoluteLayout>
+        </Grid>
 
         <!-- Cartão da paragem escolhida (aparece quando se toca num ícone), por cima da barra de vidro.
              Fecha com o botão de fechar, arrastando-o para baixo ou tocando no mapa fora das paragens. -->

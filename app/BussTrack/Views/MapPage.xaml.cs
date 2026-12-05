@@ -32,7 +32,7 @@ public partial class MapPage : ContentPage
 	const double StopIconsMinZoom = 12.5; // mais afastado, os ícones de Samora Correia escondem-se
 	// Nomes das paragens: na vista do percurso inteiro só aparecem o início, o fim e Samora Correia;
 	// os outros aparecem ao aproximar (e mais tarde ainda os de paragens muito juntas).
-	const string HomeStopName = "Samora Correia";
+	const string HomeStopName = TripRequest.HomeStop;
 	const double MinorLabelMinZoom = 11.3;
 	const double CrowdedLabelMinZoom = 12.5;
 	const double CrowdedDistanceKm = 3.0;
@@ -78,6 +78,7 @@ public partial class MapPage : ContentPage
 	bool _loaded;
 	int _stopCardAnimation; // muda sempre que o cartão da paragem começa a abrir ou a fechar
 	RouteCorridorLimiter? _corridor; // a linha da rota escolhida (null sem rota)
+	readonly BussTrackMapTiles _tiles = new("BussTrack/1.0 (prototipo PAP)");
 
 	public MapPage(IBusDataService data)
 	{
@@ -93,7 +94,7 @@ public partial class MapPage : ContentPage
 			BackColor = MapColor.FromString("#102234"),
 		};
 		// Fundo do OpenStreetMap pintado com as cores do BussTrack (ver BussTrackMapTiles.cs).
-		map.Layers.Add(new TileLayer(new BussTrackMapTiles("BussTrack/1.0 (prototipo PAP)")) { Name = "Mapa BussTrack" });
+		map.Layers.Add(new TileLayer(_tiles) { Name = "Mapa BussTrack" });
 		map.Layers.Add(_veilLayer);
 		map.Layers.Add(_routeLinesLayer);
 		map.Layers.Add(_selectedLayer);
@@ -109,6 +110,7 @@ public partial class MapPage : ContentPage
 
 		map.Navigator.CenterOnAndZoomTo(ToMap(StartLatitude, StartLongitude), ResolutionForZoom(StartZoom));
 		map.Info += OnMapInfo;
+		SetUpZoomScale(map);
 
 		MapView.Map = map;
 	}
@@ -137,6 +139,33 @@ public partial class MapPage : ContentPage
 		_stopsLayer.Features = stopFeatures;
 		LimitToRoutes();
 		ShowRoutes(routeFeatures);
+		_ = PrefetchSamoraAsync();
+	}
+
+	// ===== Pré-carregar Samora Correia =====
+
+	const int PrefetchMinZoom = 13; // da vila inteira…
+	const int PrefetchMaxZoom = 16; // …até ao nível de bairro (cerca de 200 imagens)
+
+	/// <summary>
+	/// Guarda no telemóvel, em segundo plano, o mapa de Samora Correia, para da próxima vez abrir logo
+	/// sem ficar a carregar. As regras (só CARTO, só Wi-Fi, 30 dias) estão em <see cref="BussTrackMapTiles.PrefetchAsync"/>.
+	/// </summary>
+	async Task PrefetchSamoraAsync()
+	{
+		await Task.Delay(TimeSpan.FromSeconds(5)); // primeiro o que está à vista
+		try
+		{
+			var count = await Task.Run(() => _tiles.PrefetchAsync(
+				SamoraMinLatitude, SamoraMinLongitude, SamoraMaxLatitude, SamoraMaxLongitude,
+				PrefetchMinZoom, PrefetchMaxZoom));
+			System.Diagnostics.Debug.WriteLine($"[mapa] Samora Correia: {count} imagens pré-carregadas");
+		}
+		catch (Exception ex)
+		{
+			// Pré-carregar é só uma ajuda: se falhar, o mapa carrega como sempre.
+			System.Diagnostics.Debug.WriteLine($"[mapa] pré-carregar falhou: {ex.Message}");
+		}
 	}
 
 	// ===== Limites do mapa =====
@@ -248,6 +277,7 @@ public partial class MapPage : ContentPage
 		_ = PopAsync(_routeChipViews.GetValueOrDefault(route) as VisualElement);
 
 		var navigator = MapView.Map.Navigator;
+		QuietCamera(CameraMs); // escolher uma rota mexe no zoom, mas não mostra a escala
 		if (_selectedRoute is null)
 		{
 			_corridor = null;
@@ -273,32 +303,6 @@ public partial class MapPage : ContentPage
 			navigator.Limiter = corridor;
 			navigator.OverrideZoomBounds = new MMinMax(ResolutionForZoom(MaxZoom), ResolutionForZoom(RouteMinZoom));
 		});
-	}
-
-	// ===== Botões de zoom =====
-
-	const long ZoomMs = 250; // duração do zoom ao tocar nos botões
-
-	void OnZoomInTapped(object? sender, TappedEventArgs e) => ZoomBy(0.5, ZoomInButton);
-	void OnZoomOutTapped(object? sender, TappedEventArgs e) => ZoomBy(2, ZoomOutButton);
-
-	/// <summary>
-	/// Aproxima (fator 0,5) ou afasta (fator 2). Com uma rota escolhida, o zoom é feito em cima
-	/// da linha (no ponto dela mais perto do centro do ecrã), por isso a rota nunca se perde de vista.
-	/// O limite de zoom (mais perto / mais longe) continua a ser respeitado pelo mapa.
-	/// </summary>
-	void ZoomBy(double factor, VisualElement button)
-	{
-		var navigator = MapView.Map.Navigator;
-		var viewport = navigator.Viewport;
-		var center = new MPoint(viewport.CenterX, viewport.CenterY);
-		if (_corridor is not null)
-		{
-			var (x, y) = _corridor.NearestPointOnPath(center.X, center.Y);
-			center = new MPoint(x, y);
-		}
-		navigator.CenterOnAndZoomTo(center, viewport.Resolution * factor, ZoomMs);
-		_ = PressAsync(button);
 	}
 
 	/// <summary>Movimento do mapa ao escolher uma rota: arranca e trava devagar.</summary>
@@ -513,6 +517,8 @@ public partial class MapPage : ContentPage
 			ShowRouteStop(name);
 		else if (LinesPanel.IsVisible)
 			_ = CloseLinesPanelAsync(); // tocar no mapa fecha o painel das linhas
+		else if (_scaleWanted)
+			HideZoomScale(); // tocar no mapa fecha a escala
 		else if (StopCard.IsVisible)
 			_ = CloseStopCardAsync();
 	}
@@ -701,6 +707,7 @@ public partial class MapPage : ContentPage
 		if (minZoom is double zoom)
 			resolution = Math.Min(resolution, ResolutionForZoom(zoom));
 		var center = new MPoint(point.X, point.Y - StopAboveCenter * resolution);
+		QuietCamera(FocusMs);
 		navigator.CenterOnAndZoomTo(center, resolution, FocusMs, Mapsui.Animations.Easing.CubicOut);
 	}
 
@@ -955,6 +962,7 @@ public partial class MapPage : ContentPage
 	protected override void OnDisappearing()
 	{
 		base.OnDisappearing();
+		HideZoomScale(instantly: true);
 		this.AbortAnimation(PulseAnimation); // noutro separador não vale a pena gastar bateria
 	}
 

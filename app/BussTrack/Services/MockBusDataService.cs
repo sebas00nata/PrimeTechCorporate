@@ -100,6 +100,7 @@ public class MockBusDataService : IBusDataService
 		if (trip.T.Count != table.Stops.Count)
 			throw new InvalidDataException($"Linha {lineNumber}: um autocarro tem {trip.T.Count} horas para {table.Stops.Count} paragens.");
 
+		var codes = trip.Note ?? "";
 		var stops = new List<TripStop>();
 		var previous = TimeSpan.Zero;
 		for (var i = 0; i < table.Stops.Count; i++)
@@ -111,23 +112,43 @@ public class MockBusDataService : IBusDataService
 			if (time < previous)
 				time += TimeSpan.FromDays(1); // passou a meia-noite
 			previous = time;
-			stops.Add(new TripStop { Name = table.Stops[i], Time = time });
+
+			// Nota X: em Vila Franca de Xira este autocarro para, mas não na estação CP.
+			var name = codes.Contains('X') && table.Stops[i] == "Vila Franca de Xira (Estação CP)"
+				? "Vila Franca de Xira"
+				: table.Stops[i];
+			stops.Add(new TripStop { Name = name, Time = time });
 		}
 
 		return new BusTrip
 		{
 			LineNumber = lineNumber,
 			Days = table.Days == "fds" ? ServiceDays.Weekends : ServiceDays.Weekdays,
-			Note = trip.Note is not null && notes.TryGetValue(trip.Note, out var note) ? note : null,
-			// Notas dos PDFs: A = só no período escolar, D = só fora do período escolar.
-			OnlyIn = trip.Note switch
-			{
-				"A" => SchoolPeriod.School,
-				"D" => SchoolPeriod.Holidays,
-				_ => null,
-			},
+			Note = DescribeNotes(codes, notes),
+			// Letras das notas (as dos PDFs da Ribatejana, mais N e G para o horário de agosto):
+			// A = só no período escolar, D = só fora dele, K = não a 13 de junho, L = não na Ascensão.
+			OnlyIn = codes.Contains('A') ? SchoolPeriod.School
+				: codes.Contains('D') ? SchoolPeriod.Holidays
+				: null,
+			SkipsAugust = codes.Contains('N'),
+			OnlyInAugust = codes.Contains('G'),
+			SkipsAscension = codes.Contains('L'),
+			SkipsJune13 = codes.Contains('K'),
 			Stops = stops,
 		};
+	}
+
+	/// <summary>
+	/// O texto das notas de um autocarro, ex.: "Só em período escolar · Não se faz na quinta-feira da Ascensão".
+	/// As letras que não estão no dicionário (como a N, "não se faz em agosto") não aparecem no cartão.
+	/// </summary>
+	static string? DescribeNotes(string codes, Dictionary<string, string> notes)
+	{
+		var texts = codes
+			.Select(code => notes.GetValueOrDefault(code.ToString()))
+			.OfType<string>()
+			.ToList();
+		return texts.Count == 0 ? null : string.Join(" · ", texts);
 	}
 
 	// ===== Forma dos ficheiros JSON =====

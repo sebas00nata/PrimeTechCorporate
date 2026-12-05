@@ -50,6 +50,9 @@
                     </Border.GestureRecognizers>
                 </Border>
             </Grid>
+            <!-- Explica o fim de semana (sem escolha de período) e o horário próprio de agosto. -->
+            <Label x:Name="PeriodHint" IsVisible="False" Style="{StaticResource BtCardSubtitle}"
+                   LineBreakMode="WordWrap" Margin="4,8,4,0" />
 
             <!-- Linhas -->
             <Label Text="Linhas" Style="{StaticResource BtSectionLabel}" Margin="0,22,0,10" />

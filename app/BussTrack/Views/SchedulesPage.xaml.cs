@@ -50,10 +50,8 @@ public partial class SchedulesPage : ContentPage
 		return clock;
 	}
 
-	static ServiceDays TodaysServiceDays() =>
-		DateTime.Now.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
-			? ServiceDays.Weekends
-			: ServiceDays.Weekdays;
+	// Aos feriados também vale o horário de fim de semana.
+	static ServiceDays TodaysServiceDays() => SchoolCalendar.ServiceDaysFor(DateTime.Today);
 
 	void OnWeekdaysTapped(object? sender, TappedEventArgs e) => SelectDays(ServiceDays.Weekdays);
 	void OnWeekendsTapped(object? sender, TappedEventArgs e) => SelectDays(ServiceDays.Weekends);
@@ -100,6 +98,8 @@ public partial class SchedulesPage : ContentPage
 		Paint(SchoolButton, SchoolLabel, _selectedPeriod == SchoolPeriod.School);
 		Paint(HolidaysButton, HolidaysLabel, _selectedPeriod == SchoolPeriod.Holidays);
 		PeriodRow.IsVisible = _selectedDays == ServiceDays.Weekdays;
+		PeriodHint.Text = SchoolCalendar.TimetableHint(_selectedDays, DateTime.Today, _selectedPeriod);
+		PeriodHint.IsVisible = PeriodHint.Text is not null;
 
 		LinesBar.Children.Clear();
 		foreach (var line in _lines)
@@ -111,7 +111,7 @@ public partial class SchedulesPage : ContentPage
 			return;
 
 		LineNameLabel.Text = $"Linha {_selectedLine.Number} · {_selectedLine.Name}";
-		var trips = _selectedLine.Trips.Where(t => t.Days == _selectedDays && t.RunsIn(_selectedPeriod)).ToList();
+		var trips = _selectedLine.Trips.Where(t => t.Days == _selectedDays && t.RunsOn(DateTime.Today, _selectedPeriod)).ToList();
 		EmptyLabel.IsVisible = trips.Count == 0;
 
 		const int CardsPerGroup = 4;

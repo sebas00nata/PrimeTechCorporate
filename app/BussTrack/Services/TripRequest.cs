@@ -8,6 +8,9 @@ public static class TripRequest
 {
 	public const string HomeTown = "Samora Correia";
 
+	/// <summary>A paragem principal de Samora Correia (onde param a 901, a 902 e a 903).</summary>
+	public const string HomeStop = "Samora Correia (Estação)";
+
 	public static string? From { get; private set; }
 	public static string? To { get; private set; }
 

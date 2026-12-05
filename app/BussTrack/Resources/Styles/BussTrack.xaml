@@ -129,6 +129,16 @@
         <Setter Property="HorizontalTextAlignment" Value="Center" />
     </Style>
 
+    <!-- Contentor de um botão segmentado (ex.: Dias úteis | Fim de semana). As opções são
+         controls:IconToggle; a escolhida fica azul dentro deste "trilho" escuro. -->
+    <Style x:Key="BtSegmented" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource BtSurface}" />
+        <Setter Property="Stroke" Value="{StaticResource BtCardBorder}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="4" />
+    </Style>
+
     <!-- ===== Mapa: botões de zoom (+ e −) ===== -->
     <!-- #F2132A3C = a cor BtSurface a 95% (por cima do mapa). -->
     <Style x:Key="BtZoomButton" TargetType="Border">

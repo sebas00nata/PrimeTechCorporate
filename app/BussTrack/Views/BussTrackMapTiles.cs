@@ -56,6 +56,93 @@ sealed class BussTrackMapTiles : IHttpTileSource
 			_paint = MapPalette.RecolorOpenStreetMap;
 		}
 		_ = OldCachesCleanup.Value; // arranca a limpeza (uma só vez), sem ficar à espera
+		var folder = _cacheFolder;
+		_ = Task.Run(() => DeleteExpiredTiles(folder));
+	}
+
+	/// <summary>
+	/// Os termos da CARTO não deixam guardar o mapa no telemóvel mais de 30 dias: passado esse tempo,
+	/// cada imagem volta a ser descarregada (e as velhas são apagadas ao abrir a app).
+	/// </summary>
+	static readonly TimeSpan CacheMaxAge = TimeSpan.FromDays(30);
+
+	static bool IsFresh(string file) =>
+		File.Exists(file) && DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < CacheMaxAge;
+
+	static void DeleteExpiredTiles(string folder)
+	{
+		try
+		{
+			if (!Directory.Exists(folder))
+				return;
+			foreach (var file in Directory.EnumerateFiles(folder, "*.png", SearchOption.AllDirectories))
+			{
+				if (!IsFresh(file))
+					File.Delete(file);
+			}
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			// Fica para a próxima vez.
+		}
+	}
+
+	string CachePath(TileIndex index) =>
+		Path.Combine(_cacheFolder, index.Level.ToString(), index.Col.ToString(), $"{index.Row}.png");
+
+	// ===== Pré-carregar uma zona =====
+
+	static readonly HttpClient PrefetchClient = new();
+
+	/// <summary>
+	/// Descarrega em segundo plano as imagens de uma zona pequena (ex.: Samora Correia), para o mapa
+	/// abrir logo sem ficar a carregar. Cuidados, por causa das regras de quem fornece o mapa:
+	/// <list type="bullet">
+	/// <item>só com a CARTO: o OpenStreetMap proíbe pré-carregar;</item>
+	/// <item>só com Wi-Fi, para não gastar os dados móveis de ninguém;</item>
+	/// <item>só o que falta ou passou dos 30 dias, duas imagens de cada vez e com pausas
+	/// (a CARTO proíbe descarregar "em massa", por isso a zona tem de ser pequena).</item>
+	/// </list>
+	/// Devolve quantas imagens descarregou.
+	/// </summary>
+	public async Task<int> PrefetchAsync(double minLat, double minLon, double maxLat, double maxLon,
+		int minZoom, int maxZoom, CancellationToken cancellation = default)
+	{
+		if (!UseCarto)
+			return 0;
+
+		var (minX, minY) = Mapsui.Projections.SphericalMercator.FromLonLat(minLon, minLat);
+		var (maxX, maxY) = Mapsui.Projections.SphericalMercator.FromLonLat(maxLon, maxLat);
+		var extent = new Extent(minX, minY, maxX, maxY);
+		var missing = Enumerable.Range(minZoom, maxZoom - minZoom + 1)
+			.SelectMany(zoom => Schema.GetTileInfos(extent, zoom))
+			.Where(tile => !IsFresh(CachePath(tile.Index)))
+			.ToList();
+
+		var downloaded = 0;
+		foreach (var batch in missing.Chunk(2))
+		{
+			if (cancellation.IsCancellationRequested || !OnWifi())
+				break;
+			try
+			{
+				var results = await Task.WhenAll(batch.Select(tile => GetTileAsync(PrefetchClient, tile, cancellation)));
+				downloaded += results.Count(bytes => bytes is not null);
+				await Task.Delay(150, cancellation).ConfigureAwait(false);
+			}
+			catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
+			{
+				break; // sem internet ou a app fechou: continua noutro dia
+			}
+		}
+		return downloaded;
+	}
+
+	static bool OnWifi()
+	{
+		var connectivity = Connectivity.Current;
+		return connectivity.NetworkAccess == NetworkAccess.Internet
+			&& connectivity.ConnectionProfiles.Contains(ConnectionProfile.WiFi);
 	}
 
 	public ITileSchema Schema => _source.Schema;
@@ -68,7 +155,9 @@ sealed class BussTrackMapTiles : IHttpTileSource
 	/// </summary>
 	static readonly Lazy<Task> OldCachesCleanup = new(() => Task.Run(() =>
 	{
-		foreach (var old in new[] { "mapa-busstrack-v1" })
+		// Sem chave da CARTO, os mapas dela que tenham ficado guardados também têm de ir embora (regras da CARTO).
+		string[] oldFolders = UseCarto ? ["mapa-busstrack-v1"] : ["mapa-busstrack-v1", "mapa-carto-v1"];
+		foreach (var old in oldFolders)
 		{
 			try
 			{
@@ -85,13 +174,12 @@ sealed class BussTrackMapTiles : IHttpTileSource
 
 	public async Task<byte[]?> GetTileAsync(HttpClient httpClient, TileInfo tileInfo, CancellationToken? cancellation)
 	{
-		var index = tileInfo.Index;
-		var cached = Path.Combine(_cacheFolder, index.Level.ToString(), index.Col.ToString(), $"{index.Row}.png");
+		var cached = CachePath(tileInfo.Index);
 
-		// 1. Já foi pintado antes? Usa logo (sem internet e sem voltar a pintar).
+		// 1. Já foi pintado há menos de 30 dias? Usa logo (sem internet e sem voltar a pintar).
 		try
 		{
-			if (File.Exists(cached))
+			if (IsFresh(cached))
 				return await File.ReadAllBytesAsync(cached);
 		}
 		catch (IOException)

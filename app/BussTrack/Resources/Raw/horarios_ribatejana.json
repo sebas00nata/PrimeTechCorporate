@@ -1,8 +1,12 @@
 {
-  "source": "Horários em PDF da Ribatejana (ribatejana.pt/horarios-em-pdf), consultados a 30/11/2026. Só estão aqui os autocarros que param em Samora Correia, Porto Alto ou Arados.",
+  "source": "Horários em PDF da Ribatejana (ribatejana.pt/horarios-em-pdf), revistos a 05/12/2026: 901, 903 e 942 em vigor desde 14/09/2026; 902 pelo horário geral de período escolar (14/09/2026); 919-922 desde 06/01/2025; dias úteis de agosto pelo PDF geral de agosto. Nomes das paragens das linhas 901, 902 e 903 tirados dos PDFs gerais. Só estão aqui os autocarros que param em Samora Correia, Porto Alto ou Arados. Ao fim de semana há um único horário, igual em período escolar e não escolar. A nota N (não se faz nos dias úteis de agosto) não aparece nos cartões.",
   "notes": {
     "A": "Só em período escolar",
-    "D": "Só fora do período escolar"
+    "D": "Só fora do período escolar",
+    "G": "Só nos dias úteis de agosto",
+    "K": "Não se faz a 13 de junho",
+    "L": "Não se faz na quinta-feira da Ascensão",
+    "X": "Em Vila Franca de Xira não para na estação CP"
   },
   "lines": [
     {
@@ -11,55 +15,57 @@
       "tables": [
         {
           "days": "uteis",
-          "stops": ["Coruche", "Fajarda", "Várzea Fresca", "Foros de Salvaterra", "Salvaterra de Magos", "Benavente", "Samora Correia", "Porto Alto", "Vila Franca de Xira", "Lisboa (Campo Grande)"],
+          "stops": ["Coruche (Terminal)", "Fajarda (Barra Azul)", "Várzea Fresca (Escola)", "Foros de Salvaterra (Estanqueiro)", "Salvaterra de Magos (Estação)", "Benavente (Igreja)", "Samora Correia (Estação)", "Porto Alto (São Lourenço)", "Vila Franca de Xira (Estação CP)", "Lisboa (Campo Grande)"],
           "trips": [
             { "t": ["05:15", "05:23", "05:32", "05:40", "05:50", "06:00", "06:15", "06:20", null, "07:00"] },
             { "t": [null, null, null, null, "06:10", "06:20", "06:35", "06:40", null, "07:25"] },
-            { "t": [null, null, null, null, "06:50", "07:00", "07:15", "07:20", null, "08:05"] },
+            { "t": [null, null, null, null, "06:50", "07:00", "07:15", "07:20", null, "08:05"], "note": "KN" },
+            { "t": ["06:15", "06:23", "06:32", "06:40", "06:50", "07:00", "07:15", "07:20", null, "08:05"], "note": "G" },
             { "t": [null, null, null, null, null, null, "07:35", "07:40", null, "08:25"], "note": "A" },
             { "t": [null, null, null, null, "07:10", "07:20", "07:35", "07:40", null, "08:25"], "note": "D" },
-            { "t": [null, null, null, null, "07:35", "07:45", "08:00", "08:05", null, "08:50"] },
+            { "t": [null, null, null, null, "07:35", "07:45", "08:00", "08:05", null, "08:50"], "note": "KN" },
+            { "t": ["06:55", "07:03", "07:12", "07:20", "07:30", "07:40", "07:55", "08:00", null, "08:40"], "note": "G" },
             { "t": [null, null, null, null, "08:10", "08:20", "08:35", "08:40", null, "09:25"] },
-            { "t": [null, null, null, null, "08:30", "08:40", "08:55", "09:00", null, "09:45"], "note": "A" },
-            { "t": [null, null, null, null, "08:30", "08:40", "08:55", "09:00", "09:15", "10:00"], "note": "D" },
-            { "t": ["08:35", "08:43", "08:52", "09:00", "09:10", "09:20", "09:35", "09:40", "09:55", "10:40"] },
-            { "t": ["10:15", "10:23", "10:32", "10:40", "10:50", "11:00", "11:15", "11:20", "11:35", "12:20"] },
-            { "t": ["11:55", "12:03", "12:12", "12:20", "12:30", "12:40", "12:55", "13:00", "13:15", "14:00"] },
-            { "t": ["13:55", "14:03", "14:12", "14:20", "14:30", "14:40", "14:55", "15:00", "15:15", "15:50"] },
+            { "t": [null, null, null, null, "08:30", "08:40", "08:55", "09:00", null, "09:45"], "note": "AK" },
+            { "t": [null, null, null, null, "08:30", "08:40", "08:55", "09:00", "09:15", "10:00"], "note": "DX" },
+            { "t": ["08:35", "08:43", "08:52", "09:00", "09:10", "09:20", "09:35", "09:40", "09:55", "10:40"], "note": "X" },
+            { "t": ["10:15", "10:23", "10:32", "10:40", "10:50", "11:00", "11:15", "11:20", "11:35", "12:20"], "note": "X" },
+            { "t": ["11:55", "12:03", "12:12", "12:20", "12:30", "12:40", "12:55", "13:00", "13:15", "14:00"], "note": "KX" },
+            { "t": ["13:55", "14:03", "14:12", "14:20", "14:30", "14:40", "14:55", "15:00", "15:15", "15:50"], "note": "X" },
             { "t": ["16:35", "16:43", "16:52", "17:00", "17:10", "17:20", "17:35", "17:40", null, "18:35"], "note": "A" },
-            { "t": ["16:35", "16:43", "16:52", "17:00", "17:10", "17:20", "17:35", "17:40", "17:55", "18:35"], "note": "D" },
-            { "t": ["18:25", "18:33", "18:42", "18:50", "19:00", "19:10", "19:25", "19:30", "19:45", "20:30"] }
+            { "t": ["16:35", "16:43", "16:52", "17:00", "17:10", "17:20", "17:35", "17:40", "17:55", "18:35"], "note": "DX" },
+            { "t": ["18:25", "18:33", "18:42", "18:50", "19:00", "19:10", "19:25", "19:30", "19:45", "20:30"], "note": "X" }
           ]
         },
         {
           "days": "fds",
-          "stops": ["Coruche", "Fajarda", "Várzea Fresca", "Foros de Salvaterra", "Salvaterra de Magos", "Benavente", "Samora Correia", "Porto Alto", "Vila Franca de Xira", "Lisboa (Campo Grande)"],
+          "stops": ["Coruche (Terminal)", "Fajarda (Barra Azul)", "Várzea Fresca (Escola)", "Foros de Salvaterra (Estanqueiro)", "Salvaterra de Magos (Estação)", "Benavente (Igreja)", "Samora Correia (Estação)", "Porto Alto (São Lourenço)", "Vila Franca de Xira (Estação CP)", "Lisboa (Campo Grande)"],
           "trips": [
-            { "t": [null, null, null, null, "06:00", "06:10", "06:25", "06:30", "06:45", "07:30"] },
-            { "t": ["10:25", "10:33", "10:42", "10:50", "11:00", "11:10", "11:25", "11:30", "11:45", "12:30"] },
-            { "t": ["12:25", "12:33", "12:42", "12:50", "13:00", "13:10", "13:25", "13:30", "13:45", "14:30"] },
-            { "t": [null, null, null, null, "15:00", "15:10", "15:25", "15:30", "15:45", "16:30"] },
-            { "t": ["16:25", "16:33", "16:42", "16:50", "17:00", "17:10", "17:25", "17:30", "17:45", "18:30"] },
+            { "t": [null, null, null, null, "06:00", "06:10", "06:25", "06:30", "06:45", "07:30"], "note": "X" },
+            { "t": ["10:25", "10:33", "10:42", "10:50", "11:00", "11:10", "11:25", "11:30", "11:45", "12:30"], "note": "X" },
+            { "t": ["12:25", "12:33", "12:42", "12:50", "13:00", "13:10", "13:25", "13:30", "13:45", "14:30"], "note": "X" },
+            { "t": [null, null, null, null, "15:00", "15:10", "15:25", "15:30", "15:45", "16:30"], "note": "X" },
+            { "t": ["16:25", "16:33", "16:42", "16:50", "17:00", "17:10", "17:25", "17:30", "17:45", "18:30"], "note": "X" },
             { "t": ["18:25", "18:33", "18:42", "18:50", "19:00", "19:10", "19:25", "19:30", "19:45", null] }
           ]
         },
         {
           "days": "uteis",
-          "stops": ["Lisboa (Campo Grande)", "Vila Franca de Xira", "Porto Alto", "Samora Correia", "Benavente", "Salvaterra de Magos", "Foros de Salvaterra", "Várzea Fresca", "Fajarda", "Coruche"],
+          "stops": ["Lisboa (Campo Grande)", "Vila Franca de Xira (Estação CP)", "Porto Alto (São Lourenço)", "Samora Correia (Estação)", "Benavente (Igreja)", "Salvaterra de Magos (Estação)", "Foros de Salvaterra (Estanqueiro)", "Várzea Fresca (Escola)", "Fajarda (Barra Azul)", "Coruche (Terminal)"],
           "trips": [
             { "t": [null, "06:40", "06:55", "07:00", "07:15", "07:25", "07:35", "07:43", "07:52", "08:00"] },
             { "t": ["07:10", null, "07:50", "07:55", "08:10", "08:20", "08:30", "08:38", "08:47", "08:55"], "note": "A" },
             { "t": ["07:10", "07:50", "08:05", "08:10", "08:25", "08:35", "08:45", "08:53", "09:02", "09:10"], "note": "D" },
-            { "t": ["09:15", "10:10", "10:25", "10:30", "10:45", "10:55", "11:05", "11:13", "11:22", "11:30"] },
-            { "t": ["11:10", null, "12:05", "12:10", "12:25", "12:35", null, null, null, null] },
+            { "t": ["09:15", "10:10", "10:25", "10:30", "10:45", "10:55", "11:05", "11:13", "11:22", "11:30"], "note": "K" },
+            { "t": ["11:10", null, "12:05", "12:10", "12:25", "12:35", null, null, null, null], "note": "KN" },
             { "t": ["12:00", "12:50", "13:05", "13:10", "13:25", "13:35", null, null, null, null] },
             { "t": ["13:10", "14:00", "14:15", "14:20", "14:35", "14:45", "14:55", "15:03", "15:12", "15:20"] },
             { "t": ["15:15", null, "16:00", "16:05", "16:20", "16:30", "16:40", "16:48", "16:57", "17:05"] },
             { "t": ["16:15", null, "17:20", "17:25", "17:45", "17:55", "18:05", "18:13", "18:22", "18:30"] },
             { "t": ["17:00", null, "18:05", "18:15", "18:35", "18:45", null, null, null, null] },
-            { "t": ["17:30", null, "18:35", "18:40", "19:00", "19:10", null, null, null, null] },
+            { "t": ["17:30", null, "18:35", "18:40", "19:00", "19:10", null, null, null, null], "note": "K" },
             { "t": ["18:00", null, "19:05", "19:10", "19:25", "19:35", "19:45", "19:53", "20:02", "20:10"] },
-            { "t": ["18:20", null, "19:10", "19:15", "19:30", "19:40", null, null, null, null] },
+            { "t": ["18:20", null, "19:10", "19:15", "19:30", "19:40", null, null, null, null], "note": "K" },
             { "t": ["18:45", null, "19:45", "19:50", "20:05", "20:15", "20:25", "20:33", "20:42", "20:50"] },
             { "t": ["19:40", null, "20:40", "20:45", "21:00", "21:10", "21:20", "21:28", "21:37", "21:45"], "note": "A" },
             { "t": ["19:40", "20:25", "20:40", "20:45", "21:00", "21:10", "21:20", "21:28", "21:37", "21:45"], "note": "D" },
@@ -68,7 +74,7 @@
         },
         {
           "days": "fds",
-          "stops": ["Lisboa (Campo Grande)", "Vila Franca de Xira", "Porto Alto", "Samora Correia", "Benavente", "Salvaterra de Magos", "Foros de Salvaterra", "Várzea Fresca", "Fajarda", "Coruche"],
+          "stops": ["Lisboa (Campo Grande)", "Vila Franca de Xira (Estação CP)", "Porto Alto (São Lourenço)", "Samora Correia (Estação)", "Benavente (Igreja)", "Salvaterra de Magos (Estação)", "Foros de Salvaterra (Estanqueiro)", "Várzea Fresca (Escola)", "Fajarda (Barra Azul)", "Coruche (Terminal)"],
           "trips": [
             { "t": ["07:30", "08:15", "08:30", "08:35", "08:50", "09:00", "09:10", "09:18", "09:27", "09:35"] },
             { "t": ["09:30", "10:15", "10:30", "10:35", "10:50", "11:00", "11:10", "11:18", "11:27", "11:35"] },
@@ -87,7 +93,7 @@
       "tables": [
         {
           "days": "uteis",
-          "stops": ["Santarém (Hospital)", "Santarém (Terminal)", "Almeirim", "Benfica do Ribatejo", "Muge", "Marinhais", "Salvaterra de Magos", "Benavente", "Samora Correia", "Porto Alto", "Vila Franca de Xira"],
+          "stops": ["Santarém (Hospital)", "Santarém (Terminal)", "Almeirim (Antigo terminal)", "Benfica do Ribatejo", "Muge", "Marinhais (Centro)", "Salvaterra de Magos (Estação)", "Benavente (Igreja)", "Samora Correia (Estação)", "Porto Alto (São Lourenço)", "Vila Franca de Xira (Estação CP)"],
           "trips": [
             { "t": ["15:00", "15:05", "15:20", "15:35", "15:43", "15:54", "16:07", "16:17", "16:32", "16:37", "16:52"] },
             { "t": ["17:05", "17:10", "17:27", "17:44", "17:52", "18:07", "18:30", "18:40", "18:55", "19:00", "19:15"] }
@@ -95,9 +101,10 @@
         },
         {
           "days": "uteis",
-          "stops": ["Vila Franca de Xira", "Porto Alto", "Samora Correia", "Benavente", "Salvaterra de Magos", "Marinhais", "Muge", "Benfica do Ribatejo", "Almeirim", "Santarém (Terminal)", "Santarém (Hospital)"],
+          "stops": ["Vila Franca de Xira (Estação CP)", "Porto Alto (São Lourenço)", "Samora Correia (Estação)", "Benavente (Igreja)", "Salvaterra de Magos (Estação)", "Marinhais (Centro)", "Muge", "Benfica do Ribatejo", "Almeirim (Antigo terminal)", "Santarém (Terminal)", "Santarém (Hospital)"],
           "trips": [
-            { "t": [null, "06:25", "06:30", "06:45", "06:55", "07:11", "07:22", "07:30", "07:45", "08:00", "08:05"] },
+            { "t": ["06:10", "06:25", "06:30", "06:45", "06:55", "07:11", "07:22", "07:30", "07:45", "08:00", "08:05"], "note": "A" },
+            { "t": [null, "06:25", "06:30", "06:45", "06:55", "07:11", "07:22", "07:30", "07:45", "08:00", "08:05"], "note": "D" },
             { "t": ["08:00", "08:15", "08:20", "08:35", "08:45", "08:57", "09:08", "09:15", "09:30", "09:45", "09:50"], "note": "A" }
           ]
         }
@@ -109,7 +116,7 @@
       "tables": [
         {
           "days": "uteis",
-          "stops": ["Granho", "Glória do Ribatejo", "Raret", "Marinhais", "Salvaterra de Magos", "Benavente", "Samora Correia", "Porto Alto", "Vila Franca de Xira"],
+          "stops": ["Granho", "Glória do Ribatejo (Centro)", "Raret", "Marinhais (Centro)", "Salvaterra de Magos (Estação)", "Benavente (Igreja)", "Samora Correia (Estação)", "Porto Alto (São Lourenço)", "Vila Franca de Xira (Estação CP)"],
           "trips": [
             { "t": [null, null, null, null, "05:20", "05:30", "05:45", "05:50", "06:05"] },
             { "t": [null, null, null, null, null, null, "06:15", "06:20", "06:33"] },
@@ -124,24 +131,24 @@
             { "t": [null, null, null, null, "08:50", "09:00", "09:15", "09:20", "09:35"], "note": "D" },
             { "t": [null, null, null, null, "09:30", "09:40", "09:55", "10:00", "10:15"] },
             { "t": [null, "10:00", "10:06", "10:12", "10:30", "10:40", "10:55", "11:00", "11:15"] },
-            { "t": [null, null, null, null, "11:40", "11:50", "12:05", "12:10", "12:25"] },
+            { "t": [null, null, null, null, "11:40", "11:50", "12:05", "12:10", "12:25"], "note": "N" },
             { "t": ["12:43", "12:55", "13:01", "13:07", "13:30", "13:40", "13:55", "14:00", "14:15"] },
             { "t": [null, null, null, null, "13:40", "13:50", "14:05", "14:10", "14:25"] },
-            { "t": [null, null, null, null, "15:00", "15:10", "15:25", "15:30", "15:45"] },
+            { "t": [null, null, null, null, "15:00", "15:10", "15:25", "15:30", "15:45"], "note": "N" },
             { "t": [null, null, null, null, "15:30", "15:40", "15:55", "16:00", "16:15"] },
             { "t": [null, "16:10", "16:16", "16:22", "16:35", "16:45", "17:00", "17:05", "17:20"] },
             { "t": [null, null, null, null, "17:10", "17:20", "17:35", "17:40", "17:55"], "note": "A" },
-            { "t": [null, null, null, null, "17:30", "17:40", "17:55", "18:00", "18:15"] },
+            { "t": [null, null, null, null, "17:30", "17:40", "17:55", "18:00", "18:15"], "note": "N" },
             { "t": [null, null, null, null, "17:50", "18:00", "18:15", "18:20", "18:35"] },
-            { "t": [null, null, null, null, "18:10", "18:20", "18:35", "18:40", "18:55"] },
+            { "t": [null, null, null, null, "18:10", "18:20", "18:35", "18:40", "18:55"], "note": "L" },
             { "t": [null, null, null, null, "19:30", "19:40", "19:55", "20:00", "20:15"], "note": "A" },
             { "t": ["19:55", "20:00", "20:06", "20:15", "20:30", "20:40", "20:55", "21:00", "21:15"] },
-            { "t": [null, null, null, null, "21:30", "21:40", "21:55", "22:00", "22:15"] }
+            { "t": [null, null, null, null, "21:30", "21:40", "21:55", "22:00", "22:15"], "note": "L" }
           ]
         },
         {
           "days": "fds",
-          "stops": ["Granho", "Glória do Ribatejo", "Raret", "Marinhais", "Salvaterra de Magos", "Benavente", "Samora Correia", "Porto Alto", "Vila Franca de Xira"],
+          "stops": ["Granho", "Glória do Ribatejo (Centro)", "Raret", "Marinhais (Centro)", "Salvaterra de Magos (Estação)", "Benavente (Igreja)", "Samora Correia (Estação)", "Porto Alto (São Lourenço)", "Vila Franca de Xira (Estação CP)"],
           "trips": [
             { "t": [null, null, null, null, "08:00", "08:10", "08:25", "08:30", "08:45"] },
             { "t": [null, null, null, null, "10:00", "10:10", "10:25", "10:30", "10:45"] },
@@ -153,22 +160,22 @@
         },
         {
           "days": "uteis",
-          "stops": ["Vila Franca de Xira", "Porto Alto", "Samora Correia", "Benavente", "Salvaterra de Magos", "Marinhais", "Raret", "Glória do Ribatejo", "Granho"],
+          "stops": ["Vila Franca de Xira (Estação CP)", "Porto Alto (São Lourenço)", "Samora Correia (Estação)", "Benavente (Igreja)", "Salvaterra de Magos (Estação)", "Marinhais (Centro)", "Raret", "Glória do Ribatejo (Centro)", "Granho"],
           "trips": [
             { "t": ["07:20", "07:35", "07:40", "07:55", "08:05", null, null, null, null] },
             { "t": ["07:30", "07:45", "08:00", "08:15", "08:25", null, null, null, null] },
-            { "t": ["07:40", "07:55", "08:00", "08:15", "08:25", null, null, null, null] },
+            { "t": ["07:40", "07:55", "08:00", "08:15", "08:25", null, null, null, null], "note": "AL" },
             { "t": ["08:35", "08:50", "08:55", "09:10", "09:20", null, null, null, null] },
             { "t": ["09:00", "09:15", "09:20", "09:35", "09:45", null, null, null, null] },
-            { "t": ["09:20", "09:35", "09:40", "09:55", "10:05", null, null, null, null] },
+            { "t": ["09:20", "09:35", "09:40", "09:55", "10:05", null, null, null, null], "note": "AL" },
             { "t": ["09:40", "09:55", "10:00", null, null, null, null, null, null], "note": "A" },
             { "t": ["09:40", "09:55", "10:00", "10:15", "10:25", null, null, null, null], "note": "D" },
             { "t": ["10:40", "10:55", "11:00", "11:15", "11:25", null, null, null, null] },
             { "t": ["11:40", "11:55", "12:00", "12:15", "12:25", null, null, null, null] },
-            { "t": ["13:25", "13:40", "13:45", "14:00", "14:10", null, null, null, null] },
+            { "t": ["13:25", "13:40", "13:45", "14:00", "14:10", null, null, null, null], "note": "N" },
             { "t": ["14:40", "14:55", "15:00", "15:15", "15:25", "15:42", "15:48", "15:54", null] },
             { "t": ["15:40", "15:55", "16:00", null, null, null, null, null, null] },
-            { "t": ["16:10", "16:25", "16:30", "16:45", "16:55", null, null, null, null] },
+            { "t": ["16:10", "16:25", "16:30", "16:45", "16:55", null, null, null, null], "note": "N" },
             { "t": ["16:40", "16:55", "17:00", "17:15", "17:25", null, null, null, null] },
             { "t": ["17:00", "17:15", "17:20", "17:40", "17:50", null, null, null, null] },
             { "t": ["17:25", "17:40", "17:45", "18:05", "18:15", null, null, null, null] },
@@ -176,16 +183,16 @@
             { "t": ["18:00", "18:15", "18:20", "18:35", "18:50", "19:02", "19:08", "19:14", "19:25"] },
             { "t": ["18:25", "18:40", "18:45", "19:05", "19:15", null, null, null, null] },
             { "t": ["18:40", "18:55", "19:00", "19:15", "19:25", "19:37", "19:45", "19:51", "20:00"] },
-            { "t": ["19:00", "19:15", "19:20", "19:40", "19:50", null, null, null, null] },
-            { "t": ["19:40", "19:55", "20:00", "20:15", "20:25", null, null, null, null] },
-            { "t": ["20:25", "20:40", "20:45", null, null, null, null, null, null] },
-            { "t": ["22:40", "22:55", "23:00", "23:15", "23:25", null, null, null, null] },
+            { "t": ["19:00", "19:15", "19:20", "19:40", "19:50", null, null, null, null], "note": "N" },
+            { "t": ["19:40", "19:55", "20:00", "20:15", "20:25", null, null, null, null], "note": "L" },
+            { "t": ["20:25", "20:40", "20:45", null, null, null, null, null, null], "note": "A" },
+            { "t": ["22:40", "22:55", "23:00", "23:15", "23:25", null, null, null, null], "note": "L" },
             { "t": ["23:40", "23:55", "00:00", "00:15", "00:25", null, null, null, null] }
           ]
         },
         {
           "days": "fds",
-          "stops": ["Vila Franca de Xira", "Porto Alto", "Samora Correia", "Benavente", "Salvaterra de Magos", "Marinhais", "Raret", "Glória do Ribatejo", "Granho"],
+          "stops": ["Vila Franca de Xira (Estação CP)", "Porto Alto (São Lourenço)", "Samora Correia (Estação)", "Benavente (Igreja)", "Salvaterra de Magos (Estação)", "Marinhais (Centro)", "Raret", "Glória do Ribatejo (Centro)", "Granho"],
           "trips": [
             { "t": ["09:15", "09:30", "09:35", "09:50", "10:00", null, null, null, null] },
             { "t": ["11:15", "11:30", "11:35", "11:50", "12:00", null, null, null, null] },
@@ -208,7 +215,7 @@
           "trips": [
             { "t": ["07:45", "07:55", null, null, null, null] },
             { "t": [null, "08:10", null, null, "08:15", "08:30"] },
-            { "t": [null, null, "17:15", "17:20", "17:25", "17:38"] }
+            { "t": [null, null, "17:15", "17:20", "17:25", "17:38"], "note": "L" }
           ]
         },
         {
@@ -229,19 +236,19 @@
           "days": "uteis",
           "stops": ["Arados", "Porto Alto (C. Saúde)", "Porto Alto (Lidl)", "Porto Alto (EB 2.3)"],
           "trips": [
-            { "t": ["07:45", "07:55", "07:57", "08:05"], "note": "A" },
-            { "t": ["08:10", "08:20", "08:22", "08:30"], "note": "A" },
-            { "t": ["13:15", "13:25", "13:27", "13:35"], "note": "A" }
+            { "t": ["07:45", "07:55", "07:57", "08:05"], "note": "AL" },
+            { "t": ["08:10", "08:20", "08:22", "08:30"], "note": "AL" },
+            { "t": ["13:15", "13:25", "13:27", "13:35"], "note": "AL" }
           ]
         },
         {
           "days": "uteis",
           "stops": ["Porto Alto (EB 2.3)", "Porto Alto (Lidl)", "Porto Alto (C. Saúde)", "Arados"],
           "trips": [
-            { "t": ["13:55", "14:03", "14:05", "14:15"], "note": "A" },
-            { "t": ["16:40", "16:48", "16:50", "17:00"], "note": "A" },
-            { "t": ["17:40", "17:48", "17:50", "18:00"], "note": "A" },
-            { "t": ["18:30", "18:38", "18:40", "18:50"], "note": "A" }
+            { "t": ["13:55", "14:03", "14:05", "14:15"], "note": "AL" },
+            { "t": ["16:40", "16:48", "16:50", "17:00"], "note": "AL" },
+            { "t": ["17:40", "17:48", "17:50", "18:00"], "note": "AL" },
+            { "t": ["18:30", "18:38", "18:40", "18:50"], "note": "AL" }
           ]
         }
       ]

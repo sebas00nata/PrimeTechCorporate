@@ -4,16 +4,18 @@ using Microsoft.Maui.Controls.Shapes;
 namespace BussTrack.Controls;
 
 /// <summary>
-/// Barra de baixo "de vidro": uma cápsula translúcida que flutua por cima do ecrã, com brilho na
-/// borda e sombra, e um destaque azul que desliza até ao separador escolhido.
+/// Barra de baixo "de vidro": uma cápsula que flutua por cima do ecrã, com brilho na borda,
+/// e um destaque azul que desliza até ao separador escolhido.
 /// Substitui a barra nativa do Shell (escondida em Styles.xaml). Põe-se no fundo de cada página:
 /// <c>&lt;controls:GlassTabBar Selected="mapa" /&gt;</c>.
 /// </summary>
 /// <remarks>
 /// É uma imitação do "Liquid Glass" do iOS (o expo-glass-effect é só para Expo/React Native).
-/// Não desfoca o que está por trás: o mapa é desenhado numa superfície própria do Android
-/// (SurfaceView) que não se consegue desfocar em tempo real sem pesar muito; por isso o vidro
-/// é feito com transparência, um degradê e uma borda que brilha em cima.
+/// Não desfoca o que está por trás: no Android isso pesa muito (e o mapa é uma SurfaceView, que nem
+/// se deixa desfocar). Também já não usa <see cref="Shadow"/>: no Android a sombra é uma imagem
+/// desfocada feita pelo processador, que custava caro e aparecia cortada. Em vez dela há um
+/// degradê por trás da cápsula que esbate o conteúdo que passa por baixo (só cor, quase de graça
+/// para a placa gráfica), e a cápsula é opaca para o texto de baixo não se ver através dela.
 /// </remarks>
 public class GlassTabBar : ContentView
 {
@@ -29,7 +31,7 @@ public class GlassTabBar : ContentView
 
 	public static readonly BindableProperty SelectedProperty = BindableProperty.Create(
 		nameof(Selected), typeof(string), typeof(GlassTabBar), "inicio",
-		propertyChanged: (bindable, _, _) => ((GlassTabBar)bindable).UpdateSelection(animated: false));
+		propertyChanged: (bindable, _, _) => ((GlassTabBar)bindable).UpdateSelection());
 
 	/// <summary>A rota do separador desta página (ex.: "mapa").</summary>
 	public string Selected
@@ -42,17 +44,31 @@ public class GlassTabBar : ContentView
 	public const double ReservedHeight = 100;
 
 	const double BarHeight = 68;
+	const double FadeHeight = 128;   // altura do degradê que esbate o conteúdo por trás da barra
+	const uint SlideMs = 240;
+
+	/// <summary>
+	/// O separador de onde se veio. Cada página tem a sua barra; quando a página nova aparece,
+	/// o destaque dela começa aqui e desliza até ao separador novo.
+	/// </summary>
+	static int s_lastIndex = -1;
 
 	readonly Grid _items = new() { ColumnSpacing = 0 };
 	readonly Border _indicator;
 	readonly List<(Image Icon, Label Title, View Item)> _views = [];
+	Page? _page;
+	bool _navigating;
 
 	public GlassTabBar()
 	{
 		VerticalOptions = LayoutOptions.End;
-		Margin = new Thickness(16, 0, 16, 16);
+		// A barra ocupa a largura toda (por causa do degradê), mas só a cápsula recebe toques:
+		// o resto deixa passar o toque para a lista ou o mapa que estão por baixo.
+		InputTransparent = true;
+		CascadeInputTransparent = false;
 
 		var accent = Theme.Get<Color>("BtAccent");
+		var page = Theme.Get<Color>("BtBgBottom");
 
 		// Destaque do separador escolhido: uma cápsula azul translúcida que desliza.
 		_indicator = new Border
@@ -99,40 +115,93 @@ public class GlassTabBar : ContentView
 			_views.Add((image, label, item));
 		}
 
-		// A cápsula de vidro.
-		Content = new Border
+		// Degradê por trás da cápsula: o conteúdo que passa por baixo vai desaparecendo na cor do
+		// fundo, em vez de ficar cortado à vista entre a barra e o fundo do ecrã.
+		var fade = new Border
+		{
+			StrokeThickness = 0,
+			HeightRequest = FadeHeight,
+			VerticalOptions = LayoutOptions.End,
+			InputTransparent = true,
+			Background = new LinearGradientBrush(
+				[
+					new GradientStop(page.WithAlpha(0f), 0f),
+					new GradientStop(page.WithAlpha(0.82f), 0.5f),
+					new GradientStop(page.WithAlpha(0.96f), 1f),
+				],
+				new Point(0, 0), new Point(0, 1)),
+		};
+
+		// A cápsula de vidro. Opaca: sem desfoque, qualquer transparência deixava ler o texto
+		// que passa por baixo misturado com os nomes dos separadores.
+		var capsule = new Border
 		{
 			HeightRequest = BarHeight,
+			VerticalOptions = LayoutOptions.End,
+			Margin = new Thickness(16, 0, 16, 16),
 			StrokeShape = new RoundRectangle { CornerRadius = BarHeight / 2 },
 			StrokeThickness = 1.2,
 			// Borda que "apanha a luz" em cima e desaparece em baixo.
 			Stroke = new LinearGradientBrush(
 				[new GradientStop(Colors.White.WithAlpha(0.38f), 0f), new GradientStop(Colors.White.WithAlpha(0.06f), 1f)],
 				new Point(0, 0), new Point(0, 1)),
-			// Vidro escuro translúcido: um pouco mais claro em cima, como um reflexo.
-			// Quase opaco (95–98%): sem desfoque, mais transparente deixava ler o texto que passa
-			// por baixo e misturava-o com os nomes dos separadores. O "vidro" vem do degradê,
-			// da borda que brilha em cima, da sombra e de a barra flutuar.
+			// Vidro escuro: um pouco mais claro em cima, como um reflexo.
 			Background = new LinearGradientBrush(
 				[
-					new GradientStop(Color.FromArgb("#F22A4B6B"), 0f),
-					new GradientStop(Color.FromArgb("#F7132A3C"), 0.45f),
-					new GradientStop(Color.FromArgb("#FA0B1B2A"), 1f),
+					new GradientStop(Color.FromArgb("#FF24425E"), 0f),
+					new GradientStop(Color.FromArgb("#FF132A3C"), 0.45f),
+					new GradientStop(Color.FromArgb("#FF0D1F2E"), 1f),
 				],
 				new Point(0, 0), new Point(0, 1)),
-			Shadow = new Shadow { Brush = Colors.Black, Opacity = 0.6f, Radius = 26, Offset = new Point(0, 10) },
 			Padding = new Thickness(6, 0),
 			Content = _items,
 		};
 
+		Content = new Grid { InputTransparent = true, CascadeInputTransparent = false, Children = { fade, capsule } };
+
 		// O destaque só se pode posicionar depois de se saber a largura dos separadores.
-		_items.SizeChanged += (_, _) => UpdateSelection(animated: false);
+		_items.SizeChanged += (_, _) => PlaceIndicator(SelectedIndex);
+		Loaded += (_, _) => HookPage();
 	}
 
 	int SelectedIndex => Math.Max(0, Array.FindIndex(Tabs, t => t.Route == Selected));
 
+	double ColumnX(int index) => _items.Width > 0 ? _items.Width / Tabs.Length * index : 0;
+
+	/// <summary>Liga a barra ao "aparecer" da sua página, para o destaque deslizar quando se chega a ela.</summary>
+	void HookPage()
+	{
+		if (_page is not null)
+			return;
+		Element? parent = Parent;
+		while (parent is not null and not Page)
+			parent = parent.Parent;
+		if (parent is not Page page)
+			return;
+		_page = page;
+		_page.Appearing += (_, _) => OnPageAppearing();
+		OnPageAppearing(); // a primeira vez a página já apareceu antes de a barra estar ligada
+	}
+
+	/// <summary>
+	/// Chegou-se a esta página: o destaque começa no separador de onde se veio e desliza até ao desta.
+	/// </summary>
+	void OnPageAppearing()
+	{
+		_navigating = false;
+		var index = SelectedIndex;
+		var from = s_lastIndex;
+		s_lastIndex = index;
+		UpdateSelection();
+
+		if (from < 0 || from == index || _items.Width <= 0 || Motion.IsReduced)
+			return;
+		_indicator.TranslationX = ColumnX(from);
+		_ = _indicator.TranslateToAsync(ColumnX(index), 0, SlideMs, Easing.CubicOut);
+	}
+
 	/// <summary>Pinta o separador escolhido e põe o destaque por baixo dele.</summary>
-	void UpdateSelection(bool animated)
+	void UpdateSelection()
 	{
 		var index = SelectedIndex;
 		var accent = Theme.Get<Color>("BtAccent");
@@ -145,32 +214,32 @@ public class GlassTabBar : ContentView
 			_views[i].Icon.Opacity = selected ? 1 : 0.55;
 			SemanticProperties.SetHint(_views[i].Item, selected ? "Selecionado" : "");
 		}
-
-		var columnWidth = _items.Width > 0 ? _items.Width / Tabs.Length : 0;
-		var target = columnWidth * index;
-		_indicator.CancelAnimations();
-		if (animated)
-			_ = _indicator.TranslateToAsync(target, 0, 260, Easing.CubicOut);
-		else
-			_indicator.TranslationX = target;
+		PlaceIndicator(index);
 	}
 
+	void PlaceIndicator(int index)
+	{
+		_indicator.CancelAnimations();
+		_indicator.TranslationX = ColumnX(index);
+	}
+
+	/// <summary>
+	/// Muda logo de separador (sem esperar por animações: o toque responde já).
+	/// O "//" troca de separador sem empilhar páginas.
+	/// </summary>
 	async Task GoToAsync(string route)
 	{
-		if (route == Selected)
+		if (route == Selected || _navigating)
 			return;
-
-		// O destaque desliza logo para o novo separador (resposta imediata ao toque)...
-		var previous = Selected;
-		var index = Array.FindIndex(Tabs, t => t.Route == route);
-		var columnWidth = _items.Width / Tabs.Length;
-		await _indicator.TranslateToAsync(columnWidth * index, 0, 180, Easing.CubicOut);
-
-		// ...e só depois muda de página. O "//" troca de separador sem empilhar páginas.
-		await Shell.Current.GoToAsync("//" + route, animate: false);
-
-		// Volta a pôr o destaque no sítio desta página (para quando se regressar a ela).
-		Selected = previous;
-		UpdateSelection(animated: false);
+		_navigating = true;
+		s_lastIndex = SelectedIndex;
+		try
+		{
+			await Shell.Current.GoToAsync("//" + route, animate: false);
+		}
+		finally
+		{
+			_navigating = false;
+		}
 	}
 }
