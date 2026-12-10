@@ -199,3 +199,41 @@
 
     elements.forEach(function (el) { observer.observe(el); });
 })();
+
+
+/* =========================================================
+   Funcionalidades da montra (telemóvel/tablet)
+   A descrição de cada caixa não abre dentro dela (tapava o telemóvel):
+   o texto da caixa tocada é copiado para a faixa .showcase__detail,
+   que fica entre as caixas e o telemóvel. No computador a faixa está
+   escondida pelo CSS e as caixas abrem como antes.
+   ========================================================= */
+(function () {
+    var detail = document.querySelector('.showcase__detail');
+    if (!detail) return;
+    var text = detail.querySelector('.showcase__detail-text');
+    var feats = document.querySelectorAll('.showcase__all .feat');
+
+    function show(feat) {
+        var desc = feat.querySelector('.feat__desc p');
+        if (!desc) return;
+        text.textContent = desc.textContent;
+        detail.classList.add('is-open');
+    }
+
+    // Só fecha se nenhuma caixa continuar com o foco ou o rato por cima
+    function hideLater() {
+        setTimeout(function () {
+            if (!document.querySelector('.showcase__all .feat:focus, .showcase__all .feat:hover')) {
+                detail.classList.remove('is-open');
+            }
+        }, 0);
+    }
+
+    feats.forEach(function (feat) {
+        feat.addEventListener('focus', function () { show(feat); });
+        feat.addEventListener('mouseenter', function () { show(feat); });
+        feat.addEventListener('blur', hideLater);
+        feat.addEventListener('mouseleave', hideLater);
+    });
+})();

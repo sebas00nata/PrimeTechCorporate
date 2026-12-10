@@ -3391,9 +3391,82 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     .feat__desc p {
         font-size: 12px;
     }
+
+    /* A descrição não abre dentro da caixa (a caixa crescia e tapava o telemóvel):
+       aparece numa faixa fixa por baixo de todas as caixas, por cima do telemóvel.
+       O js/script.js copia para lá o texto da caixa tocada.
+       O padding-bottom guarda o espaço da faixa; o js/animacoes.js mede a altura
+       da .showcase__all, por isso o telemóvel fica logo abaixo dela */
+    .showcase__all {
+        position: relative;
+        padding-bottom: 66px;
+    }
+
+    .feat__desc {
+        display: none;
+    }
+
+    .showcase__detail {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        align-items: center;
+        height: 58px;
+        padding: 0 14px;
+        border: 1px dashed rgba(56, 189, 248, 0.25);
+        border-radius: 12px;
+        text-align: center;
+        transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .showcase__hint,
+    .showcase__detail-text {
+        grid-area: 1 / 1;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .showcase__hint {
+        color: var(--color-text-light);
+        font-size: 12px;
+    }
+
+    .showcase__detail-text {
+        color: var(--color-white);
+        font-size: 13px;
+        line-height: 1.45;
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    .showcase__detail.is-open {
+        border-style: solid;
+        border-color: rgba(56, 189, 248, 0.6);
+        background-color: rgba(16, 43, 64, 0.97);
+    }
+
+    .showcase__detail.is-open .showcase__hint {
+        opacity: 0;
+    }
+
+    .showcase__detail.is-open .showcase__detail-text {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* A faixa das descrições só existe no telemóvel/tablet */
+@media (min-width: 1001px) {
+    .showcase__detail {
+        display: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .showcase__detail,
+    .showcase__hint,
+    .showcase__detail-text,
     .feat,
     .feat__desc,
     .feat__title::after {
@@ -3438,6 +3511,21 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
 [data-theme="light"] .feat:focus-within {
     border-color: rgba(2, 132, 199, 0.55);
     background-color: #ffffff;
+}
+
+@media (max-width: 1000px) {
+    [data-theme="light"] .showcase__detail {
+        border-color: rgba(2, 132, 199, 0.3);
+    }
+
+    [data-theme="light"] .showcase__detail.is-open {
+        border-color: rgba(2, 132, 199, 0.55);
+        background-color: #ffffff;
+        box-shadow: 0 6px 18px rgba(11, 27, 42, 0.1);
+    }
+
+    [data-theme="light"] .showcase__hint { color: #475569; }
+    [data-theme="light"] .showcase__detail-text { color: var(--color-dark); }
 }
 
 
