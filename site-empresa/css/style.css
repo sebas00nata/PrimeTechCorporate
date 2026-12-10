@@ -275,6 +275,27 @@ a:focus-visible, button:focus-visible {
 .atalho .num { transition: background .2s, color .2s; }
 .atalho:hover .num { background: var(--gradiente-marca); color: var(--azul-escuro); }
 
+/* Início: o cartão do Produto fica no azul-escuro do lado esquerdo, para se destacar */
+.atalho[href="produto.html"] {
+    border-color: transparent;
+    background:
+        linear-gradient(var(--azul-escuro), var(--azul-escuro)) padding-box,
+        linear-gradient(135deg, #38bdf8, rgba(3,153,204,.15) 60%, #0399cc) border-box;
+    box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 14px 30px -14px rgba(11,27,42,.7);
+}
+.atalho[href="produto.html"]:hover {
+    background:
+        linear-gradient(#10263a, #10263a) padding-box,
+        var(--gradiente-marca) border-box;
+    box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 20px 38px -16px rgba(3,153,204,.5);
+}
+.atalho[href="produto.html"] h3 { color: white; }
+.atalho[href="produto.html"] p { color: var(--cinza-claro); }
+.atalho[href="produto.html"] .num { background: rgba(56,189,248,.14); color: var(--ciano); }
+.atalho[href="produto.html"]:hover .num { background: var(--gradiente-marca); color: var(--azul-escuro); }
+.atalho[href="produto.html"] .seta { color: var(--ciano); }
+.atalho[href="produto.html"]:hover .seta { color: white; }
+
 /* =========================================
    PÁGINAS COM DUAS COLUNAS (Sobre, Produto)
    ========================================= */
