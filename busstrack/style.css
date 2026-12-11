@@ -26,6 +26,11 @@
    Para mudar o design mais tarde, altera sobretudo estes valores.
    ========================================================= */
 :root {
+    /* Cores do logótipo (fundo claro); a barra de navegação, escura, troca-as em .navbar */
+    --logo-body:         #0d4f6d;
+    --logo-accent:       #00b4d8;
+    --logo-text-accent:  #00a3c4;
+
     /* Cores */
     --color-dark:        #0b1b2a;
     --color-darker:      #0a131e;
@@ -495,6 +500,12 @@ section[id] {
     background-size: 50px 50px;
 }
 
+.navbar {
+    --logo-body: #ffffff;
+    --logo-accent: #38bdf8;
+    --logo-text-accent: #38bdf8;
+}
+
 .logo {
     display: flex;
     align-items: center;
@@ -505,7 +516,20 @@ section[id] {
 .logo__icon {
     display: inline-flex;
     font-size: 32px;
-    color: var(--color-accent);
+    color: var(--logo-body);
+}
+
+/* Símbolo do logótipo (autocarro + pin). As cores vêm das variáveis --logo-*,
+   que mudam com o tema e com o fundo onde o logótipo está. */
+.logo-mark {
+    display: block;
+    width: 1.54em;      /* proporção 126 × 82 */
+    height: 1em;
+    overflow: visible;
+}
+
+.logo__accent {
+    color: var(--logo-text-accent);
 }
 
 .logo__name {
@@ -1270,13 +1294,8 @@ section[id] {
 .footer__logo-icon {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background-color: var(--color-dark);
-    color: var(--color-accent);
-    font-size: 22px;
+    color: var(--logo-body);
+    font-size: 30px;
 }
 
 .footer__logo-name {
@@ -2906,8 +2925,10 @@ html.gsap-scroll {
     border-color: rgba(148, 163, 184, 0.16);
 }
 
-[data-theme="dark"] .footer__logo-icon {
-    background-color: var(--color-panel);
+[data-theme="dark"] .footer {
+    --logo-body: #ffffff;
+    --logo-accent: #38bdf8;
+    --logo-text-accent: #38bdf8;
 }
 
 [data-theme="dark"] .footer__contacts .icon {
@@ -2948,7 +2969,12 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
         linear-gradient(90deg, rgba(2, 132, 199, 0.07) 1px, transparent 1px);
 }
 
-[data-theme="light"] .logo__icon,
+[data-theme="light"] .navbar {
+    --logo-body: #0d4f6d;
+    --logo-accent: #00b4d8;
+    --logo-text-accent: #00a3c4;
+}
+
 [data-theme="light"] .nav a:hover,
 [data-theme="light"] .nav a.active {
     color: #0284c7;
