@@ -3,11 +3,10 @@
     Perfil: a zona da app, as linhas favoritas, acessibilidade e de onde vêm os dados.
     Os números (linhas, paragens, favoritas, versão) são preenchidos no ProfilePage.xaml.cs.
 -->
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<views:TabView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:controls="clr-namespace:BussTrack.Controls"
              x:Class="BussTrack.Views.ProfilePage"
-             Title="Perfil">
+             xmlns:views="clr-namespace:BussTrack.Views">
 
   <Grid>
     <ScrollView>
@@ -112,7 +111,6 @@
         </VerticalStackLayout>
     </ScrollView>
 
-    <controls:GlassTabBar Selected="perfil" />
   </Grid>
 
-</ContentPage>
+</views:TabView>

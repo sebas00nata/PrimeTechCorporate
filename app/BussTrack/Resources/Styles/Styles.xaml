@@ -406,7 +406,7 @@
         <Setter Property="BackgroundColor" Value="{StaticResource BtBgBottom}" />
         <Setter Property="Background" Value="{StaticResource BtPageBackground}" />
         <Setter Property="Shell.NavBarIsVisible" Value="False" />
-        <!-- A barra de baixo nativa fica escondida: cada página tem a barra de vidro (Controls/GlassTabBar.cs). -->
+        <!-- A barra de baixo nativa fica escondida: a TabHostPage tem a barra de vidro (Controls/GlassTabBar.cs). -->
         <Setter Property="Shell.TabBarIsVisible" Value="False" />
     </Style>
 

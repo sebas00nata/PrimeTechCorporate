@@ -3,8 +3,11 @@ using BussTrack.Services;
 
 namespace BussTrack.Views;
 
-public partial class SchedulesPage : ContentPage
+public partial class SchedulesPage : TabView
 {
+	public override string Route => "horarios";
+	public override string TabTitle => "Horários";
+
 	readonly IBusDataService _data;
 	IReadOnlyList<BusLine> _lines = [];
 	BusLine? _selectedLine;
@@ -19,28 +22,31 @@ public partial class SchedulesPage : ContentPage
 		_data = data;
 	}
 
-	protected override async void OnAppearing()
+	protected override async Task PrepareAsync()
 	{
-		base.OnAppearing();
+		_lines = await _data.GetTimetablesAsync();
+		_selectedLine = _lines.FirstOrDefault();
+		ShowSelection();
+	}
 
-		if (_lines.Count == 0)
-		{
-			_lines = await _data.GetTimetablesAsync();
-			_selectedLine = _lines.FirstOrDefault();
-			ShowSelection();
-		}
+	public override async void OnTabAppearing()
+	{
+		await EnsurePreparedAsync();
+		if (!IsShown)
+			return; // entretanto mudou-se de separador
 
 		// De 20 em 20 segundos atualiza o "faltam X min" do autocarro aberto.
 		_clock ??= CreateClock();
 		_clock.Start();
-		_openCard?.Refresh();
+		// Primeiro a imagem da troca, depois o conteúdo novo (na imagem seguinte).
+		Dispatcher.Dispatch(() =>
+		{
+			if (IsShown)
+				_openCard?.Refresh();
+		});
 	}
 
-	protected override void OnDisappearing()
-	{
-		base.OnDisappearing();
-		_clock?.Stop();
-	}
+	public override void OnTabDisappearing() => _clock?.Stop();
 
 	IDispatcherTimer CreateClock()
 	{

@@ -14,8 +14,11 @@ using NtsLineString = NetTopologySuite.Geometries.LineString;
 
 namespace BussTrack.Views;
 
-public partial class MapPage : ContentPage
+public partial class MapPage : TabView
 {
+	public override string Route => "mapa";
+	public override string TabTitle => "Mapa";
+
 	// Enquanto as rotas não carregam, o mapa fica só em Samora Correia.
 	const double SamoraMinLatitude = 38.910, SamoraMaxLatitude = 38.952;
 	const double SamoraMinLongitude = -8.905, SamoraMaxLongitude = -8.838;
@@ -65,7 +68,15 @@ public partial class MapPage : ContentPage
 
 	readonly IBusDataService _data;
 	readonly MemoryLayer _veilLayer = new("Véu escuro") { Style = null };
-	readonly MemoryLayer _routeLinesLayer = new("Rotas") { Style = null };
+	// As linhas das rotas são o que mais pesa no mapa (cada traço custa uns 5–7 ms por imagem).
+	// Por isso desenham-se em mosaicos, fora do ecrã (_routeLinesTiles), e ao arrastar só se movem
+	// imagens. A cópia ao vivo (_routeLinesLive) só se liga enquanto os mosaicos estão a ser refeitos,
+	// ao escolher uma rota (ver ShowLiveRouteLines).
+	// Ver planeamento/specs/2026-12-09-mapa-fluido-design.md.
+	readonly MemoryLayer _routeLinesLive = new("Rotas (ao vivo)") { Style = null, Enabled = false };
+	RasterizingTileLayer _routeLinesTiles; // trocada a cada ShowRoutes (ver ReplaceRouteLinesTiles)
+	int _liveLinesToken; // muda sempre que as linhas ao vivo se ligam ou desligam
+	long _mapMovingUntil; // até quando (Environment.TickCount64) se considera que o mapa está a mexer
 	readonly MemoryLayer _routeStopsLayer = new("Paragens das rotas") { Style = null };
 	readonly MemoryLayer _stopsLayer = new("Paragens") { Style = null };
 	readonly MemoryLayer _selectedLayer = new("Paragem escolhida") { Style = null };
@@ -75,7 +86,6 @@ public partial class MapPage : ContentPage
 	IReadOnlyList<BusRoute> _routes = [];
 	IReadOnlyList<BusLine> _timetables = [];
 	BusRoute? _selectedRoute;
-	bool _loaded;
 	int _stopCardAnimation; // muda sempre que o cartão da paragem começa a abrir ou a fechar
 	RouteCorridorLimiter? _corridor; // a linha da rota escolhida (null sem rota)
 	readonly BussTrackMapTiles _tiles = new("BussTrack/1.0 (prototipo PAP)");
@@ -96,7 +106,11 @@ public partial class MapPage : ContentPage
 		// Fundo do OpenStreetMap pintado com as cores do BussTrack (ver BussTrackMapTiles.cs).
 		map.Layers.Add(new TileLayer(_tiles) { Name = "Mapa BussTrack" });
 		map.Layers.Add(_veilLayer);
-		map.Layers.Add(_routeLinesLayer);
+		// (Só aqui, depois do InitializeComponent: antes disso o Mapsui ainda não tem quem desenhe
+		// os mosaicos e a app fecha.)
+		_routeLinesTiles = CreateRouteLinesTiles([]);
+		map.Layers.Add(_routeLinesTiles);
+		map.Layers.Add(_routeLinesLive);
 		map.Layers.Add(_selectedLayer);
 		map.Layers.Add(_routeStopsLayer);
 		map.Layers.Add(_stopsLayer);
@@ -115,14 +129,15 @@ public partial class MapPage : ContentPage
 		MapView.Map = map;
 	}
 
-	protected override async void OnAppearing()
+	public override void OnTabAppearing()
 	{
-		base.OnAppearing();
+		_ = EnsurePreparedAsync();
 		StartPulse(); // se havia uma paragem escolhida, volta a pulsar
-		if (_loaded)
-			return;
-		_loaded = true;
+	}
 
+	/// <summary>Uma só vez, de preferência antes de o separador se ver (ver TabHostPage).</summary>
+	protected override async Task PrepareAsync()
+	{
 		// Os dados já vêm lidos em segundo plano (ver MockBusDataService).
 		_samoraStops = await _data.GetStopsAsync();
 		_routes = await _data.GetRoutesAsync();
@@ -243,7 +258,8 @@ public partial class MapPage : ContentPage
 	void ShowRoutes(RouteFeatures? prepared = null)
 	{
 		var features = prepared ?? BuildRouteFeatures(_routes, _selectedRoute);
-		_routeLinesLayer.Features = features.Lines;
+		ReplaceRouteLinesTiles(features.Lines);
+		_routeLinesLive.Features = features.Lines;
 		_routeStopsLayer.Features = features.Stops;
 
 		// Com uma rota escolhida, os ícones das paragens de Samora escondem-se para não taparem a rota,
@@ -259,8 +275,9 @@ public partial class MapPage : ContentPage
 		RebuildRouteChips();
 		RefreshLinesPanel();
 
-		// Sem isto as rotas só apareciam depois de mexer no mapa.
-		_routeLinesLayer.DataHasChanged();
+		// Sem isto as rotas só apareciam depois de mexer no mapa (o RefreshData também faz a camada
+		// nova de mosaicos pedir os seus).
+		_routeLinesLive.DataHasChanged();
 		_routeStopsLayer.DataHasChanged();
 		MapView.Map.RefreshData();
 		MapView.Map.RefreshGraphics();
@@ -274,6 +291,7 @@ public partial class MapPage : ContentPage
 	{
 		_selectedRoute = _selectedRoute == route ? null : route;
 		ShowRoutes();
+		ShowLiveRouteLines(CameraMs); // os mosaicos estão a ser refeitos durante o voo da câmara
 		_ = PopAsync(_routeChipViews.GetValueOrDefault(route) as VisualElement);
 
 		var navigator = MapView.Map.Navigator;
@@ -304,6 +322,105 @@ public partial class MapPage : ContentPage
 			navigator.OverrideZoomBounds = new MMinMax(ResolutionForZoom(MaxZoom), ResolutionForZoom(RouteMinZoom));
 		});
 	}
+
+	/// <summary>
+	/// Ao escolher (ou largar) uma rota, os mosaicos das linhas são deitados fora e refeitos. Para as
+	/// linhas não desaparecerem entretanto, durante <paramref name="ms"/> desenham-se ao vivo (pesado,
+	/// mas curto e enquanto é a app a mexer a câmara, não o dedo). Os mosaicos só voltam quando a camada
+	/// deles acabou de os desenhar (<c>Busy</c> falso duas vezes seguidas), ou ao fim de 5 s no máximo
+	/// (num telemóvel lento é melhor ficar mais tempo com as linhas ao vivo do que mostrar buracos).
+	/// </summary>
+	void ShowLiveRouteLines(long ms)
+	{
+		var token = ++_liveLinesToken;
+		SetLiveRouteLines(true);
+		var startedAt = Environment.TickCount64;
+		var giveUpAt = startedAt + ms + 5000;
+		var quietChecks = 0;
+		Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(ms + 100), CheckTiles);
+
+		void CheckTiles()
+		{
+			if (token != _liveLinesToken)
+				return; // entretanto escolheu-se outra rota (ou saiu-se do separador)
+			quietChecks = _routeLinesTiles.Busy ? 0 : quietChecks + 1;
+			var now = Environment.TickCount64;
+			if (quietChecks >= 2 || now > giveUpAt)
+			{
+				SetLiveRouteLines(false);
+#if ANDROID
+				// Para medir no telemóvel: adb logcat -s BussTrack
+				Android.Util.Log.Info("BussTrack", quietChecks >= 2
+					? $"Mosaicos das rotas prontos {now - startedAt} ms depois do toque"
+					: $"Mosaicos das rotas ainda não estavam prontos ao fim de {now - startedAt} ms");
+#endif
+			}
+			else
+				Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(60), CheckTiles);
+		}
+	}
+
+	/// <summary>Camada de mosaicos nova para as linhas, com a densidade do ecrã (só em memória).</summary>
+	static RasterizingTileLayer CreateRouteLinesTiles(IEnumerable<IFeature> lines) =>
+		new(new MemoryLayer("Rotas") { Style = null, Features = lines },
+			pixelDensity: (float)DeviceDisplay.Current.MainDisplayInfo.Density,
+			persistentCache: null,
+			tileSchema: RouteLinesTileSchema.Value)
+		{
+			Name = "Rotas (mosaicos)",
+		};
+
+	/// <summary>
+	/// Troca a camada dos mosaicos por uma nova com estas linhas, no mesmo lugar e com a mesma
+	/// opacidade. Limpar a cache da camada antiga não chegava: um mosaico que ainda estivesse a ser
+	/// desenhado com as cores antigas entrava na cache já limpa e ficava lá até à rota seguinte.
+	/// Assim, os que acabarem atrasados vão para uma cache que já ninguém usa.
+	/// </summary>
+	void ReplaceRouteLinesTiles(IEnumerable<IFeature> lines)
+	{
+		var old = _routeLinesTiles;
+		_routeLinesTiles = CreateRouteLinesTiles(lines);
+		_routeLinesTiles.Opacity = old.Opacity; // as linhas ao vivo podem estar à vista (ver SetLiveRouteLines)
+		var layers = MapView.Map.Layers;
+		layers.Insert(layers.ToList().IndexOf(old), _routeLinesTiles);
+		layers.Remove(old);
+	}
+
+	/// <summary>
+	/// Mostra as linhas ao vivo ou os mosaicos (nunca os dois, nunca nenhum). Os mosaicos escondem-se
+	/// com a opacidade e não com <c>Enabled</c>: uma camada desligada não pede mosaicos, e assim eles
+	/// vão sendo feitos enquanto as linhas ao vivo estão à vista.
+	/// </summary>
+	void SetLiveRouteLines(bool live)
+	{
+		var tilesOpacity = live ? 0 : 1;
+		if (_routeLinesLive.Enabled == live && _routeLinesTiles.Opacity == tilesOpacity)
+			return;
+		_routeLinesLive.Enabled = live;
+		_routeLinesTiles.Opacity = tilesOpacity;
+		MapView.Map.RefreshGraphics();
+	}
+
+	/// <summary>
+	/// Níveis dos mosaicos das linhas: de ¼ em ¼ de zoom (os normais vão de 1 em 1). Um mosaico de um
+	/// nível é esticado ou encolhido até ao zoom do ecrã; com níveis inteiros, no zoom 14,4 as linhas
+	/// ficavam 32 % mais grossas. De ¼ em ¼ a diferença fica abaixo de 10 % (menos de um píxel).
+	/// </summary>
+	static readonly Lazy<BruTile.ITileSchema> RouteLinesTileSchema = new(() =>
+	{
+		const int StepsPerZoom = 4;
+		const double World = 20037508.342789244; // metade da largura do mundo, em metros (Web Mercator)
+		var schema = new BruTile.Predefined.GlobalSphericalMercator { Name = "Rotas, de ¼ em ¼" };
+		schema.Resolutions.Clear();
+		for (var level = (int)Math.Floor(RoutesMinZoom - 1) * StepsPerZoom; level <= (int)MaxZoom * StepsPerZoom; level++)
+		{
+			var zoom = level / (double)StepsPerZoom;
+			var tiles = (long)Math.Ceiling(Math.Pow(2, zoom));
+			schema.Resolutions[level] = new BruTile.Resolution(level, ResolutionForZoom(zoom),
+				left: -World, top: World, matrixWidth: tiles, matrixHeight: tiles);
+		}
+		return schema;
+	});
 
 	/// <summary>Movimento do mapa ao escolher uma rota: arranca e trava devagar.</summary>
 	static readonly Mapsui.Animations.Easing CameraEasing = Mapsui.Animations.Easing.SinInOut;
@@ -898,6 +1015,10 @@ public partial class MapPage : ContentPage
 		this.AbortAnimation(PulseAnimation);
 		new Animation(t =>
 		{
+			// Com o mapa a mexer (dedo ou câmara) o pulsar fica parado onde está: mudar os estilos obriga
+			// o mapa a refazê-los em cada imagem, e isso tornava o arrastar mais lento.
+			if (Environment.TickCount64 < _mapMovingUntil)
+				return;
 			SetPulse(a, t);
 			SetPulse(b, (t + 0.5) % 1);
 			Redraw(a, b);
@@ -959,11 +1080,13 @@ public partial class MapPage : ContentPage
 			point.SymbolScale = scale;
 	}
 
-	protected override void OnDisappearing()
+	public override void OnTabDisappearing()
 	{
-		base.OnDisappearing();
 		HideZoomScale(instantly: true);
 		this.AbortAnimation(PulseAnimation); // noutro separador não vale a pena gastar bateria
+		// A meio de um voo da câmara: volta já aos mosaicos (o atraso de ShowLiveRouteLines fica sem efeito).
+		_liveLinesToken++;
+		SetLiveRouteLines(false);
 	}
 
 	// ===== Contas do mapa =====

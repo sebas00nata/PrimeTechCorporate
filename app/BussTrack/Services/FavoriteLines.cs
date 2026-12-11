@@ -15,9 +15,13 @@ public static class FavoriteLines
 
 	public static bool Contains(string lineNumber) => Numbers.Contains(lineNumber);
 
+	/// <summary>Aumenta 1 em cada mudança: o Início compara-o para saber se tem de refazer as favoritas.</summary>
+	public static int Version { get; private set; }
+
 	/// <summary>Marca ou desmarca a linha. Devolve true se ficou favorita.</summary>
 	public static bool Toggle(string lineNumber)
 	{
+		Version++;
 		if (!Numbers.Remove(lineNumber))
 			Numbers.Add(lineNumber);
 		Preferences.Default.Set(Key, string.Join(',', Numbers));

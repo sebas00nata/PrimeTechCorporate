@@ -4,11 +4,10 @@
     Ao tocar num autocarro abre-se o horário dele (as paragens aparecem uma a uma)
     e quanto falta para chegar à próxima localidade. Os cartões são feitos no .xaml.cs.
 -->
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<views:TabView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:controls="clr-namespace:BussTrack.Controls"
              x:Class="BussTrack.Views.SchedulesPage"
-             Title="Horários">
+             xmlns:views="clr-namespace:BussTrack.Views">
 
   <Grid>
     <!-- Espaço em baixo (110) para o fim da lista não ficar escondido atrás da barra de vidro. -->
@@ -72,7 +71,6 @@
         </VerticalStackLayout>
     </ScrollView>
 
-    <controls:GlassTabBar Selected="horarios" />
   </Grid>
 
-</ContentPage>
+</views:TabView>

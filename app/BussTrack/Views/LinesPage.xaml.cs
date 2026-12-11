@@ -11,8 +11,11 @@ namespace BussTrack.Views;
 /// Escolhe-se o dia (mini calendário): o dia decide o horário (dias úteis ou fim de semana/feriado)
 /// e dá um palpite para o período escolar, que também se pode mudar à mão.
 /// </summary>
-public partial class LinesPage : ContentPage
+public partial class LinesPage : TabView
 {
+	public override string Route => "linhas";
+	public override string TabTitle => "Autocarros";
+
 	/// <summary>A viagem que aparece quando se abre o ecrã pela primeira vez.</summary>
 	const string DefaultFrom = "Samora Correia";
 	const string DefaultTo = "Lisboa";
@@ -51,37 +54,54 @@ public partial class LinesPage : ContentPage
 	ServiceDays SelectedDays => SchoolCalendar.ServiceDaysFor(_date);
 	bool IsToday => _date == DateTime.Today;
 
-	protected override async void OnAppearing()
+	protected override async Task PrepareAsync()
 	{
-		base.OnAppearing();
+		_lines = await _data.GetTimetablesAsync();
+		_lineColors = (await _data.GetRoutesAsync()).ToDictionary(r => r.Number, r => Color.FromArgb(r.Color));
 
+		_towns = _lines
+			.SelectMany(line => line.Trips)
+			.SelectMany(trip => trip.Stops)
+			.Select(stop => stop.Town)
+			.Distinct()
+			.Order(PortugueseOrder)
+			.ToList();
+
+		_updatingPickers = true;
+		FromPicker.ItemsSource = _towns;
+		FromPicker.SelectedItem = _towns.Contains(DefaultFrom) ? DefaultFrom : null;
+		_updatingPickers = false;
+
+		FillDestinations(preferred: DefaultTo);
+		PaintFilters();
+		if (TripRequest.From is null)
+			ShowResults();
+	}
+
+	public override async void OnTabAppearing()
+	{
+		await EnsurePreparedAsync();
+		if (!IsShown)
+			return; // entretanto mudou-se de separador
+
+		// De 30 em 30 segundos atualiza o "daqui a X min" e qual é o próximo autocarro.
+		_clock ??= CreateClock();
+		_clock.Start();
+
+		// Primeiro a imagem da troca, depois o conteúdo novo (na imagem seguinte).
+		Dispatcher.Dispatch(async () =>
+		{
+			if (IsShown)
+				await UpdateOnAppearingAsync();
+		});
+	}
+
+	/// <summary>O que pode ter mudado enquanto se estava noutro separador.</summary>
+	async Task UpdateOnAppearingAsync()
+	{
 		// A app ficou aberta de um dia para o outro: um dia que já passou volta a ser hoje.
 		if (_date < DateTime.Today)
 			SetDate(DateTime.Today, refresh: false);
-
-		if (_lines.Count == 0)
-		{
-			_lines = await _data.GetTimetablesAsync();
-			_lineColors = (await _data.GetRoutesAsync()).ToDictionary(r => r.Number, r => Color.FromArgb(r.Color));
-
-			_towns = _lines
-				.SelectMany(line => line.Trips)
-				.SelectMany(trip => trip.Stops)
-				.Select(stop => stop.Town)
-				.Distinct()
-				.Order(PortugueseOrder)
-				.ToList();
-
-			_updatingPickers = true;
-			FromPicker.ItemsSource = _towns;
-			FromPicker.SelectedItem = _towns.Contains(DefaultFrom) ? DefaultFrom : null;
-			_updatingPickers = false;
-
-			FillDestinations(preferred: DefaultTo);
-			PaintFilters();
-			if (TripRequest.From is null)
-				ShowResults();
-		}
 
 		// Pedido do Início (ex.: tocou em "Lisboa"): abre já essa viagem, hoje.
 		if (TripRequest.Take() is { } request && _towns.Contains(request.From))
@@ -97,17 +117,10 @@ public partial class LinesPage : ContentPage
 			await Scroller.ScrollToAsync(0, 0, false);
 		}
 
-		// De 30 em 30 segundos atualiza o "daqui a X min" e qual é o próximo autocarro.
-		_clock ??= CreateClock();
-		_clock.Start();
 		RefreshCards();
 	}
 
-	protected override void OnDisappearing()
-	{
-		base.OnDisappearing();
-		_clock?.Stop();
-	}
+	public override void OnTabDisappearing() => _clock?.Stop();
 
 	IDispatcherTimer CreateClock()
 	{

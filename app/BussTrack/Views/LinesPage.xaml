@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Linhas: escolhe-se de onde se parte e para onde se vai (localidades de todas as linhas da Ribatejana)
+    Autocarros (antes "Linhas"): escolhe-se de onde se parte e para onde se vai (localidades de todas as linhas da Ribatejana)
     e aparecem todos os autocarros que fazem essa viagem, com a hora de partida e de chegada.
     Ao tocar num autocarro abrem-se as paragens pelo caminho. Os cartões são feitos no .xaml.cs.
 -->
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<views:TabView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:BussTrack.Controls"
              x:Class="BussTrack.Views.LinesPage"
-             Title="Linhas">
+             xmlns:views="clr-namespace:BussTrack.Views">
 
   <Grid>
     <!-- Espaço em baixo (110) para o fim da lista não ficar escondido atrás da barra de vidro. -->
     <ScrollView x:Name="Scroller">
         <VerticalStackLayout Padding="20,28,20,110">
 
-            <Label Text="Linhas" Style="{StaticResource BtHeadline}" />
+            <Label Text="Autocarros" Style="{StaticResource BtHeadline}" />
             <Label Text="Escolhe de onde partes e para onde vais"
                    Style="{StaticResource BtGreeting}" Margin="0,2,0,18" />
 
@@ -151,7 +151,6 @@
         </VerticalStackLayout>
     </ScrollView>
 
-    <controls:GlassTabBar Selected="linhas" />
   </Grid>
 
-</ContentPage>
+</views:TabView>

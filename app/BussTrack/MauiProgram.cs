@@ -32,6 +32,9 @@ public static class MauiProgram
 		builder.Services.AddTransient<MapPage>();
 		builder.Services.AddTransient<SchedulesPage>();
 		builder.Services.AddTransient<LinesPage>();
+		builder.Services.AddTransient<ProfilePage>();
+		// A única página: tem os 5 separadores e troca-os sem o Shell (ver TabHostPage.cs).
+		builder.Services.AddTransient<TabHostPage>();
 
 		RemoveEntryUnderline();
 

@@ -3,17 +3,34 @@ using BussTrack.Services;
 namespace BussTrack.Views;
 
 /// <summary>Perfil: preenche os números (linhas, paragens, favoritas), o estado da acessibilidade e a versão.</summary>
-public partial class ProfilePage : ContentPage
+public partial class ProfilePage : TabView
 {
+	public override string Route => "perfil";
+	public override string TabTitle => "Perfil";
+
 	public ProfilePage()
 	{
 		InitializeComponent();
 		VersionLabel.Text = $"BussTrack {AppInfo.Current.VersionString}";
 	}
 
-	protected override async void OnAppearing()
+	/// <summary>Preenche os textos já antes da primeira visita (a troca fica sem nada para mudar).</summary>
+	protected override Task PrepareAsync() => UpdateTextsAsync();
+
+	public override void OnTabAppearing()
 	{
-		base.OnAppearing();
+		_ = EnsurePreparedAsync();
+		// Primeiro a imagem da troca, depois o conteúdo novo (na imagem seguinte).
+		// Pôr num Label o texto que já lá está não faz nada, por isso normalmente nada muda.
+		Dispatcher.Dispatch(async () =>
+		{
+			if (IsShown)
+				await UpdateTextsAsync();
+		});
+	}
+
+	async Task UpdateTextsAsync()
+	{
 		Motion.Refresh();
 
 		MotionState.Text = Motion.IsReduced ? "Desligadas" : "Ligadas";
@@ -41,7 +58,7 @@ public partial class ProfilePage : ContentPage
 			: $"{string.Join(", ", favorites)}. Aparecem no Início com o próximo autocarro.";
 	}
 
-	void OnOpenMapTapped(object? sender, TappedEventArgs e) => _ = Shell.Current.GoToAsync("//mapa", false);
+	void OnOpenMapTapped(object? sender, TappedEventArgs e) => TabHostPage.Go("mapa");
 
 	static float ReadFontScale()
 	{

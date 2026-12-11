@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<views:TabView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mapsui="clr-namespace:Mapsui.UI.Maui;assembly=Mapsui.UI.Maui"
-             xmlns:controls="clr-namespace:BussTrack.Controls"
              x:Class="BussTrack.Views.MapPage"
-             Title="Mapa">
+             xmlns:views="clr-namespace:BussTrack.Views">
 
     <Grid x:Name="RootGrid">
         <!-- Mapa do OpenStreetMap (biblioteca Mapsui) -->
@@ -40,18 +39,24 @@
         <!-- Zoom (à direita, a meio): um botão redondo com "+". Ao tocar (ou ao fazer zoom com os dedos),
              o botão cresce e transforma-se na escala de zoom; parado uns segundos, volta a ser botão.
              São três camadas no mesmo sítio (ver MapPage.ZoomScale.cs):
-             ZoomMorph = o fundo que muda de forma, ZoomButtonIcon = o "+", ZoomScale = a régua. -->
-        <Border x:Name="ZoomMorph" Style="{StaticResource BtCard}"
-                HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,16,0" Padding="0"
-                WidthRequest="60" HeightRequest="60" StrokeShape="RoundRectangle 30"
-                SemanticProperties.Description="Zoom: abre a escala para aproximar ou afastar o mapa">
-            <Border.Shadow>
-                <Shadow Brush="Black" Opacity="0.5" Radius="16" Offset="0,5" />
-            </Border.Shadow>
-            <Border.GestureRecognizers>
+             ZoomMorph = o fundo que muda de forma, ZoomButtonIcon = o "+", ZoomScale = a régua.
+             O fundo (com a sombra) é desenhado numa área de tamanho fixo: o cartão do tamanho máximo
+             (132x310) mais 24 de folga à volta para a sombra; por isso a margem direita é 16 - 24 = -8.
+             Mudar o tamanho de uma vista a cada imagem obrigava o Android a medir o ecrã outra vez
+             e a desfocar a sombra de novo, e a animação engasgava. -->
+        <GraphicsView x:Name="ZoomMorph" InputTransparent="True" BackgroundColor="Transparent"
+                      HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,-8,0"
+                      WidthRequest="180" HeightRequest="358" />
+
+        <!-- Onde se toca para abrir a escala: só o círculo do botão (o resto do mapa continua a arrastar). -->
+        <Grid x:Name="ZoomButtonHit" BackgroundColor="Transparent"
+              HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,16,0"
+              WidthRequest="60" HeightRequest="60"
+              SemanticProperties.Description="Zoom: abre a escala para aproximar ou afastar o mapa">
+            <Grid.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnZoomButtonTapped" />
-            </Border.GestureRecognizers>
-        </Border>
+            </Grid.GestureRecognizers>
+        </Grid>
 
         <GraphicsView x:Name="ZoomButtonIcon" InputTransparent="True" BackgroundColor="Transparent"
                       HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,16,0"
@@ -191,11 +196,8 @@
             </Grid>
         </Border>
 
-        <!-- Barra de baixo de vidro: o mapa passa por baixo dela. -->
-        <controls:GlassTabBar Selected="mapa" />
-
         <!-- Por cima de tudo: a linha que está a ser arrastada segue o dedo aqui. -->
         <AbsoluteLayout x:Name="DragLayer" InputTransparent="True" CascadeInputTransparent="True" />
     </Grid>
 
-</ContentPage>
+</views:TabView>

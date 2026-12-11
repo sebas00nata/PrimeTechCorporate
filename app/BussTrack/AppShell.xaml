@@ -4,20 +4,11 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:BussTrack.Views"
-    Title="BussTrack">
+    Title="BussTrack"
+    FlyoutBehavior="Disabled">
 
-    <!-- Barra de separadores em baixo (opção A dos esboços). -->
-    <TabBar>
-        <ShellContent Title="Início" Icon="tab_home.png" Route="inicio"
-                      ContentTemplate="{DataTemplate views:HomePage}" />
-        <ShellContent Title="Linhas" Icon="tab_lines.png" Route="linhas"
-                      ContentTemplate="{DataTemplate views:LinesPage}" />
-        <ShellContent Title="Mapa" Icon="tab_map.png" Route="mapa"
-                      ContentTemplate="{DataTemplate views:MapPage}" />
-        <ShellContent Title="Horários" Icon="tab_schedule.png" Route="horarios"
-                      ContentTemplate="{DataTemplate views:SchedulesPage}" />
-        <ShellContent Title="Perfil" Icon="tab_profile.png" Route="perfil"
-                      ContentTemplate="{DataTemplate views:ProfilePage}" />
-    </TabBar>
+    <!-- Uma só página: os 5 separadores vivem dentro da TabHostPage, que os troca sem o Shell
+         voltar a medir a página inteira (ver Views/TabHostPage.cs). O Shell fica só pelas margens do ecrã. -->
+    <ShellContent Route="app" ContentTemplate="{DataTemplate views:TabHostPage}" />
 
 </Shell>

@@ -224,9 +224,7 @@ public class BusTrip
 	/// </summary>
 	public TripProgress GetProgress(TimeSpan now)
 	{
-		// Viagens depois da meia-noite: às 00:10 ainda estamos "nas 24:10" do dia anterior.
-		if (Last.Time.TotalHours >= 24 && now < Last.Time - TimeSpan.FromDays(1))
-			now += TimeSpan.FromDays(1);
+		now = AlignNow(now);
 
 		if (now < First.Time)
 		{
@@ -262,6 +260,15 @@ public class BusTrip
 			Headline: $"Chega a {target.Town} daqui a {FormatWait(target.Time - now)}",
 			Detail: $"A caminho de {target.Name} · previsto às {target.TimeText}");
 	}
+
+	/// <summary>
+	/// A hora <paramref name="now"/> na escala desta viagem. Nas viagens que passam da meia-noite,
+	/// às 00:10 ainda estamos "nas 24:10" do dia em que o autocarro partiu.
+	/// </summary>
+	public TimeSpan AlignNow(TimeSpan now) =>
+		Last.Time.TotalHours >= 24 && now < Last.Time - TimeSpan.FromDays(1)
+			? now + TimeSpan.FromDays(1)
+			: now;
 
 	static string FormatWait(TimeSpan wait)
 	{

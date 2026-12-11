@@ -41,6 +41,7 @@ public partial class MapPage
 	enum ScaleTouch { None, Slider, Plus, Minus }
 
 	readonly ZoomScaleDrawable _scaleDrawable = new();
+	readonly ZoomMorphDrawable _morphDrawable = new();
 	readonly List<Label> _scaleLabels = [];
 	readonly bool[] _scaleLabelLit = new bool[ScaleLevels.Length];
 	double _morph;                // 0 = botão, 1 = escala aberta
@@ -58,7 +59,7 @@ public partial class MapPage
 	{
 		ZoomButtonIcon.Drawable = new ZoomButtonDrawable();
 		ZoomScaleCanvas.Drawable = _scaleDrawable;
-		ZoomMorph.SizeChanged += (_, _) => ClipScaleToMorph();
+		ZoomMorph.Drawable = _morphDrawable;
 		foreach (var (_, name) in ScaleLevels)
 		{
 			var label = new Label
@@ -91,6 +92,7 @@ public partial class MapPage
 			return;
 		}
 
+		_mapMovingUntil = Environment.TickCount64 + 120; // o mapa está a mexer: o pulsar não pede desenhos (ver StartPulse)
 		var resolution = MapView.Map.Navigator.Viewport.Resolution;
 		if (Math.Abs(resolution - _lastResolution) < resolution * 1e-5)
 			return; // só arrastou o mapa: o zoom é o mesmo
@@ -222,15 +224,15 @@ public partial class MapPage
 	/// <summary>
 	/// 0 → 1: o fundo estica de círculo (60×60) a cartão, a partir do sítio do botão. No início o "+"
 	/// roda um quarto de volta, encolhe e some; a meio a régua aparece por cima do fundo já crescido.
-	/// (Pode passar um pouco de 1 no ressalto.)
+	/// (Pode passar um pouco de 1 no ressalto.) Nada muda de tamanho: o fundo é só redesenhado
+	/// (ver <see cref="ZoomMorphDrawable"/>), e o "+" e a régua só mudam de transformação e opacidade.
 	/// </summary>
 	void SetMorph(double value)
 	{
 		_morph = value;
 		var p = Math.Clamp(value, 0, 1);
-		ZoomMorph.WidthRequest = ButtonSize + (CardWidth - ButtonSize) * value;
-		ZoomMorph.HeightRequest = ButtonSize + (CardHeight - ButtonSize) * value;
-		ZoomMorph.StrokeShape = new RoundRectangle { CornerRadius = ButtonSize / 2 + (CardRadius - ButtonSize / 2) * p };
+		_morphDrawable.Morph = value;
+		ZoomMorph.Invalidate();
 
 		var iconGone = Math.Clamp(p / 0.35, 0, 1);
 		ZoomButtonIcon.Opacity = 1 - iconGone;
@@ -239,24 +241,23 @@ public partial class MapPage
 
 		// A régua aparece recortada pela forma do fundo (ver ClipScaleToMorph): o cartão a crescer é que a revela.
 		ZoomScale.Opacity = Math.Clamp((p - 0.3) / 0.5, 0, 1);
+		ClipScaleToMorph(value);
 	}
 
 	/// <summary>
-	/// Recorta a régua à forma do fundo tal como ele está desenhado agora (o tamanho real, depois do layout),
-	/// para nada da régua ficar de fora enquanto o fundo cresce ou encolhe.
+	/// Recorta a régua à forma do fundo neste ponto da animação, para nada da régua ficar de fora
+	/// enquanto o fundo cresce ou encolhe. (Com a régua invisível não vale a pena recortar.)
 	/// </summary>
-	void ClipScaleToMorph()
+	void ClipScaleToMorph(double morph)
 	{
-		var width = ZoomMorph.Width;
-		var height = ZoomMorph.Height;
-		if (width <= 0 || height <= 0)
+		if (ZoomScale.Opacity <= 0)
 			return;
+		var (width, height, radius) = ZoomMorphDrawable.ShapeFor(morph);
 		if (width >= CardWidth - 0.5 && height >= CardHeight - 0.5)
 		{
 			ZoomScale.Clip = null; // aberta: não é preciso recortar
 			return;
 		}
-		var radius = ZoomMorph.StrokeShape is RoundRectangle shape ? shape.CornerRadius.TopLeft : CardRadius;
 		ZoomScale.Clip = new RoundRectangleGeometry(new CornerRadius(radius),
 			new Rect(CardWidth - width, (CardHeight - height) / 2, width, height));
 	}
@@ -399,6 +400,51 @@ public partial class MapPage
 	}
 
 	// ===== Desenhos =====
+
+	/// <summary>
+	/// O fundo do zoom (o cartão escuro com a sombra), do círculo do botão (60×60) ao cartão da escala
+	/// (132×310), encostado à direita e centrado na vertical. Desenha-se numa área fixa, com
+	/// <see cref="Pad"/> de folga à volta para a sombra; a mesma aparência do antigo Border com o estilo
+	/// BtCard (fundo BtSurface, borda BtCardBorder de 1) e a sombra preta (0,5; raio 16; desvio 0,5).
+	/// </summary>
+	sealed class ZoomMorphDrawable : IDrawable
+	{
+		public const float Pad = 24;
+
+		/// <summary>0 = botão, 1 = cartão (pode passar um pouco de 1 no ressalto).</summary>
+		public double Morph;
+
+		readonly MauiColor _fill = Theme.Get<MauiColor>("BtSurface");
+		readonly MauiColor _stroke = Theme.Get<MauiColor>("BtCardBorder");
+		readonly MauiColor _shadow = Colors.Black.WithAlpha(0.5f);
+
+		/// <summary>Tamanho e canto do fundo neste ponto da animação (as mesmas contas para o recorte da régua).</summary>
+		public static (double Width, double Height, double Radius) ShapeFor(double morph)
+		{
+			var p = Math.Clamp(morph, 0, 1);
+			return (ButtonSize + (CardWidth - ButtonSize) * morph,
+				ButtonSize + (CardHeight - ButtonSize) * morph,
+				ButtonSize / 2 + (CardRadius - ButtonSize / 2) * p);
+		}
+
+		public void Draw(ICanvas canvas, RectF rect)
+		{
+			var (width, height, radius) = ShapeFor(Morph);
+			var box = new RectF(rect.Right - Pad - (float)width, rect.Center.Y - (float)height / 2, (float)width, (float)height);
+			canvas.Antialias = true;
+
+			canvas.SaveState();
+			canvas.SetShadow(new SizeF(0, 5), 16, _shadow);
+			canvas.FillColor = _fill;
+			canvas.FillRoundedRectangle(box, radius);
+			canvas.RestoreState();
+
+			// A borda fica por dentro, como no Border.
+			canvas.StrokeColor = _stroke;
+			canvas.StrokeSize = 1;
+			canvas.DrawRoundedRectangle(box.Inflate(-0.5f, -0.5f), Math.Max(0, radius - 0.5));
+		}
+	}
 
 	/// <summary>
 	/// O "+" do botão: um disco azul com um degradê suave (mais claro em cima à esquerda), o "+" escuro
