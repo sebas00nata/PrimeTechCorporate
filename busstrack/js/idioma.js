@@ -164,6 +164,7 @@
         'Receba alertas quando o autocarro se aproxima da sua paragem.':
             'Get alerts when the bus is getting close to your stop.',
         'Histórico de viagens': 'Trip history',
+        'Toca numa funcionalidade para ver o que faz': 'Tap a feature to see what it does',
         'Consulte as suas deslocações anteriores e padrões de utilização.':
             'Look back at your previous trips and usage patterns.',
 

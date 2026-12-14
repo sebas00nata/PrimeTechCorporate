@@ -26,6 +26,11 @@
    Para mudar o design mais tarde, altera sobretudo estes valores.
    ========================================================= */
 :root {
+    /* Cores do logótipo (fundo claro); a barra de navegação, escura, troca-as em .navbar */
+    --logo-body:         #0d4f6d;
+    --logo-accent:       #00b4d8;
+    --logo-text-accent:  #00a3c4;
+
     /* Cores */
     --color-dark:        #0b1b2a;
     --color-darker:      #0a131e;
@@ -166,7 +171,6 @@ section[id] {
 
 .section--light  { background-color: var(--color-bg-light); }
 .section--alt    { background-color: var(--color-bg-alt); }
-.section--tint   { background-color: #eef5ff; }
 .section--dark   { background-color: var(--color-dark);   color: var(--color-white); }
 
 /* Cabeçalho de secção: etiqueta + título + texto */
@@ -176,23 +180,10 @@ section[id] {
     text-align: center;
 }
 
-.eyebrow {
-    color: var(--color-accent-2);
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: var(--space-xs);
-}
-
 .section-title {
     font-size: clamp(28px, 4vw, 40px);
     line-height: 1.2;
     margin-bottom: var(--space-sm);
-}
-
-.section-title--left {
-    margin-bottom: var(--space-md);
 }
 
 .section-lead {
@@ -205,68 +196,13 @@ section[id] {
     color: var(--color-text-soft);
 }
 
-.lead {
-    font-size: 17px;
-    line-height: 1.7;
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-sm);
-}
-
 /* --- Grelhas --- */
 .grid {
     display: grid;
     gap: var(--space-md);
 }
 
-.grid--2 { grid-template-columns: repeat(2, 1fr); }
 .grid--3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-
-/* --- Duas colunas (texto + imagem) --- */
-.split {
-    display: flex;
-    align-items: center;
-    gap: 72px;
-}
-
-/* A imagem ocupa a mesma altura das caixas ao lado (topo e fundo alinhados) */
-.split--stretch {
-    align-items: stretch;
-}
-
-.split--stretch .split__media {
-    position: relative;
-    min-height: 320px;
-}
-
-.split--stretch .split__media img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-}
-
-.split__text,
-.split__media {
-    flex: 1;
-    min-width: 0;
-}
-
-/* Empilha elementos na vertical com espaço entre eles */
-.stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-}
-
-.rounded-img {
-    width: 100%;
-    border-radius: var(--radius-md);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-}
-
-.mt-lg { margin-top: var(--space-lg); }
 
 
 /* =========================================================
@@ -495,6 +431,12 @@ section[id] {
     background-size: 50px 50px;
 }
 
+.navbar {
+    --logo-body: #ffffff;
+    --logo-accent: #38bdf8;
+    --logo-text-accent: #38bdf8;
+}
+
 .logo {
     display: flex;
     align-items: center;
@@ -505,7 +447,20 @@ section[id] {
 .logo__icon {
     display: inline-flex;
     font-size: 32px;
-    color: var(--color-accent);
+    color: var(--logo-body);
+}
+
+/* Símbolo do logótipo (autocarro + pin). As cores vêm das variáveis --logo-*,
+   que mudam com o tema e com o fundo onde o logótipo está. */
+.logo-mark {
+    display: block;
+    width: 1.54em;      /* proporção 126 × 82 */
+    height: 1em;
+    overflow: visible;
+}
+
+.logo__accent {
+    color: var(--logo-text-accent);
 }
 
 .logo__name {
@@ -1185,9 +1140,6 @@ section[id] {
 /* =========================================================
    8. SECÇÃO: BUSSTRACK (PRODUTO)
    ========================================================= */
-/* (a imagem usa o estilo .split--stretch) */
-
-
 /* =========================================================
    9. SECÇÃO: PLANOS
    ========================================================= */
@@ -1372,13 +1324,8 @@ section[id] {
 .footer__logo-icon {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background-color: var(--color-dark);
-    color: var(--color-accent);
-    font-size: 22px;
+    color: var(--logo-body);
+    font-size: 30px;
 }
 
 .footer__logo-name {
@@ -1412,7 +1359,7 @@ section[id] {
 
 .footer__contacts a {
     font-weight: 500;
-    overflow-wrap: anywhere;      /* o email não sai da coluna em ecrãs estreitos */
+    overflow-wrap: break-word;    /* o email não sai da coluna: parte antes do "@" (<wbr> no HTML) */
 }
 
 .footer__title {
@@ -1550,24 +1497,6 @@ section[id] {
         justify-content: center;
     }
 
-    .split {
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--space-lg);
-    }
-
-    .split__media,
-    .split__text {
-        width: 100%;
-        flex: none;
-    }
-
-
-    /* Em coluna a imagem tem proporção própria (em vez da altura das caixas) */
-    .split--stretch .split__media {
-        min-height: 0;
-        aspect-ratio: 16 / 10;
-    }
 }
 
 /* Telemóvel */
@@ -1710,13 +1639,8 @@ section[id] {
         margin-bottom: var(--space-lg);
     }
 
-    .section-lead,
-    .lead {
+    .section-lead {
         font-size: 16px;
-    }
-
-    .grid--2 {
-        grid-template-columns: 1fr;
     }
 
     .card,
@@ -1769,13 +1693,6 @@ section[id] {
 /* Enquanto o GSAP anima um elemento, as transições do CSS ficam desligadas */
 .is-animating {
     transition: none !important;
-}
-
-/* As imagens são ampliadas pelo GSAP (cortina + parallax):
-   a caixa corta o que sai para fora, senão a página ganhava scroll para o lado */
-.split--stretch .split__media {
-    overflow: hidden;
-    border-radius: var(--radius-md);
 }
 
 /* A grelha do início desliza ao fazer scroll (variável mexida pelo GSAP) */
@@ -2351,11 +2268,6 @@ html.gsap-scroll {
 /* Os pontos laterais saem de cena durante a montra (no lugar deles fica a lista de passos) */
 .dots {
     transition: opacity 0.3s ease;
-}
-
-.dots.is-hidden {
-    opacity: 0;
-    pointer-events: none;
 }
 
 /* --- Textos ao lado do telemóvel --- */
@@ -3014,8 +2926,10 @@ html.gsap-scroll {
     border-color: rgba(148, 163, 184, 0.16);
 }
 
-[data-theme="dark"] .footer__logo-icon {
-    background-color: var(--color-panel);
+[data-theme="dark"] .footer {
+    --logo-body: #ffffff;
+    --logo-accent: #38bdf8;
+    --logo-text-accent: #38bdf8;
 }
 
 [data-theme="dark"] .footer__contacts .icon {
@@ -3056,7 +2970,12 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
         linear-gradient(90deg, rgba(2, 132, 199, 0.07) 1px, transparent 1px);
 }
 
-[data-theme="light"] .logo__icon,
+[data-theme="light"] .navbar {
+    --logo-body: #0d4f6d;
+    --logo-accent: #00b4d8;
+    --logo-text-accent: #00a3c4;
+}
+
 [data-theme="light"] .nav a:hover,
 [data-theme="light"] .nav a.active {
     color: #0284c7;
@@ -3499,9 +3418,82 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     .feat__desc p {
         font-size: 12px;
     }
+
+    /* A descrição não abre dentro da caixa (a caixa crescia e tapava o telemóvel):
+       aparece numa faixa fixa por baixo de todas as caixas, por cima do telemóvel.
+       O js/script.js copia para lá o texto da caixa tocada.
+       O padding-bottom guarda o espaço da faixa; o js/animacoes.js mede a altura
+       da .showcase__all, por isso o telemóvel fica logo abaixo dela */
+    .showcase__all {
+        position: relative;
+        padding-bottom: 66px;
+    }
+
+    .feat__desc {
+        display: none;
+    }
+
+    .showcase__detail {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        align-items: center;
+        height: 58px;
+        padding: 0 14px;
+        border: 1px dashed rgba(56, 189, 248, 0.25);
+        border-radius: 12px;
+        text-align: center;
+        transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .showcase__hint,
+    .showcase__detail-text {
+        grid-area: 1 / 1;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .showcase__hint {
+        color: var(--color-text-light);
+        font-size: 12px;
+    }
+
+    .showcase__detail-text {
+        color: var(--color-white);
+        font-size: 13px;
+        line-height: 1.45;
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    .showcase__detail.is-open {
+        border-style: solid;
+        border-color: rgba(56, 189, 248, 0.6);
+        background-color: rgba(16, 43, 64, 0.97);
+    }
+
+    .showcase__detail.is-open .showcase__hint {
+        opacity: 0;
+    }
+
+    .showcase__detail.is-open .showcase__detail-text {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* A faixa das descrições só existe no telemóvel/tablet */
+@media (min-width: 1001px) {
+    .showcase__detail {
+        display: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .showcase__detail,
+    .showcase__hint,
+    .showcase__detail-text,
     .feat,
     .feat__desc,
     .feat__title::after {
@@ -3548,6 +3540,21 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     background-color: #ffffff;
 }
 
+@media (max-width: 1000px) {
+    [data-theme="light"] .showcase__detail {
+        border-color: rgba(2, 132, 199, 0.3);
+    }
+
+    [data-theme="light"] .showcase__detail.is-open {
+        border-color: rgba(2, 132, 199, 0.55);
+        background-color: #ffffff;
+        box-shadow: 0 6px 18px rgba(11, 27, 42, 0.1);
+    }
+
+    [data-theme="light"] .showcase__hint { color: #475569; }
+    [data-theme="light"] .showcase__detail-text { color: var(--color-dark); }
+}
+
 
 /* =========================================================
   17. CONTRASTE DAS CORES
@@ -3567,7 +3574,6 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
    (o ciano #38bdf8 do modo noturno não se lê em branco) */
 [data-theme="light"] .nav a:hover,
 [data-theme="light"] .nav a.active,
-[data-theme="light"] .eyebrow,
 [data-theme="light"] .showcase__num,
 [data-theme="light"] .showcase__all-eyebrow,
 [data-theme="light"] .lang__option[aria-checked="true"] {

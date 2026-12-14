@@ -14,3 +14,33 @@ if (window.parent !== window) {
         }
     });
 }
+
+// Secções que aparecem quando chegam ao ecrã (por agora: a equipa, em Sobre nós).
+// Só são escondidas aqui, pelo JavaScript: sem ele, ficam sempre visíveis.
+(function () {
+    var alvos = document.querySelectorAll('.equipa');
+    if (!alvos.length || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var obs = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('visivel');
+                obs.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.2 });
+
+    alvos.forEach(function (el) {
+        el.classList.add('revelar');
+        obs.observe(el);
+    });
+})();
+
+// Mapa do produto: com "reduzir movimento" ligado, o autocarro fica parado
+(function () {
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    document.querySelectorAll('svg.map-rota').forEach(function (svg) {
+        if (svg.pauseAnimations) svg.pauseAnimations();
+    });
+})();

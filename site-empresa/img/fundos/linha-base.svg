@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 40" width="600" height="40">
+<style>
+  /* brilho curto que percorre a linha da direita para a esquerda, com pausa entre passagens */
+  .luz { stroke-dasharray: 7 200; animation: luz 8s cubic-bezier(.45,0,.25,1) -4s infinite; }
+  @keyframes luz { 0% { stroke-dashoffset: 7; } 55%, 100% { stroke-dashoffset: -100; } }
+  /* os 5 quadradinhos acendem um a um, como uma luz de atividade */
+  .q { fill: #38bdf8; opacity: .25; animation: q 2.4s ease-in-out infinite; }
+  .q1 { animation-delay: .15s; } .q2 { animation-delay: .3s; } .q3 { animation-delay: .45s; } .q4 { animation-delay: .6s; }
+  @keyframes q { 0%, 60%, 100% { opacity: .25; } 20% { opacity: .95; } }
+  @media (prefers-reduced-motion: reduce) { .luz { display: none; } .q { animation: none; opacity: .5; } }
+</style>
+<defs>
+  <!-- tudo desvanece nas pontas -->
+  <linearGradient id="fade" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+    <stop offset=".28" stop-color="#fff" stop-opacity="1"/>
+    <stop offset=".72" stop-color="#fff" stop-opacity="1"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="pontas" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="40">
+    <rect width="600" height="40" fill="url(#fade)"/>
+  </mask>
+  <filter id="desfoque" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="2"/></filter>
+</defs>
+<g mask="url(#pontas)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 12H196L212 28H388L404 12H600" stroke="#38bdf8" stroke-width="1.3" opacity=".5"/>
+  <g stroke="#38bdf8" stroke-width="1" opacity=".35"><path d="M52 12V6"/><path d="M64 12V9"/><path d="M76 12V9"/><path d="M88 12V6"/><path d="M100 12V9"/><path d="M112 12V9"/><path d="M124 12V6"/><path d="M136 12V9"/><path d="M148 12V9"/><path d="M160 12V6"/><path d="M172 12V9"/><path d="M184 12V9"/><path d="M416 12V6"/><path d="M428 12V9"/><path d="M440 12V9"/><path d="M452 12V6"/><path d="M464 12V9"/><path d="M476 12V9"/><path d="M488 12V6"/><path d="M500 12V9"/><path d="M512 12V9"/><path d="M524 12V6"/><path d="M536 12V9"/><path d="M548 12V9"/></g>
+  <!-- brilho: um traço desfocado por baixo e um mais fino e claro por cima -->
+  <path class="luz" d="M600 12H404L388 28H212L196 12H0" pathLength="100" stroke="#38bdf8" stroke-width="4.5" opacity=".7" filter="url(#desfoque)"/>
+  <path class="luz" d="M600 12H404L388 28H212L196 12H0" pathLength="100" stroke="#e0f2fe" stroke-width="1.5"/>
+</g>
+<g fill="#7dd3fc" opacity=".8"><circle cx="212" cy="28" r="2.2"/><circle cx="388" cy="28" r="2.2"/></g>
+<rect class="q q0" x="282" y="18" width="4" height="4" rx=".6"/><rect class="q q1" x="290" y="18" width="4" height="4" rx=".6"/><rect class="q q2" x="298" y="18" width="4" height="4" rx=".6"/><rect class="q q3" x="306" y="18" width="4" height="4" rx=".6"/><rect class="q q4" x="314" y="18" width="4" height="4" rx=".6"/>
+</svg>
