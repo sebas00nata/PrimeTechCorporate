@@ -4232,14 +4232,55 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     font-size: 14px;
 }
 
-/* Aviso de demonstração */
-.auth-card__demo {
-    margin-top: 22px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(148, 163, 184, 0.16);
-    color: var(--color-text-soft);
-    font-size: 12.5px;
-    line-height: 1.5;
+/* Abrir na app (só Android) e os links de baixo */
+.auth-done__app {
+    width: 100%;
+}
+
+.auth-done__app[hidden],
+.auth-done__get-app[hidden] { display: none; }
+
+.auth-done__app[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.auth-done__get-app,
+.auth-done__delete {
+    font-size: 14px;
+}
+
+.auth-done__delete { color: #f87171; }
+.auth-done__delete:hover { color: #fca5a5; }
+
+/* Páginas só com o cartão (redefinir.html, app.html) */
+.auth__inner--single {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+}
+
+.auth-card__title {
+    margin-bottom: 18px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.auth-card__text {
+    margin-bottom: 12px;
+    color: var(--color-text-light);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.auth-card .auth-done__go[hidden] { display: none; }
+.auth-card > .auth-done__go { width: 100%; margin-top: 8px; }
+
+/* Esqueci-me da palavra-passe */
+.auth-form__forgot {
+    margin-top: -6px;
+    font-size: 14px;
+    text-align: right;
 }
 
 /* --- Transição entre páginas (início <-> login) ---
@@ -4439,7 +4480,9 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
 [data-theme="light"] .auth-done__text { color: #475569; }
 [data-theme="light"] .auth-done__badge { background-color: #f1f5f9; color: #334155; }
 [data-theme="light"] .auth-done__badge.is-premium { background-color: #fef9c3; color: #854d0e; }
-[data-theme="light"] .auth-card__demo { border-color: #e2e8f0; color: #64748b; }
+[data-theme="light"] .btn--outline.auth-done__app { border-color: #cbd5e1; color: #0f172a; }
+[data-theme="light"] .auth-done__delete { color: #b91c1c; }
+[data-theme="light"] .auth-card__text { color: #475569; }
 
 
 /* =========================================================

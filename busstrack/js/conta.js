@@ -4,95 +4,88 @@
    Início de sessão e criação de conta (página login.html)
    e o botão da conta na barra de cima (index.html).
 
-   IMPORTANTE - é uma DEMONSTRAÇÃO:
-   O site está no GitHub Pages, que só serve ficheiros (não há
-   servidor). Por isso as contas ficam guardadas no próprio
-   browser (localStorage) e não noutro computador:
-     - uma conta criada num browser não existe noutro;
-     - quem tiver acesso ao browser consegue ver os dados.
-   A palavra-passe não é guardada tal como foi escrita: guarda-se
-   um "hash" (SHA-256 com sal), mas isto não substitui um servidor.
-   Para contas a sério, troca as funções da secção "Guardar
-   contas" por um serviço como o Firebase Authentication ou
-   o Supabase.
+   As contas estão no servidor do BussTrack (Supabase Auth,
+   ver js/supabase.js): são as mesmas no site e na app.
+   A palavra-passe vai só para o Supabase (por HTTPS); o site
+   não a guarda em lado nenhum.
 
-   Tem de ser carregado DEPOIS do idioma.js (usa window.BT_t).
+   "Abrir na app" (só em telemóveis Android): pede ao servidor
+   um código que vale 60 segundos e uma só vez, e abre a app
+   com ele (busstrack://entrar?codigo=...). A app troca-o por
+   uma sessão dela, por isso sair num lado não tira a sessão
+   do outro.
+
+   Tem de ser carregado DEPOIS do idioma.js (usa window.BT_t)
+   e do supabase.js (usa window.btSupabase).
    ========================================================= */
 
 (function () {
     var t = window.BT_t || function (s) { return s; };
-    var ACCOUNTS_KEY = 'bt-contas';
-    var SESSION_KEY = 'bt-sessao';
+    var sb = window.btSupabase || null;
     var MIN_PASS = 8;
+    var CODE_REFRESH_MS = 45000;      // os códigos valem 60 s
+    var isAndroid = /Android/i.test(navigator.userAgent);
 
 
     /* -----------------------------------------------------
-       Guardar contas (localStorage)
+       Servidor (Supabase)
        ----------------------------------------------------- */
-    function read(key, fallback) {
-        try {
-            var raw = localStorage.getItem(key);
-            return raw ? JSON.parse(raw) : fallback;
-        } catch (e) {
-            return fallback;
+
+    // Erros do Supabase -> texto para a pessoa (iguais aos da app)
+    function errorText(err) {
+        if (!navigator.onLine || !err || err.name === 'AuthRetryableFetchError' || err.status === 0) {
+            return 'Sem ligação. Verifica a internet e tenta outra vez.';
+        }
+        switch (err.code) {
+            case 'user_already_exists':
+            case 'email_exists':
+                return 'Já existe uma conta com este email. Entra com ele.';
+            case 'invalid_credentials':
+                return 'Email ou palavra-passe errados.';
+            case 'weak_password':
+                return 'A palavra-passe precisa de pelo menos 8 caracteres.';
+            case 'over_email_send_rate_limit':
+            case 'over_request_rate_limit':
+                return 'Demasiadas tentativas. Espera um minuto e tenta outra vez.';
+            case 'email_address_invalid':
+                return 'Este email não parece certo. Exemplo: nome@email.com';
+            default:
+                return 'Não foi possível. Tenta outra vez daqui a pouco.';
         }
     }
 
-    function write(key, value) {
-        try {
-            localStorage.setItem(key, JSON.stringify(value));
-            return true;
-        } catch (e) {
-            return false;      // modo privado ou armazenamento bloqueado
-        }
-    }
-
-    function getAccounts() { return read(ACCOUNTS_KEY, {}); }
-    function getSession() { return read(SESSION_KEY, null); }
-
-    function startSession(account) {
-        return write(SESSION_KEY, { nome: account.nome, email: account.email, plano: account.plano });
-    }
-
-    function endSession() {
-        try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignora */ }
-    }
-
-    // Sal aleatório (um por conta), em texto hexadecimal
-    function newSalt() {
-        var bytes = new Uint8Array(16);
-        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
-        else for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-        return toHex(bytes);
-    }
-
-    function toHex(bytes) {
-        return Array.prototype.map.call(bytes, function (b) {
-            return ('0' + b.toString(16)).slice(-2);
-        }).join('');
-    }
-
-    // SHA-256 da palavra-passe com o sal (devolve uma Promise com o texto hexadecimal).
-    // Sem crypto.subtle (por exemplo, ao abrir o ficheiro diretamente),
-    // usa uma mistura simples só para não guardar a palavra-passe tal e qual.
-    function hashPass(pass, salt) {
-        var text = salt + ':' + pass;
-        if (window.crypto && crypto.subtle && window.TextEncoder) {
-            return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-                .then(function (buf) { return toHex(new Uint8Array(buf)); });
-        }
-        var h = 5381;
-        for (var i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
-        return Promise.resolve('fb-' + (h >>> 0).toString(16));
-    }
-
-    function normalEmail(email) {
-        return String(email || '').trim().toLowerCase();
+    // O perfil de quem tem sessão: { nome, plano, experiencia_ate } ou null
+    function readProfile() {
+        if (!sb) return Promise.resolve(null);
+        return sb.auth.getSession().then(function (r) {
+            if (!r.data.session) return null;
+            return sb.rpc('meu_perfil').then(function (p) {
+                var row = p.data && p.data[0];
+                var meta = r.data.session.user.user_metadata || {};
+                return {
+                    nome: row ? row.nome : (meta.nome || ''),
+                    plano: row ? row.plano : 'gratuito',
+                    experiencia_ate: row ? row.experiencia_ate : null,
+                    email: r.data.session.user.email
+                };
+            });
+        }).catch(function () { return null; });
     }
 
     // Primeiro nome (para "Olá, Ana")
     function firstName(nome) {
         return String(nome || '').trim().split(/\s+/)[0] || '';
+    }
+
+    // "Plano Gratuito", "Plano Premium" ou "Premium · experiência até 18/12"
+    function planText(profile) {
+        if (profile.plano !== 'premium') return t('Plano Gratuito');
+        if (profile.experiencia_ate && new Date(profile.experiencia_ate) > new Date()) {
+            var d = new Date(profile.experiencia_ate);
+            var dd = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
+            return t('Premium · experiência até') + ' ' + dd;
+        }
+        return t('Plano Premium');
     }
 
 
@@ -102,12 +95,13 @@
        ----------------------------------------------------- */
     var accountLink = document.querySelector('.nav-account');
     if (accountLink) {
-        var session = getSession();
-        var label = accountLink.querySelector('.nav-account__label');
-        if (session && label) {
-            label.textContent = t('Olá,') + ' ' + firstName(session.nome);
-            accountLink.classList.add('is-signed-in');
-        }
+        readProfile().then(function (profile) {
+            var label = accountLink.querySelector('.nav-account__label');
+            if (profile && label) {
+                label.textContent = t('Olá,') + ' ' + firstName(profile.nome);
+                accountLink.classList.add('is-signed-in');
+            }
+        });
     }
 
 
@@ -122,12 +116,16 @@
     var done = document.querySelector('.auth-done');
     var status = form.querySelector('.auth-form__status');
     var submit = form.querySelector('.auth-form__submit');
+    var forgot = form.querySelector('.auth-form__forgot-btn');
+    var openApp = done.querySelector('.auth-done__app');
+    var getApp = done.querySelector('.auth-done__get-app');
     var fields = {
         nome: document.getElementById('f-nome'),
         email: document.getElementById('f-email'),
         pass: document.getElementById('f-pass')
     };
     var mode = 'login';
+    var codeTimer = null;
 
 
     // ---- Separadores: Login / Criar conta ----
@@ -206,6 +204,12 @@
         fields[name].addEventListener('input', function () { setError(name, ''); });
     });
 
+    function emailError(email) {
+        if (!email) return 'Escreve o teu email.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Este email não parece certo. Exemplo: nome@email.com';
+        return '';
+    }
+
     function validate() {
         var ok = true;
         var first = null;
@@ -220,9 +224,8 @@
             fail('nome', 'Escreve o teu nome.');
         }
 
-        var email = fields.email.value.trim();
-        if (!email) fail('email', 'Escreve o teu email.');
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail('email', 'Este email não parece certo. Exemplo: nome@email.com');
+        var bad = emailError(fields.email.value.trim());
+        if (bad) fail('email', bad);
 
         var pass = fields.pass.value;
         if (!pass) fail('pass', 'Escreve a palavra-passe.');
@@ -232,100 +235,181 @@
         return ok;
     }
 
+    // Mostra o erro do servidor junto do campo certo
+    function showServerError(err) {
+        var text = errorText(err);
+        if (err && (err.code === 'user_already_exists' || err.code === 'email_exists' || err.code === 'email_address_invalid')) {
+            setError('email', text);
+            fields.email.focus();
+        } else if (err && (err.code === 'invalid_credentials' || err.code === 'weak_password')) {
+            setError('pass', text);
+            fields.pass.select();
+        } else {
+            showStatus(text, 'error');
+        }
+    }
+
 
     // ---- Login / criar conta ----
     form.addEventListener('submit', function (e) {
         e.preventDefault();
         clearErrors();
         if (!validate()) return;
+        if (!sb) { showStatus('Sem ligação. Verifica a internet e tenta outra vez.', 'error'); return; }
 
-        var email = normalEmail(fields.email.value);
+        var email = fields.email.value.trim().toLowerCase();
         var pass = fields.pass.value;
-        var accounts = getAccounts();
         submit.disabled = true;
 
-        var action = mode === 'criar' ? createAccount(accounts, email, pass) : signIn(accounts, email, pass);
-        action.then(function () { submit.disabled = false; }, function () { submit.disabled = false; });
+        var action;
+        if (mode === 'criar') {
+            var planInput = form.querySelector('input[name="plano"]:checked');
+            action = sb.auth.signUp({
+                email: email,
+                password: pass,
+                options: { data: { nome: fields.nome.value.trim(), plano: planInput ? planInput.value : 'gratuito' } }
+            });
+        } else {
+            action = sb.auth.signInWithPassword({ email: email, password: pass });
+        }
+
+        action.then(function (r) {
+            submit.disabled = false;
+            if (r.error) { showServerError(r.error); return; }
+            if (!r.data.session) {
+                // Só acontece se o servidor pedir confirmação do email (no BussTrack está desligada)
+                showStatus('Não foi possível. Tenta outra vez daqui a pouco.', 'error');
+                return;
+            }
+            showDone();
+        }, function (err) {
+            submit.disabled = false;
+            showServerError(err);
+        });
     });
 
-    function createAccount(accounts, email, pass) {
-        if (accounts[email]) {
-            setError('email', 'Já existe uma conta com este email. Entra com ele.');
+
+    // ---- Esqueci-me da palavra-passe ----
+    forgot.addEventListener('click', function () {
+        clearErrors();
+        var email = fields.email.value.trim().toLowerCase();
+        var bad = emailError(email);
+        if (bad) {
+            setError('email', bad === 'Escreve o teu email.' ? 'Escreve o email da tua conta.' : bad);
             fields.email.focus();
-            return Promise.resolve();
+            return;
         }
+        if (!sb) { showStatus('Sem ligação. Verifica a internet e tenta outra vez.', 'error'); return; }
 
-        var salt = newSalt();
-        var planInput = form.querySelector('input[name="plano"]:checked');
-
-        return hashPass(pass, salt).then(function (hash) {
-            var account = {
-                nome: fields.nome.value.trim(),
-                email: email,
-                plano: planInput ? planInput.value : 'gratuito',
-                sal: salt,
-                hash: hash,
-                criada: new Date().toISOString()
-            };
-            accounts[email] = account;
-
-            if (!write(ACCOUNTS_KEY, accounts) || !startSession(account)) {
-                showStatus('Este browser não deixa guardar dados (modo privado?). Tenta noutra janela.', 'error');
-                return;
-            }
-            showDone();
-        });
-    }
-
-    function signIn(accounts, email, pass) {
-        var account = accounts[email];
-        if (!account) {
-            setError('email', 'Não há nenhuma conta com este email. Cria uma conta primeiro.');
-            fields.email.focus();
-            return Promise.resolve();
-        }
-
-        return hashPass(pass, account.sal).then(function (hash) {
-            if (hash !== account.hash) {
-                setError('pass', 'Palavra-passe errada. Tenta outra vez.');
-                fields.pass.select();
-                return;
-            }
-            if (!startSession(account)) {
-                showStatus('Este browser não deixa guardar dados (modo privado?). Tenta noutra janela.', 'error');
-                return;
-            }
-            showDone();
-        });
-    }
+        forgot.disabled = true;
+        sb.auth.resetPasswordForEmail(email, { redirectTo: window.BT_SITE_URL + 'redefinir.html' })
+            .then(function (r) {
+                forgot.disabled = false;
+                if (r.error) { showStatus(errorText(r.error), 'error'); return; }
+                // Não diz se a conta existe (assim ninguém descobre que emails têm conta)
+                showStatus('Se houver uma conta com este email, enviámos um link para escolheres uma palavra-passe nova.', 'ok');
+            }, function (err) {
+                forgot.disabled = false;
+                showStatus(errorText(err), 'error');
+            });
+    });
 
 
     // ---- Sessão iniciada ----
     function showDone() {
-        var session = getSession();
-        if (!session) return;
+        readProfile().then(function (profile) {
+            if (!profile) return;
 
-        card.querySelector('.auth-tabs').hidden = true;
-        form.hidden = true;
-        done.hidden = false;
+            card.querySelector('.auth-tabs').hidden = true;
+            form.hidden = true;
+            done.hidden = false;
 
-        done.querySelector('.auth-done__name').textContent = firstName(session.nome);
-        done.querySelector('.auth-done__email').textContent = session.email;
-        var badge = done.querySelector('.auth-done__badge');
-        badge.textContent = t(session.plano === 'premium' ? 'Plano Premium' : 'Plano Gratuito');
-        badge.classList.toggle('is-premium', session.plano === 'premium');
+            done.querySelector('.auth-done__name').textContent = firstName(profile.nome);
+            done.querySelector('.auth-done__email').textContent = profile.email;
+            var badge = done.querySelector('.auth-done__badge');
+            badge.textContent = planText(profile);
+            badge.classList.toggle('is-premium', profile.plano === 'premium');
 
-        done.querySelector('.auth-done__go').focus();
+            openApp.hidden = !isAndroid;
+            getApp.hidden = isAndroid;
+            if (isAndroid) refreshAppLink();
+
+            done.querySelector('.auth-done__go').focus();
+        });
     }
 
-    done.querySelector('.auth-done__out').addEventListener('click', function () {
-        endSession();
+    function showForm(message, kind) {
+        stopAppLink();
         done.hidden = true;
         card.querySelector('.auth-tabs').hidden = false;
         form.hidden = false;
         form.reset();
         setMode('login', true);
-        showStatus('Sessão terminada.', 'ok');
+        if (message) showStatus(message, kind);
+    }
+
+
+    // ---- Abrir na app (Android) ----
+    // O link leva um código novo; renova-se antes dos 60 s em que vale.
+    function refreshAppLink() {
+        stopAppLink();
+        if (document.hidden || done.hidden) return;
+        sb.rpc('criar_codigo_app').then(function (r) {
+            if (r.error || typeof r.data !== 'string') {
+                openApp.removeAttribute('href');
+                openApp.setAttribute('aria-disabled', 'true');
+            } else {
+                openApp.href = 'intent://entrar?codigo=' + encodeURIComponent(r.data)
+                    + '#Intent;scheme=busstrack;package=com.primetech.busstrack;'
+                    + 'S.browser_fallback_url=' + encodeURIComponent(window.BT_SITE_URL + 'app.html') + ';end';
+                openApp.removeAttribute('aria-disabled');
+            }
+            codeTimer = setTimeout(refreshAppLink, CODE_REFRESH_MS);
+        });
+    }
+
+    function stopAppLink() {
+        if (codeTimer) clearTimeout(codeTimer);
+        codeTimer = null;
+    }
+
+    // Ao voltar ao separador, o código antigo pode já ter expirado
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && isAndroid && !done.hidden) refreshAppLink();
+    });
+
+    // Depois de usar o link, o código já não serve: pede outro para a próxima vez
+    openApp.addEventListener('click', function () {
+        setTimeout(refreshAppLink, 1500);
+    });
+
+
+    // ---- Terminar sessão (só neste browser) ----
+    done.querySelector('.auth-done__out').addEventListener('click', function () {
+        sb.auth.signOut({ scope: 'local' }).then(function () {
+            showForm('Sessão terminada.', 'ok');
+        });
+    });
+
+
+    // ---- Apagar conta ----
+    done.querySelector('.auth-done__delete').addEventListener('click', function () {
+        if (!confirm(t('Apagar a conta? As tuas favoritas também são apagadas. Não dá para desfazer.'))) return;
+
+        sb.functions.invoke('apagar-conta', { method: 'POST' }).then(function (r) {
+            if (r.error) {
+                // FunctionsFetchError = sem rede; o resto (resposta de erro do servidor) dá a mensagem geral
+                alert(t(r.error.name === 'FunctionsFetchError'
+                    ? 'Sem ligação. Verifica a internet e tenta outra vez.'
+                    : 'Não foi possível. Tenta outra vez daqui a pouco.'));
+                return;
+            }
+            return sb.auth.signOut({ scope: 'local' }).then(function () {
+                showForm('Conta apagada.', 'ok');
+            });
+        }, function (err) {
+            alert(t(errorText(err)));
+        });
     });
 
 
@@ -339,5 +423,9 @@
     }
 
     setMode(params.get('modo') === 'criar' ? 'criar' : 'login', false);
-    if (getSession()) showDone();
+    if (sb) {
+        sb.auth.getSession().then(function (r) {
+            if (r.data.session) showDone();
+        });
+    }
 })();

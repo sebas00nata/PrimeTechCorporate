@@ -178,6 +178,10 @@
                         </label>
                     </fieldset>
 
+                    <p class="auth-form__forgot" data-only="login">
+                        <button type="button" class="link-btn auth-form__forgot-btn">Esqueci-me da palavra-passe</button>
+                    </p>
+
                     <p class="auth-form__status" role="alert"></p>
 
                     <button class="btn btn--primary auth-form__submit" type="submit">
@@ -198,11 +202,12 @@
                     <p class="auth-done__text">Tens sessão iniciada com <b class="auth-done__email"></b>.</p>
                     <p class="auth-done__plan"><span class="auth-done__badge"></span></p>
                     <a class="btn btn--primary auth-done__go" href="index.html">Ir para o BussTrack</a>
+                    <!-- Só em telemóveis Android: abre a app já com sessão (o link é preenchido no conta.js) -->
+                    <a class="btn btn--outline auth-done__app" hidden>Abrir na app</a>
+                    <a class="link-btn auth-done__get-app" href="app.html">Ter a app BussTrack no telemóvel</a>
                     <button class="link-btn auth-done__out" type="button">Terminar sessão</button>
+                    <button class="link-btn auth-done__delete" type="button">Apagar conta</button>
                 </div>
-
-                <!-- Aviso honesto: isto é uma demonstração sem servidor -->
-                <p class="auth-card__demo">Demonstração: a conta fica guardada só neste browser. Não uses uma palavra-passe que uses noutros sites.</p>
             </section>
 
         </div>
@@ -210,6 +215,8 @@
 
     <script src="js/idioma.js"></script>
     <script src="js/tema.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <script src="js/supabase.js"></script>
     <script src="js/conta.js"></script>
 </body>
 </html>

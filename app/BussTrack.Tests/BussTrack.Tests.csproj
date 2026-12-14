@@ -23,6 +23,13 @@
     <Compile Include="..\BussTrack\Models\LineSketch.cs" Link="Models\LineSketch.cs" />
     <Compile Include="..\BussTrack\Models\DepartureGroups.cs" Link="Models\DepartureGroups.cs" />
     <Compile Include="..\BussTrack\Models\TabSwipeMath.cs" Link="Models\TabSwipeMath.cs" />
+    <Compile Include="..\BussTrack\Models\BusRoute.cs" Link="Models\BusRoute.cs" />
+    <Compile Include="..\BussTrack\Models\MapStop.cs" Link="Models\MapStop.cs" />
+    <Compile Include="..\BussTrack\Models\TripNotes.cs" Link="Models\TripNotes.cs" />
+    <Compile Include="..\BussTrack\Models\ServerTimetable.cs" Link="Models\ServerTimetable.cs" />
+    <Compile Include="..\BussTrack\Models\FavoritesMerge.cs" Link="Models\FavoritesMerge.cs" />
+    <Compile Include="..\BussTrack\Models\AppLink.cs" Link="Models\AppLink.cs" />
+    <Compile Include="..\BussTrack\Models\AccountMessages.cs" Link="Models\AccountMessages.cs" />
   </ItemGroup>
 
   <ItemGroup>

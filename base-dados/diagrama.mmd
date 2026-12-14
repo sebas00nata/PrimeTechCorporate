@@ -1,0 +1,156 @@
+%% Diagrama da base de dados do BussTrack (Supabase).
+%% Abre-se em https://mermaid.live ou no GitHub (mostra-o sozinho).
+%% auth_users é a tabela auth.users do Supabase Auth (as contas).
+erDiagram
+    auth_users {
+        uuid id PK
+        text email
+    }
+
+    administradores {
+        uuid utilizador_id PK,FK
+        timestamptz criado_em
+    }
+
+    linhas {
+        smallint id PK
+        text numero UK "ex.: 901"
+        text nome
+        text cor "#RRGGBB"
+        jsonb tracado "[[lat,lon],...]"
+        geography tracado_geo "preenchido por trigger"
+        smallint ordem
+    }
+
+    paragens {
+        integer id PK
+        text nome
+        text localidade "gerada do nome"
+        float lat
+        float lon
+        bigint osm_id UK "só as do mapa"
+        text rua
+        boolean abrigo
+        boolean banco
+    }
+
+    percurso_paragens {
+        smallint linha_id PK,FK
+        smallint sentido PK "0 ida, 1 volta"
+        integer ordem PK
+        integer paragem_id FK
+    }
+
+    notas {
+        char codigo PK "A, D, G, K, L, N, X"
+        text texto
+        boolean mostrar
+    }
+
+    viagens {
+        integer id PK
+        text codigo UK "901-U-0-0735-2"
+        smallint linha_id FK
+        smallint sentido
+        text dias "uteis ou fds"
+        text notas "letras"
+        boolean ativa
+    }
+
+    horas {
+        integer viagem_id PK,FK
+        smallint seq PK
+        integer paragem_id FK
+        integer minutos "desde a meia-noite"
+    }
+
+    versao_horarios {
+        boolean id PK "uma só linha"
+        integer versao
+        timestamptz atualizado_em
+        text fonte
+    }
+
+    perfis {
+        uuid id PK,FK
+        text nome
+        text plano "gratuito ou premium"
+        timestamptz experiencia_ate
+        timestamptz criado_em
+    }
+
+    favoritas {
+        uuid utilizador_id PK,FK
+        text linha PK,FK "linhas.numero"
+        timestamptz criada_em
+    }
+
+    codigos_app {
+        text hash PK "SHA-256 do código"
+        uuid utilizador_id FK
+        timestamptz criado_em
+        timestamptz expira_em "60 s"
+        timestamptz usado_em
+    }
+
+    autocarros {
+        integer id PK
+        text numero_frota UK
+        text matricula UK
+        boolean ativo
+    }
+
+    condutores {
+        bigint id PK
+        uuid utilizador_id UK,FK
+        text numero UK
+        text nome
+        boolean ativo
+    }
+
+    servicos {
+        bigint id PK
+        date data
+        integer viagem_id FK
+        integer autocarro_id FK
+        bigint condutor_id FK
+        text estado "planeado, em_curso, terminado, cancelado"
+        boolean simulado
+    }
+
+    posicoes {
+        bigint id PK
+        bigint servico_id FK
+        timestamptz registada_em
+        float lat
+        float lon
+        real velocidade
+    }
+
+    posicao_atual {
+        bigint servico_id PK,FK
+        text linha
+        text viagem_codigo
+        float lat
+        float lon
+        timestamptz registada_em
+    }
+
+    auth_users ||--o| administradores : "pode ser"
+    auth_users ||--|| perfis : "tem"
+    auth_users ||--o{ favoritas : "marca"
+    auth_users ||--o{ codigos_app : "pede"
+    auth_users ||--o| condutores : "pode ser"
+
+    linhas ||--o{ percurso_paragens : "passa por"
+    paragens ||--o{ percurso_paragens : "está em"
+    linhas ||--o{ viagens : "tem"
+    viagens ||--|{ horas : "tem"
+    paragens ||--o{ horas : "em"
+    linhas ||--o{ favoritas : "é favorita"
+
+    viagens ||--o{ servicos : "é feita em"
+    autocarros ||--o{ servicos : "faz"
+    condutores ||--o{ servicos : "conduz"
+    servicos ||--o{ posicoes : "envia"
+    servicos ||--o| posicao_atual : "está em"

@@ -24,8 +24,13 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
-		// Dados: por agora, dados de exemplo. Mais tarde troca-se pelo serviço que fala com a API.
-		builder.Services.AddSingleton<IBusDataService, MockBusDataService>();
+		// Servidor (Supabase): horários com cópia no telemóvel, contas e favoritas.
+		// Os JSON que vêm com a app (MockBusDataService) servem na primeira vez sem rede.
+		builder.Services.AddSingleton<SupabaseConnection>();
+		builder.Services.AddSingleton<MockBusDataService>();
+		builder.Services.AddSingleton<IBusDataService, SupabaseBusDataService>();
+		builder.Services.AddSingleton<AccountService>();
+		builder.Services.AddSingleton<FavoritesSync>();
 
 		builder.Services.AddTransient<HomeViewModel>();
 		builder.Services.AddTransient<HomePage>();

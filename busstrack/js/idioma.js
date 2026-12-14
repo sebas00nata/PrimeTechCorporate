@@ -239,18 +239,45 @@
         'Ir para o BussTrack': 'Go to BussTrack',
         'Terminar sessão': 'Sign out',
         'Sessão terminada.': 'Signed out.',
-        'Demonstração: a conta fica guardada só neste browser. Não uses uma palavra-passe que uses noutros sites.':
-            "Demo: the account is only saved in this browser. Don't use a password you use on other sites.",
         'Escreve o teu nome.': 'Enter your name.',
         'Escreve o teu email.': 'Enter your email.',
         'Este email não parece certo. Exemplo: nome@email.com': "This email doesn't look right. Example: name@email.com",
         'Escreve a palavra-passe.': 'Enter your password.',
         'A palavra-passe precisa de pelo menos 8 caracteres.': 'The password needs at least 8 characters.',
         'Já existe uma conta com este email. Entra com ele.': 'There is already an account with this email. Sign in with it.',
-        'Não há nenhuma conta com este email. Cria uma conta primeiro.': 'There is no account with this email. Create an account first.',
-        'Palavra-passe errada. Tenta outra vez.': 'Wrong password. Try again.',
         'Este browser não deixa guardar dados (modo privado?). Tenta noutra janela.':
-            "This browser won't let the site save data (private mode?). Try another window."
+            "This browser won't let the site save data (private mode?). Try another window.",
+
+        // Contas no servidor (Supabase), redefinir.html e app.html
+        "Esqueci-me da palavra-passe": "I forgot my password",
+        "Escreve o email da tua conta.": "Enter the email of your account.",
+        "Se houver uma conta com este email, enviámos um link para escolheres uma palavra-passe nova.": "If there is an account with this email, we've sent a link to choose a new password.",
+        "Email ou palavra-passe errados.": "Wrong email or password.",
+        "Demasiadas tentativas. Espera um minuto e tenta outra vez.": "Too many attempts. Wait a minute and try again.",
+        "Sem ligação. Verifica a internet e tenta outra vez.": "No connection. Check your internet and try again.",
+        "Não foi possível. Tenta outra vez daqui a pouco.": "That didn't work. Try again in a moment.",
+        "Premium · experiência até": "Premium · trial until",
+        "Abrir na app": "Open in the app",
+        "Ter a app BussTrack no telemóvel": "Get the BussTrack app on your phone",
+        "Apagar conta": "Delete account",
+        "Apagar a conta? As tuas favoritas também são apagadas. Não dá para desfazer.": "Delete your account? Your favourites are deleted too. This cannot be undone.",
+        "Conta apagada.": "Account deleted.",
+        "Nova palavra-passe": "New password",
+        "Escolhe uma palavra-passe nova para a tua conta BussTrack.": "Choose a new password for your BussTrack account.",
+        "Palavra-passe nova": "New password",
+        "Repete a palavra-passe": "Repeat the password",
+        "Guardar palavra-passe": "Save password",
+        "A verificar o link...": "Checking the link...",
+        "Ir para o login": "Go to sign in",
+        "Este link já expirou ou já foi usado. No login, carrega outra vez em \"Esqueci-me da palavra-passe\".": "This link has expired or was already used. On the sign-in page, press \"I forgot my password\" again.",
+        "As duas palavras-passe não são iguais.": "The two passwords don't match.",
+        "Essa já é a tua palavra-passe. Escolhe outra.": "That is already your password. Choose another one.",
+        "Palavra-passe mudada. Já podes entrar com ela.": "Password changed. You can now sign in with it.",
+        "A app BussTrack para Android.": "The BussTrack app for Android.",
+        "A app BussTrack ainda não está na Google Play": "The BussTrack app isn't on Google Play yet",
+        "A app está a ser feita. Quando estiver na Google Play, o link aparece aqui.": "The app is being built. When it's on Google Play, the link will appear here.",
+        "Até lá, a tua conta funciona neste site: as tuas linhas favoritas ficam guardadas nela.": "Until then, your account works on this website: your favourite lines are saved in it.",
+        "Voltar ao BussTrack": "Back to BussTrack"
     };
 
     var DICTS = { en: EN };

@@ -120,35 +120,9 @@ public class MockBusDataService : IBusDataService
 			stops.Add(new TripStop { Name = name, Time = time });
 		}
 
-		return new BusTrip
-		{
-			LineNumber = lineNumber,
-			Days = table.Days == "fds" ? ServiceDays.Weekends : ServiceDays.Weekdays,
-			Note = DescribeNotes(codes, notes),
-			// Letras das notas (as dos PDFs da Ribatejana, mais N e G para o horário de agosto):
-			// A = só no período escolar, D = só fora dele, K = não a 13 de junho, L = não na Ascensão.
-			OnlyIn = codes.Contains('A') ? SchoolPeriod.School
-				: codes.Contains('D') ? SchoolPeriod.Holidays
-				: null,
-			SkipsAugust = codes.Contains('N'),
-			OnlyInAugust = codes.Contains('G'),
-			SkipsAscension = codes.Contains('L'),
-			SkipsJune13 = codes.Contains('K'),
-			Stops = stops,
-		};
-	}
-
-	/// <summary>
-	/// O texto das notas de um autocarro, ex.: "Só em período escolar · Não se faz na quinta-feira da Ascensão".
-	/// As letras que não estão no dicionário (como a N, "não se faz em agosto") não aparecem no cartão.
-	/// </summary>
-	static string? DescribeNotes(string codes, Dictionary<string, string> notes)
-	{
-		var texts = codes
-			.Select(code => notes.GetValueOrDefault(code.ToString()))
-			.OfType<string>()
-			.ToList();
-		return texts.Count == 0 ? null : string.Join(" · ", texts);
+		// As letras que não estão no dicionário (como a N, "não se faz em agosto") não aparecem no cartão.
+		var days = table.Days == "fds" ? ServiceDays.Weekends : ServiceDays.Weekdays;
+		return TripNotes.CreateTrip(lineNumber, days, codes, stops, notes);
 	}
 
 	// ===== Forma dos ficheiros JSON =====

@@ -15,6 +15,47 @@
             <Label Text="A tua zona, as tuas linhas e como a app funciona"
                    Style="{StaticResource BtGreeting}" Margin="0,2,0,6" />
 
+            <!-- Conta (a mesma do site) -->
+            <Label Text="A tua conta" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource BtCard}">
+                <VerticalStackLayout Spacing="2">
+                    <Label x:Name="AccountTitle" Text="Sem sessão iniciada" Style="{StaticResource BtCardTitle}" />
+                    <Label x:Name="AccountDetails" Style="{StaticResource BtBody}" LineBreakMode="WordWrap"
+                           Text="Entra para guardar as tuas linhas favoritas na conta (a mesma do site)." />
+                    <Grid x:Name="SignedOutButtons" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0">
+                        <Border Style="{StaticResource BtToggle}" Stroke="{StaticResource BtAccent}"
+                                SemanticProperties.Description="Entrar">
+                            <Label Text="Entrar" Style="{StaticResource BtToggleText}" TextColor="{StaticResource BtAccent}" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSignInTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource BtToggle}"
+                                SemanticProperties.Description="Criar conta">
+                            <Label Text="Criar conta" Style="{StaticResource BtToggleText}" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSignUpTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </Grid>
+                    <Grid x:Name="SignedInButtons" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0" IsVisible="False">
+                        <Border Style="{StaticResource BtToggle}" SemanticProperties.Description="Terminar sessão">
+                            <Label Text="Sair" Style="{StaticResource BtToggleText}" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSignOutTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource BtToggle}"
+                                SemanticProperties.Description="Apagar a conta">
+                            <Label Text="Apagar conta" Style="{StaticResource BtToggleText}" TextColor="{StaticResource BtDanger}" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnDeleteAccountTapped" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Zona -->
             <Label Text="A tua zona" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource BtFavCard}">
