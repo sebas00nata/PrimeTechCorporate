@@ -171,7 +171,6 @@ section[id] {
 
 .section--light  { background-color: var(--color-bg-light); }
 .section--alt    { background-color: var(--color-bg-alt); }
-.section--tint   { background-color: #eef5ff; }
 .section--dark   { background-color: var(--color-dark);   color: var(--color-white); }
 
 /* Cabeçalho de secção: etiqueta + título + texto */
@@ -181,23 +180,10 @@ section[id] {
     text-align: center;
 }
 
-.eyebrow {
-    color: var(--color-accent-2);
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: var(--space-xs);
-}
-
 .section-title {
     font-size: clamp(28px, 4vw, 40px);
     line-height: 1.2;
     margin-bottom: var(--space-sm);
-}
-
-.section-title--left {
-    margin-bottom: var(--space-md);
 }
 
 .section-lead {
@@ -210,68 +196,13 @@ section[id] {
     color: var(--color-text-soft);
 }
 
-.lead {
-    font-size: 17px;
-    line-height: 1.7;
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-sm);
-}
-
 /* --- Grelhas --- */
 .grid {
     display: grid;
     gap: var(--space-md);
 }
 
-.grid--2 { grid-template-columns: repeat(2, 1fr); }
 .grid--3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-
-/* --- Duas colunas (texto + imagem) --- */
-.split {
-    display: flex;
-    align-items: center;
-    gap: 72px;
-}
-
-/* A imagem ocupa a mesma altura das caixas ao lado (topo e fundo alinhados) */
-.split--stretch {
-    align-items: stretch;
-}
-
-.split--stretch .split__media {
-    position: relative;
-    min-height: 320px;
-}
-
-.split--stretch .split__media img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-}
-
-.split__text,
-.split__media {
-    flex: 1;
-    min-width: 0;
-}
-
-/* Empilha elementos na vertical com espaço entre eles */
-.stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-}
-
-.rounded-img {
-    width: 100%;
-    border-radius: var(--radius-md);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-}
-
-.mt-lg { margin-top: var(--space-lg); }
 
 
 /* =========================================================
@@ -1107,9 +1038,6 @@ section[id] {
 /* =========================================================
    8. SECÇÃO: BUSSTRACK (PRODUTO)
    ========================================================= */
-/* (a imagem usa o estilo .split--stretch) */
-
-
 /* =========================================================
    9. SECÇÃO: PLANOS
    ========================================================= */
@@ -1467,24 +1395,6 @@ section[id] {
         justify-content: center;
     }
 
-    .split {
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--space-lg);
-    }
-
-    .split__media,
-    .split__text {
-        width: 100%;
-        flex: none;
-    }
-
-
-    /* Em coluna a imagem tem proporção própria (em vez da altura das caixas) */
-    .split--stretch .split__media {
-        min-height: 0;
-        aspect-ratio: 16 / 10;
-    }
 }
 
 /* Telemóvel */
@@ -1627,13 +1537,8 @@ section[id] {
         margin-bottom: var(--space-lg);
     }
 
-    .section-lead,
-    .lead {
+    .section-lead {
         font-size: 16px;
-    }
-
-    .grid--2 {
-        grid-template-columns: 1fr;
     }
 
     .card,
@@ -1686,13 +1591,6 @@ section[id] {
 /* Enquanto o GSAP anima um elemento, as transições do CSS ficam desligadas */
 .is-animating {
     transition: none !important;
-}
-
-/* As imagens são ampliadas pelo GSAP (cortina + parallax):
-   a caixa corta o que sai para fora, senão a página ganhava scroll para o lado */
-.split--stretch .split__media {
-    overflow: hidden;
-    border-radius: var(--radius-md);
 }
 
 /* A grelha do início desliza ao fazer scroll (variável mexida pelo GSAP) */
@@ -2268,11 +2166,6 @@ html.gsap-scroll {
 /* Os pontos laterais saem de cena durante a montra (no lugar deles fica a lista de passos) */
 .dots {
     transition: opacity 0.3s ease;
-}
-
-.dots.is-hidden {
-    opacity: 0;
-    pointer-events: none;
 }
 
 /* --- Textos ao lado do telemóvel --- */
@@ -3573,7 +3466,6 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
    (o ciano #38bdf8 do modo noturno não se lê em branco) */
 [data-theme="light"] .nav a:hover,
 [data-theme="light"] .nav a.active,
-[data-theme="light"] .eyebrow,
 [data-theme="light"] .showcase__num,
 [data-theme="light"] .showcase__all-eyebrow,
 [data-theme="light"] .lang__option[aria-checked="true"] {

@@ -44,14 +44,33 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <!-- Foto de fundo do início (a maior imagem visível ao abrir): começa a descarregar logo -->
+    <link rel="preload" as="image" href="imagens/imgSobreNos.webp" type="image/webp" fetchpriority="high">
+
     <link rel="stylesheet" href="style.css">
+
+    <!-- Scripts com "defer": descarregam em paralelo e só correm depois de a página
+         estar lida, pela mesma ordem (o GSAP primeiro, depois os nossos) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
+
+    <script defer src="js/idioma.js"></script>
+    <script defer src="js/tema.js"></script>
+    <script defer src="js/conta.js"></script>
+    <script defer src="js/script.js"></script>
+    <script defer src="js/animacoes.js"></script>
 </head>
 
 <body>
 
-    <!-- Ícones (SVG). Para usar: <svg class="icon"><use href="#i-nome"></use></svg> -->
+    <!-- Ícones (SVG). Para usar: <svg class="icon" aria-hidden="true"><use href="#i-nome"></use></svg> -->
     <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
         <symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol>
         <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
@@ -111,15 +130,15 @@
             </a>
 
             <button class="theme-toggle" type="button" aria-label="Mudar para modo claro">
-                <svg class="icon theme-toggle__sun"><use href="#i-sun"></use></svg>
-                <svg class="icon theme-toggle__moon"><use href="#i-moon"></use></svg>
+                <svg class="icon theme-toggle__sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+                <svg class="icon theme-toggle__moon" aria-hidden="true"><use href="#i-moon"></use></svg>
             </button>
 
             <div class="lang">
                 <button class="lang__btn" type="button" aria-label="Escolher idioma" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu">
-                    <svg class="icon"><use href="#i-globe"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
                     <span class="lang__current">PT</span>
-                    <svg class="icon lang__chevron"><use href="#i-chevron"></use></svg>
+                    <svg class="icon lang__chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
                 </button>
                 <!-- As opções são criadas pelo js/idioma.js -->
                 <ul class="lang__menu" id="lang-menu" role="menu"></ul>
@@ -236,7 +255,7 @@
                             <small class="screen__sub">Bom dia!</small>
                             <strong class="screen__title">Para onde vais?</strong>
                         </div>
-                        <div class="app-search"><svg class="icon"><use href="#i-search"></use></svg><span>Procurar linha ou paragem</span></div>
+                        <div class="app-search"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Procurar linha ou paragem</span></div>
 
                         <p class="app-label">Favoritos</p>
                         <div class="app-card app-card--fav">
@@ -247,9 +266,9 @@
 
                         <p class="app-label">Paragens perto de ti</p>
                         <ul class="app-list">
-                            <li class="app-row"><svg class="icon"><use href="#i-pin"></use></svg><div><b>Largo da Câmara</b><small>150 m · 101 · 205</small></div><span class="app-min"><b>2</b> min</span></li>
-                            <li class="app-row"><svg class="icon"><use href="#i-pin"></use></svg><div><b>Escola Secundária</b><small>400 m · 205</small></div><span class="app-min"><b>7</b> min</span></li>
-                            <li class="app-row"><svg class="icon"><use href="#i-pin"></use></svg><div><b>Centro de Saúde</b><small>650 m · 15</small></div><span class="app-min"><b>12</b> min</span></li>
+                            <li class="app-row"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><div><b>Largo da Câmara</b><small>150 m · 101 · 205</small></div><span class="app-min"><b>2</b> min</span></li>
+                            <li class="app-row"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><div><b>Escola Secundária</b><small>400 m · 205</small></div><span class="app-min"><b>7</b> min</span></li>
+                            <li class="app-row"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><div><b>Centro de Saúde</b><small>650 m · 15</small></div><span class="app-min"><b>12</b> min</span></li>
                         </ul>
                     </div>
 
@@ -276,38 +295,38 @@
                                 <li class="is-mine">Largo da Câmara <em>A tua paragem</em></li>
                                 <li>Samora City</li>
                             </ol>
-                            <span class="timeline__bus"><svg class="icon"><use href="#i-bus"></use></svg></span>
+                            <span class="timeline__bus"><svg class="icon" aria-hidden="true"><use href="#i-bus"></use></svg></span>
                         </div>
                     </div>
 
                     <!-- Ecrã 4: Alertas - notificações -->
                     <div class="screen screen--alerts">
                         <div class="push">
-                            <span class="push__icon"><svg class="icon"><use href="#i-bus"></use></svg></span>
+                            <span class="push__icon"><svg class="icon" aria-hidden="true"><use href="#i-bus"></use></svg></span>
                             <div><b>BussTrack <small>agora</small></b><span>O autocarro 101 está a 2 min do Largo da Câmara.</span></div>
                         </div>
 
                         <div class="screen__top"><strong class="screen__title">Alertas</strong></div>
                         <ul class="app-list">
-                            <li class="app-row"><svg class="icon"><use href="#i-bell"></use></svg><div><b>101 · Largo da Câmara</b><small>Avisar 2 min antes</small></div><span class="toggle"><span></span></span></li>
-                            <li class="app-row"><svg class="icon"><use href="#i-bell"></use></svg><div><b>205 · Escola Secundária</b><small>Avisar 5 min antes</small></div><span class="toggle"><span></span></span></li>
-                            <li class="app-row app-row--warn"><svg class="icon"><use href="#i-alert"></use></svg><div><b>Linha 15 com atraso</b><small>+3 min · Samora City</small></div></li>
+                            <li class="app-row"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg><div><b>101 · Largo da Câmara</b><small>Avisar 2 min antes</small></div><span class="toggle"><span></span></span></li>
+                            <li class="app-row"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg><div><b>205 · Escola Secundária</b><small>Avisar 5 min antes</small></div><span class="toggle"><span></span></span></li>
+                            <li class="app-row app-row--warn"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div><b>Linha 15 com atraso</b><small>+3 min · Samora City</small></div></li>
                         </ul>
                     </div>
 
                     <!-- Ecrã 5: Perfil - favoritos e Premium -->
                     <div class="screen screen--profile">
                         <div class="profile">
-                            <span class="profile__avatar"><svg class="icon"><use href="#i-user"></use></svg></span>
+                            <span class="profile__avatar"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></span>
                             <strong class="screen__title">O meu perfil</strong>
-                            <span class="premium-badge"><svg class="icon"><use href="#i-crown"></use></svg>Premium</span>
+                            <span class="premium-badge"><svg class="icon" aria-hidden="true"><use href="#i-crown"></use></svg>Premium</span>
                         </div>
 
                         <p class="app-label">Linhas favoritas</p>
                         <ul class="app-list">
-                            <li class="app-row"><span class="line-badge">101</span><div><b>Casa → Escola</b></div><svg class="icon app-star"><use href="#i-star"></use></svg></li>
-                            <li class="app-row"><span class="line-badge">205</span><div><b>Escola → Centro</b></div><svg class="icon app-star"><use href="#i-star"></use></svg></li>
-                            <li class="app-row"><span class="line-badge">15</span><div><b>Samora City</b></div><svg class="icon app-star"><use href="#i-star"></use></svg></li>
+                            <li class="app-row"><span class="line-badge">101</span><div><b>Casa → Escola</b></div><svg class="icon app-star" aria-hidden="true"><use href="#i-star"></use></svg></li>
+                            <li class="app-row"><span class="line-badge">205</span><div><b>Escola → Centro</b></div><svg class="icon app-star" aria-hidden="true"><use href="#i-star"></use></svg></li>
+                            <li class="app-row"><span class="line-badge">15</span><div><b>Samora City</b></div><svg class="icon app-star" aria-hidden="true"><use href="#i-star"></use></svg></li>
                         </ul>
 
                         <ul class="perks">
@@ -319,11 +338,11 @@
                     <!-- Barra de separadores da app -->
                     <div class="phone__tabs">
                         <span class="phone__tab-indicator"></span>
-                        <span class="phone__tab"><svg class="icon"><use href="#i-home"></use></svg>Início</span>
-                        <span class="phone__tab"><svg class="icon"><use href="#i-bus"></use></svg>Linhas</span>
-                        <span class="phone__tab"><svg class="icon"><use href="#i-map"></use></svg>Mapa</span>
-                        <span class="phone__tab"><svg class="icon"><use href="#i-bell"></use></svg>Alertas</span>
-                        <span class="phone__tab"><svg class="icon"><use href="#i-user"></use></svg>Perfil</span>
+                        <span class="phone__tab"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>Início</span>
+                        <span class="phone__tab"><svg class="icon" aria-hidden="true"><use href="#i-bus"></use></svg>Linhas</span>
+                        <span class="phone__tab"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg>Mapa</span>
+                        <span class="phone__tab"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>Alertas</span>
+                        <span class="phone__tab"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>Perfil</span>
                     </div>
                 </div>
                 </div>
@@ -367,7 +386,7 @@
 
                     <!-- Frase final: aparece depois de o telemóvel sair -->
                     <div class="showcase__outro" aria-hidden="true">
-                        <span class="showcase__outro-icon"><svg class="icon"><use href="#i-bus"></use></svg></span>
+                        <span class="showcase__outro-icon"><svg class="icon" aria-hidden="true"><use href="#i-bus"></use></svg></span>
                         <p class="showcase__outro-title">Nunca mais esperes <span>sem saber.</span></p>
                         <p class="showcase__outro-text">BussTrack · by PrimeTech</p>
                     </div>
@@ -395,21 +414,21 @@
                             </div>
                             <ul class="showcase__feats">
                                 <li class="feat" tabindex="0">
-                                    <span class="feat__icon"><svg class="icon"><use href="#i-pin"></use></svg></span>
+                                    <span class="feat__icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></span>
                                     <div class="feat__body">
                                         <h3 class="feat__title">Localização em tempo real</h3>
                                         <div class="feat__desc"><p>Acompanhe a localização dos autocarros através do mapa com atualizações ao segundo.</p></div>
                                     </div>
                                 </li>
                                 <li class="feat" tabindex="0">
-                                    <span class="feat__icon"><svg class="icon"><use href="#i-map"></use></svg></span>
+                                    <span class="feat__icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span>
                                     <div class="feat__body">
                                         <h3 class="feat__title">Mapa interativo</h3>
                                         <div class="feat__desc"><p>Consulte os autocarros e as paragens disponíveis de forma visual e intuitiva.</p></div>
                                     </div>
                                 </li>
                                 <li class="feat" tabindex="0">
-                                    <span class="feat__icon"><svg class="icon"><use href="#i-route"></use></svg></span>
+                                    <span class="feat__icon"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg></span>
                                     <div class="feat__body">
                                         <h3 class="feat__title">Informação sobre percursos</h3>
                                         <div class="feat__desc"><p>Veja os percursos completos realizados pelos autocarros e planeie melhor.</p></div>
@@ -420,21 +439,21 @@
 
                         <ul class="showcase__feats showcase__feats--right">
                             <li class="feat" tabindex="0">
-                                <span class="feat__icon"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                                <span class="feat__icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
                                 <div class="feat__body">
                                     <h3 class="feat__title">Melhor gestão do tempo</h3>
                                     <div class="feat__desc"><p>Evite chegar demasiado cedo à paragem e esperar desnecessariamente.</p></div>
                                 </div>
                             </li>
                             <li class="feat" tabindex="0">
-                                <span class="feat__icon"><svg class="icon"><use href="#i-bell"></use></svg></span>
+                                <span class="feat__icon"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></span>
                                 <div class="feat__body">
                                     <h3 class="feat__title">Notificações</h3>
                                     <div class="feat__desc"><p>Receba alertas quando o autocarro se aproxima da sua paragem.</p></div>
                                 </div>
                             </li>
                             <li class="feat" tabindex="0">
-                                <span class="feat__icon"><svg class="icon"><use href="#i-chart"></use></svg></span>
+                                <span class="feat__icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span>
                                 <div class="feat__body">
                                     <h3 class="feat__title">Histórico de viagens</h3>
                                     <div class="feat__desc"><p>Consulte as suas deslocações anteriores e padrões de utilização.</p></div>
@@ -468,7 +487,7 @@
                 <div class="product-grid">
                         <article class="card card--panel product-card product-card--problem">
                             <div class="card__head">
-                                <span class="icon-box icon-box--danger"><svg class="icon"><use href="#i-x"></use></svg></span>
+                                <span class="icon-box icon-box--danger"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></span>
                                 <h3 class="card__title">O problema</h3>
                             </div>
                             <ul class="list list--x">
@@ -481,7 +500,7 @@
 
                         <article class="card card--panel product-card product-card--solution">
                             <div class="card__head">
-                                <span class="icon-box icon-box--accent"><svg class="icon"><use href="#i-check"></use></svg></span>
+                                <span class="icon-box icon-box--accent"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
                                 <h3 class="card__title">A Nossa solução</h3>
                             </div>
                             <ul class="list list--check">
@@ -516,21 +535,21 @@
 
                     <article class="card card--tinted step">
                         <span class="step__stop" aria-hidden="true">1</span>
-                        <div class="card__icon"><svg class="icon"><use href="#i-phone"></use></svg></div>
+                        <div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></div>
                         <h3 class="card__title">Abrir a aplicação</h3>
                         <p>O utilizador abre o BussTrack no seu dispositivo móvel. Interface simples e intuitiva, disponível em qualquer smartphone.</p>
                     </article>
 
                     <article class="card card--tinted step">
                         <span class="step__stop" aria-hidden="true">2</span>
-                        <div class="card__icon"><svg class="icon"><use href="#i-map"></use></svg></div>
+                        <div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></div>
                         <h3 class="card__title">Consultar o Mapa</h3>
                         <p>O utilizador vê os autocarros e as suas localizações atualizadas em tempo real no mapa interativo.</p>
                     </article>
 
                     <article class="card card--tinted step">
                         <span class="step__stop" aria-hidden="true">3</span>
-                        <div class="card__icon"><svg class="icon"><use href="#i-clock"></use></svg></div>
+                        <div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></div>
                         <h3 class="card__title">Planear a Deslocação</h3>
                         <p>Com essa informação, o utilizador decide quando deve sair de casa e dirigir-se à paragem. Sem esperas desnecessárias.</p>
                     </article>
@@ -555,37 +574,37 @@
 
                 <div class="grid grid--3">
                     <article class="card card--outline">
-                        <div class="card__icon"><svg class="icon"><use href="#i-pin"></use></svg></div>
+                        <div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></div>
                         <h3 class="card__title">Localização em tempo real</h3>
                         <p>Acompanhe a localização dos autocarros através do mapa com atualizações ao segundo.</p>
                     </article>
 
                     <article class="card card--outline">
-                        <div class="card__icon"><svg class="icon"><use href="#i-map"></use></svg></div>
+                        <div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></div>
                         <h3 class="card__title">Mapa interativo</h3>
                         <p>Consulte os autocarros e as paragens disponíveis de forma visual e intuitiva.</p>
                     </article>
 
                     <article class="card card--outline">
-                        <div class="card__icon"><svg class="icon"><use href="#i-route"></use></svg></div>
+                        <div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg></div>
                         <h3 class="card__title">Informação sobre percursos</h3>
                         <p>Veja os percursos completos realizados pelos autocarros e planeie melhor.</p>
                     </article>
 
                     <article class="card card--outline">
-                        <div class="card__icon"><svg class="icon"><use href="#i-clock"></use></svg></div>
+                        <div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></div>
                         <h3 class="card__title">Melhor gestão do tempo</h3>
                         <p>Evite chegar demasiado cedo à paragem e esperar desnecessariamente.</p>
                     </article>
 
                     <article class="card card--outline">
-                        <div class="card__icon"><svg class="icon"><use href="#i-bell"></use></svg></div>
+                        <div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></div>
                         <h3 class="card__title">Notificações</h3>
                         <p>Receba alertas quando o autocarro se aproxima da sua paragem.</p>
                     </article>
 
                     <article class="card card--outline">
-                        <div class="card__icon"><svg class="icon"><use href="#i-chart"></use></svg></div>
+                        <div class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></div>
                         <h3 class="card__title">Histórico de viagens</h3>
                         <p>Consulte as suas deslocações anteriores e padrões de utilização.</p>
                     </article>
@@ -664,7 +683,7 @@
             <!-- Vídeo de fundo (feito em Remotion): autocarro visto de cima, em loop.
                  Sem som, para o browser o deixar tocar sozinho. -->
             <div class="about__bg" aria-hidden="true">
-                <video autoplay muted loop playsinline preload="auto" poster="imagens/fundo-autocarro.jpg">
+                <video autoplay muted loop playsinline preload="auto" poster="imagens/fundo-autocarro.webp">
                     <!-- Só MP4 (H.264): toca em todos os browsers. A versão WebM dava
                          erro de descodificação no Chrome e o vídeo ficava parado. -->
                     <source src="imagens/fundo-autocarro.mp4" type="video/mp4">
@@ -703,7 +722,7 @@
                     </a>
                     <p class="footer__about">Acompanha os autocarros em tempo real e planeia melhor as tuas deslocações. Uma aplicação da PrimeTech Corporate.</p>
                     <p class="footer__region">
-                        <svg class="icon"><use href="#i-globe"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
                         <span>Portugal</span>
                     </p>
                 </div>
@@ -743,23 +762,23 @@
                         <h2 class="footer__title">Contactos</h2>
                         <ul class="footer__contacts">
                             <li>
-                                <svg class="icon"><use href="#i-mail"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
                                 <a href="mailto:primetechepsm@gmail.com">primetechepsm<wbr>@gmail.com</a>
                             </li>
                             <li>
-                                <svg class="icon"><use href="#i-phone"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
                                 <a href="tel:+351916856931">916 856 931</a>
                             </li>
                             <li>
-                                <svg class="icon"><use href="#i-pin"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
                                 <span>Rua Jaime Cortesão, Lote 19, 4.º F</span>
                             </li>
                             <li>
-                                <svg class="icon"><use href="#i-share"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>
                                 <span>Redes sociais em breve</span>
                             </li>
                             <li>
-                                <svg class="icon"><use href="#i-briefcase"></use></svg>
+                                <svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg>
                                 <a href="https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/contactos.html" target="_blank" rel="noopener">Contactos da empresa</a>
                             </li>
                         </ul>
@@ -782,18 +801,6 @@
     </div><!-- /#smooth-content -->
     </div><!-- /#smooth-wrapper -->
 
-    <!-- GSAP: biblioteca de animações e plugins usados em js/animacoes.js -->
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
-
-    <script src="js/idioma.js"></script>
-    <script src="js/tema.js"></script>
-    <script src="js/conta.js"></script>
-    <script src="js/script.js"></script>
-    <script src="js/animacoes.js"></script>
+    <!-- Os scripts (GSAP e js/*.js) estão no <head>, com "defer" -->
 </body>
 </html>

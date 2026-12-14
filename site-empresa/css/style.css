@@ -268,7 +268,7 @@ a:focus-visible, button:focus-visible {
     font-variant-numeric: tabular-nums;
 }
 .atalho div { flex: 1; min-width: 0; }
-.atalho h3 { font-size: 17px; font-weight: 600; color: var(--azul-escuro); margin-bottom: 3px; }
+.atalho h2 { font-size: 17px; font-weight: 600; color: var(--azul-escuro); margin-bottom: 3px; }
 .atalho p { font-size: 14px; color: var(--texto-suave); }
 .atalho .seta { font-size: 20px; color: #94a3b8; transition: color .2s, transform .2s; }
 .atalho:hover .seta { color: var(--ciano-texto); transform: translateX(4px); }
@@ -289,7 +289,7 @@ a:focus-visible, button:focus-visible {
         var(--gradiente-marca) border-box;
     box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 20px 38px -16px rgba(3,153,204,.5);
 }
-.atalho[href="produto.html"] h3 { color: white; }
+.atalho[href="produto.html"] h2 { color: white; }
 .atalho[href="produto.html"] p { color: var(--cinza-claro); }
 .atalho[href="produto.html"] .num { background: rgba(56,189,248,.14); color: var(--ciano); }
 .atalho[href="produto.html"]:hover .num { background: var(--gradiente-marca); color: var(--azul-escuro); }
@@ -346,7 +346,7 @@ a:focus-visible, button:focus-visible {
     background: #e0f2fe;
 }
 .linha-cartao .icone-img { width: 28px; height: 28px; }
-.linha-cartao h3 { font-size: 18px; font-weight: 600; color: var(--azul-escuro); margin-bottom: 6px; }
+.linha-cartao h2 { font-size: 18px; font-weight: 600; color: var(--azul-escuro); margin-bottom: 6px; }
 .linha-cartao p { font-size: 15px; line-height: 1.6; color: var(--texto-suave); }
 .linha-cartao.destaque {
     border-color: transparent;
@@ -355,7 +355,7 @@ a:focus-visible, button:focus-visible {
         linear-gradient(135deg, #38bdf8, rgba(3,153,204,.15) 60%, #0399cc) border-box;
 }
 .linha-cartao.destaque .icone { background: rgba(56,189,248,.12); }
-.linha-cartao.destaque h3 { color: white; }
+.linha-cartao.destaque h2 { color: white; }
 .linha-cartao.destaque p { color: var(--cinza-claro); }
 .link-seta {
     display: inline-flex;
@@ -461,7 +461,7 @@ a:focus-visible, button:focus-visible {
     border-radius: 16px;
     padding: 22px;
 }
-.caixa-escura h3 { font-size: 18px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.caixa-escura h2 { font-size: 18px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .caixa-escura p { font-size: 15px; line-height: 1.6; color: var(--cinza-claro); }
 .fundo-simb, .fundo-verde {
     width: 30px; height: 30px;
@@ -556,7 +556,7 @@ a:focus-visible, button:focus-visible {
     box-shadow: var(--sombra-cartao);
 }
 .cartao .icone { font-size: 34px; display: block; margin-bottom: 12px; }
-.cartao h3 { font-size: 17px; font-weight: 600; color: var(--azul-escuro); margin-bottom: 6px; }
+.cartao h2 { font-size: 17px; font-weight: 600; color: var(--azul-escuro); margin-bottom: 6px; }
 .cartao p { color: var(--texto-suave); font-size: 15px; }
 /* Rodapé (igual em todas as páginas) */
 .rodape {
@@ -876,7 +876,7 @@ html { overscroll-behavior: none; }   /* sem o efeito elástico no topo e no fun
     .pagina-sobre .linha-cartao { padding: 10px 16px; gap: 14px; }
     .pagina-sobre .linha-cartao .icone { width: 40px; height: 40px; }
     .pagina-sobre .linha-cartao .icone-img { width: 22px; height: 22px; }
-    .pagina-sobre .linha-cartao h3 { font-size: 16px; margin-bottom: 2px; }
+    .pagina-sobre .linha-cartao h2 { font-size: 16px; margin-bottom: 2px; }
     .pagina-sobre .linha-cartao p { font-size: 13.5px; }
     .equipa { padding: 12px 22px; }
     .equipa .eyebrow { margin-bottom: 2px; }
@@ -888,7 +888,7 @@ html { overscroll-behavior: none; }   /* sem o efeito elástico no topo e no fun
     .pagina-produto .col-texto h1 { font-size: 34px; margin-bottom: 12px; }
     .pagina-produto .col-texto > p { font-size: 14.5px; margin-bottom: 8px; }
     .pagina-produto .caixa-escura { padding: 14px 16px; }
-    .pagina-produto .caixa-escura h3 { font-size: 16px; margin-bottom: 6px; }
+    .pagina-produto .caixa-escura h2 { font-size: 16px; margin-bottom: 6px; }
     .pagina-produto .caixa-escura p { font-size: 14px; line-height: 1.5; }
     .pagina-produto .btn-grande { margin-top: 16px; padding: 13px 24px; }
 }
