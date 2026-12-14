@@ -31,5 +31,6 @@ index, sobre, produto, contactos, termos e privacidade são idênticas pixel a p
   que é o correto para acessibilidade; o logótipo está dentro de um link com `aria-label`.
 
 ## Nota
-- As alterações em `busstrack/` que aparecem no git não são desta otimização (foram feitas por outra
-  pessoa/tarefa ao mesmo tempo) e não foram incluídas no commit.
+- Ao mesmo tempo correu outra tarefa de otimização que também mexeu no `busstrack/` (scripts com defer,
+  poster do vídeo em WebP, CSS sem uso removido) e fez o commit 5489e14, que já inclui as mudanças
+  do site da empresa descritas acima. O estado anterior a tudo isto está na tag de backup (commit c4e3b68).
