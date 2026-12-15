@@ -205,6 +205,13 @@
                 <!-- Depois do login -->
                 <div class="auth-done" hidden>
                     <span class="auth-done__avatar"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></span>
+                    <!-- Cargo na PrimeTech (ex.: CEO): só aparece em quem tem cargo (js/conta.js) -->
+                    <p class="auth-done__role" hidden>
+                        <span class="role-badge">
+                            <svg class="icon" aria-hidden="true"><use href="#i-crown"></use></svg>
+                            <span class="role-badge__text"></span>
+                        </span>
+                    </p>
                     <p class="auth-done__hello">Olá, <b class="auth-done__name"></b>!</p>
                     <p class="auth-done__text">Tens sessão iniciada com <b class="auth-done__email"></b>.</p>
                     <p class="auth-done__plan"><span class="auth-done__badge"></span></p>

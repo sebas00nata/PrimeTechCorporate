@@ -54,7 +54,7 @@
         }
     }
 
-    // O perfil de quem tem sessão: { nome, plano, experiencia_ate } ou null
+    // O perfil de quem tem sessão: { nome, plano, experiencia_ate, cargo } ou null
     function readProfile() {
         if (!sb) return Promise.resolve(null);
         return sb.auth.getSession().then(function (r) {
@@ -66,6 +66,8 @@
                     nome: row ? row.nome : (meta.nome || ''),
                     plano: row ? row.plano : 'gratuito',
                     experiencia_ate: row ? row.experiencia_ate : null,
+                    // Cargo na PrimeTech (ex.: "CEO"); só o servidor o dá
+                    cargo: row && row.cargo ? String(row.cargo).trim() : '',
                     email: r.data.session.user.email
                 };
             });
@@ -100,6 +102,15 @@
             if (profile && label) {
                 label.textContent = t('Olá,') + ' ' + firstName(profile.nome);
                 accountLink.classList.add('is-signed-in');
+                if (profile.cargo) {
+                    // Selo vermelho com o cargo (no telemóvel fica só um ponto vermelho)
+                    var role = document.createElement('span');
+                    role.className = 'nav-account__role';
+                    role.textContent = profile.cargo;
+                    accountLink.appendChild(role);
+                    accountLink.classList.add('has-role');
+                    accountLink.setAttribute('aria-label', label.textContent + ' (' + profile.cargo + ')');
+                }
             }
         });
     }
@@ -329,6 +340,13 @@
             var badge = done.querySelector('.auth-done__badge');
             badge.textContent = planText(profile);
             badge.classList.toggle('is-premium', profile.plano === 'premium');
+
+            var role = done.querySelector('.auth-done__role');
+            role.hidden = !profile.cargo;
+            done.classList.toggle('has-role', !!profile.cargo);
+            if (profile.cargo) {
+                role.querySelector('.role-badge__text').textContent = profile.cargo + ' · PrimeTech Corporate';
+            }
 
             openApp.hidden = !isAndroid;
             getApp.hidden = isAndroid;
