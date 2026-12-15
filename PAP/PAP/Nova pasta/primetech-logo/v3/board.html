@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=block" rel="stylesheet">
+<style>
+:root{--navy:#0B1B2A;--deep:#0096C7;--cyan:#00B4D8;--sky:#38BDF8}
+*{box-sizing:border-box}body{margin:0;background:#EEF2F5;font-family:Sora,sans-serif;color:var(--navy);width:1440px}
+header{padding:40px 56px 8px}h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-.5px}
+header p{margin:6px 0 0;color:#5b6b78;font-size:15px}
+section{margin:28px 56px;background:#fff;border-radius:24px;padding:32px;display:grid;grid-template-columns:330px 1fr;gap:32px;box-shadow:0 2px 0 #dde4ea}
+section.rec{outline:3px solid var(--cyan)}
+.hero{display:flex;flex-direction:column;gap:14px}
+.hero .big{background:#fff;border:1px solid #e4eaef;border-radius:18px;height:250px;display:flex;align-items:center;justify-content:center}
+.hero .big img{width:210px}
+.tag{font-size:11px;letter-spacing:1.5px;font-weight:700;color:var(--deep);text-transform:uppercase}
+.name{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.idea{font-size:14px;line-height:1.5;color:#3d4c58}
+.risk{font-size:12.5px;line-height:1.45;color:#7a5a12;background:#fff6dd;border-radius:10px;padding:8px 10px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px}
+.card{border-radius:16px;overflow:hidden;position:relative;min-height:150px}
+.lock{display:flex;align-items:center;gap:14px;font-weight:600;font-size:40px;letter-spacing:-1.2px}
+.lock img{width:62px}.lock b{font-weight:600;color:var(--deep)}
+.lockw{background:#fff;border:1px solid #e4eaef;display:flex;align-items:center;justify-content:center}
+.lockd{background:var(--navy);display:flex;align-items:center;justify-content:center;color:#fff}.lockd .lock b{color:var(--sky)}
+.stack{background:#F5F8FA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:24px;letter-spacing:-.6px}
+.stack img{width:84px}.stack b{font-weight:600;color:var(--deep)}
+.web{background:var(--navy);grid-column:span 2;color:#fff;padding:0}
+.web .bar{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #1c3147}
+.web .bar .lock{font-size:22px;gap:9px}.web .bar .lock img{width:34px}.web .bar .lock b{color:var(--sky)}
+.web nav{display:flex;gap:22px;font-size:13px;color:#b8c7d4}
+.web h2{margin:22px 22px 4px;font-size:26px;letter-spacing:-.6px}.web p{margin:0 22px 18px;color:#9fb2c2;font-size:13px}
+.web .btn{display:inline-block;margin:0 22px 22px;background:var(--cyan);color:var(--navy);font-weight:700;font-size:12px;padding:9px 14px;border-radius:999px}
+.phone{background:linear-gradient(160deg,#1d3550,#0b1b2a);display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:18px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;color:#cfe0ec}
+.ic{width:62px;height:62px;border-radius:15px;background:#26415c}
+.ic.me{background:var(--navy);box-shadow:0 0 0 1px #2a4a68;display:flex;align-items:center;justify-content:center}.ic.me img{width:44px}
+.sizes{background:#fff;border:1px solid #e4eaef;display:flex;align-items:flex-end;justify-content:center;gap:16px;padding:18px}
+.sizes div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;color:#8696a3}
+.biz{background:#DDE6EC;display:flex;align-items:center;justify-content:center}
+.bc{width:250px;height:146px;background:#fff;border-radius:8px;box-shadow:0 10px 24px rgba(11,27,42,.18);padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.bc .lock{font-size:19px;gap:8px}.bc .lock img{width:30px}.bc small{font-size:10px;color:#5b6b78;line-height:1.5}.bc small strong{color:var(--navy);font-size:11.5px}
+footer{margin:8px 56px 36px;color:#6b7b88;font-size:12.5px;line-height:1.6}
+</style></head><body>
+<header><h1>PrimeTech — Progresso, variações</h1><p>Direção C escolhida · duas variações mais estruturadas · “Tecnologia que simplifica o dia a dia”</p></header>
+<div id="s"></div>
+<footer>Wordmark provisório em Sora SemiBold (Google Fonts, licença OFL) — no kit final passa a curvas com ajustes próprios. Cores: #0B1B2A · #0096C7 · #00B4D8 · #38BDF8 (paleta atual do site). Nos 32/16 px usa-se o corte simplificado.</footer>
+<script>
+const C=[
+ {k:'progresso',tag:'Original · curvo',name:'C — Progresso',
+  idea:'O traço sobe a haste e dá a volta como um indicador de progresso que se acende até à chegada. Afinado: ponta e gradiente sem costuras.',
+  risk:'A uma cor depende só da forma — aproxima-se de um “p” genérico.',small:'progresso-color'},
+ {k:'segmentado',rec:1,tag:'Variação 1 · segmentado',name:'C2 — Etapas',
+  idea:'O bojo divide-se em três etapas com cortes radiais, como um indicador de chegada: partida, a caminho, chegou. Base reta, ponta redonda.',
+  risk:'Os cortes têm de ter pelo menos 2 px; abaixo de 24 px fundem-se (o P continua a ler-se).',small:'segmentado-color'},
+ {k:'quadrado',tag:'Variação 2 · ortogonal',name:'C3 — Estrutura',
+  idea:'O mesmo percurso numa construção de ângulos retos e cantos iguais: mais sólido e institucional, com o bojo a acender de cima para baixo.',
+  risk:'Mais pesado e menos amigável; a forma quadrada é comum em marcas tech.',small:'quadrado-color'}];
+const s=document.getElementById('s');
+C.forEach(c=>{const e=document.createElement('section');if(c.rec)e.className='rec';
+e.innerHTML=`<div class="hero"><div class="big"><img src="${c.k}-color.svg"></div>
+<div class="tag">${c.tag}${c.rec?' · recomendado':''}</div><div class="name">${c.name}</div><div class="idea">${c.idea}</div><div class="risk">⚠ ${c.risk}</div></div>
+<div class="grid">
+ <div class="card lockw"><div class="lock"><img src="${c.k}-color.svg"><span>Prime<b>Tech</b></span></div></div>
+ <div class="card stack"><img src="${c.k}-color.svg"><div><span>Prime<b>Tech</b></span></div></div>
+ <div class="card lockd"><div class="lock" style="font-size:30px"><img src="${c.k}-dark.svg" style="width:48px"><span>Prime<b>Tech</b></span></div></div>
+ <div class="card web"><div class="bar"><div class="lock"><img src="${c.k}-dark.svg"><span>Prime<b>Tech</b></span></div><nav><span>Início</span><span>Sobre nós</span><span>Produto</span><span>Contactos</span></nav></div>
+   <h2>Tecnologia que simplifica o dia a dia</h2><p>Soluções digitais simples, modernas e acessíveis.</p><span class="btn">Conhecer o BussTrack</span></div>
+ <div class="card phone">${['Mapas','Música','','Notas','Câmara','Tempo'].map((n,i)=>i==2?`<div class="app"><div class="ic me"><img src="${c.k}-dark.svg"></div>PrimeTech</div>`:`<div class="app"><div class="ic"></div>${n}</div>`).join('')}</div>
+ <div class="card biz"><div class="bc"><div class="lock"><img src="${c.k}-color.svg"><span>Prime<b>Tech</b></span></div><small><strong>Nome Apelido</strong><br>Fundador · primetech.pt</small></div></div>
+ <div class="card sizes" style="grid-column:span 2"><div><img src="${c.k}-color.svg" width="64">64</div><div><img src="${c.small}.svg" width="32">32</div><div><img src="${c.small}.svg" width="16">16</div><div><img src="${c.k}-black.svg" width="64">1 cor</div></div>
+</div>`;s.appendChild(e);});
+</script></body></html>
