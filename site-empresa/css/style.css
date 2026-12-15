@@ -407,6 +407,7 @@ a:focus-visible, button:focus-visible {
     letter-spacing: .02em;
 }
 .membro-nome { font-size: 16px; font-weight: 600; color: var(--azul-escuro); }
+.membro-foto { object-fit: cover; background: var(--linha); border: 2px solid white; box-shadow: 0 0 0 1px var(--linha); }
 @media (max-width: 1100px) { .equipa-lista { grid-template-columns: repeat(2, 1fr); } }
 
 /* Computador: a página Sobre nós (texto, cartões e equipa) cabe toda no ecrã
