@@ -188,9 +188,13 @@
         }
     }
 
+    var touchStepping = false; // true enquanto a montra avança um passo com o dedo (telemóvel)
+
     // Quem usa a roda do rato ou o dedo "ganha" ao scroll automático
+    // (menos quando é a própria montra a avançar um passo no telemóvel)
     ['wheel', 'touchstart'].forEach(function (type) {
         window.addEventListener(type, function () {
+            if (touchStepping) return;
             if (scrollTween && scrollTween.isActive()) scrollTween.kill();
         }, { passive: true });
     });
@@ -978,6 +982,87 @@
                 tl.time(savedTime);
             }
         });
+
+        touchSteps();
+
+        // ---- Telemóvel: um deslize do dedo = um passo ----
+        // No telemóvel o scroll continua a andar sozinho depois de largares o dedo
+        // (inércia), e como cada passo só tem ~0,6 ecrã, um deslize saltava 2 ou 3
+        // ecrãs da montra. Aqui, dentro da montra, o scroll normal fica desligado:
+        // cada deslize avança (ou recua) exatamente um passo. No último passo,
+        // o deslize seguinte larga a montra e a página continua normalmente.
+        function touchSteps() {
+            if (!ScrollTrigger.observe) return;
+            if (!window.matchMedia('(pointer: coarse)').matches) return;
+
+            var busy = false;
+            var release = null;
+
+            function stepY(i) {
+                return showcaseST.start + (showcaseST.end - showcaseST.start) * i / last;
+            }
+
+            function step(dir) {
+                if (busy || linkScrolling) return;
+                var next = current + dir;
+                if (next < 0) return;                 // já está no primeiro ecrã
+
+                busy = true;
+                touchStepping = true;
+                if (release) release.kill();
+
+                if (next > last) {
+                    // Depois do último ecrã: larga a montra e deixa a página seguir
+                    observer.disable();
+                    scrollToY(showcaseST.end + window.innerHeight * 0.45, 0.6, function () {
+                        touchStepping = false;
+                        busy = false;
+                    });
+                    return;
+                }
+
+                goTo(next);
+                scrollToY(stepY(next), 0.6, function () { touchStepping = false; });
+                // Só aceita o deslize seguinte quando o ecrã já mudou quase todo
+                var wait = Math.max(0.75, Math.abs(stops[next] - stops[next - dir]) / SPEED * 0.75);
+                release = gsap.delayedCall(wait, function () { busy = false; });
+            }
+
+            var observer = ScrollTrigger.observe({
+                target: window,
+                type: 'touch',
+                preventDefault: true,     // desliga o scroll normal (e a inércia) dentro da montra
+                tolerance: 12,            // ignora toques e pequenos tremores do dedo
+                ignore: '.nav, .menu-toggle',
+                onUp: function () { step(1); },     // dedo para cima = avançar
+                onDown: function () { step(-1); }   // dedo para baixo = recuar
+            });
+
+            function sync(self) {
+                if (self.isActive) {
+                    observer.enable();
+                } else if (!touchStepping) {
+                    observer.disable();
+                }
+            }
+
+            ScrollTrigger.create({
+                trigger: spacer,
+                start: -10,                                          // o topo da página já conta como dentro
+                end: function () { return showcaseST.end + 2; },   // o último ecrã também
+                onToggle: sync,
+                // Voltaste de baixo para a montra: pára a inércia no último ecrã
+                onEnterBack: function () {
+                    if (linkScrolling) return;
+                    observer.enable();
+                    var s = window.ScrollSmoother && ScrollSmoother.get();
+                    var y = stepY(last);
+                    if (s) s.scrollTop(y); else window.scrollTo(0, y);
+                    goTo(last);
+                }
+            });
+
+            if (window.scrollY > showcaseST.end + 2) observer.disable();        }
 
         // O link "Funcionalidades" (menu, pontos e setas) passa a levar à etapa das
         // funcionalidades. A secção normal fica escondida e o id vai para um
