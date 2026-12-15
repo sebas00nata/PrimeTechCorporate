@@ -37,6 +37,11 @@
     if (window.ScrollSmoother) gsap.registerPlugin(ScrollSmoother);
     gsap.defaults({ ease: 'power3.out', duration: 0.8 });
 
+    // Ecrãs 4K: o js/escala.js aumenta o CSS (BT_ESCALA = 2 num 3840x2160).
+    // Os poucos tamanhos em px escritos aqui no JS crescem na mesma proporção.
+    function escala() { return window.BT_ESCALA || 1; }
+    function px(n) { return n * escala() + 'px'; }
+
     // No telemóvel, a barra do browser a aparecer/desaparecer não obriga
     // a recalcular tudo (evita saltos a meio do scroll)
     ScrollTrigger.config({ ignoreMobileResize: true });
@@ -1184,8 +1189,9 @@
                 function loop(first) {
                     var dur = rand(3.5, 6.5);
                     var delay = first ? rand(0, 4) : rand(0, 1.5);
-                    gsap.set(dot, { x: rand(-240, 240), y: rand(120, 330), scale: rand(0.4, 1.3), autoAlpha: 0 });
-                    gsap.to(dot, { y: '-=' + rand(280, 520), x: '+=' + rand(-50, 50), duration: dur, delay: delay, ease: 'none', onComplete: loop });
+                    var k = escala();   // no 4K o telemóvel é maior: as partículas espalham-se na mesma proporção
+                    gsap.set(dot, { x: rand(-240, 240) * k, y: rand(120, 330) * k, scale: rand(0.4, 1.3), autoAlpha: 0 });
+                    gsap.to(dot, { y: '-=' + rand(280, 520) * k, x: '+=' + rand(-50, 50) * k, duration: dur, delay: delay, ease: 'none', onComplete: loop });
                     gsap.to(dot, { autoAlpha: rand(0.5, 1), duration: dur / 2, delay: delay, ease: 'sine.inOut', yoyo: true, repeat: 1 });
                     // Criadas já em pausa se as partículas não se estão a ver
                     if (sparkState.isPaused()) gsap.getTweensOf(dot).forEach(function (tw) { tw.pause(); });
@@ -1268,7 +1274,7 @@
             onComplete: function () { boxes.forEach(function (b) { b.classList.remove('is-animating'); }); }
         });
 
-        if (eyebrow) tl.from(eyebrow, { autoAlpha: 0, y: 10, letterSpacing: '8px', duration: 0.6 }, 0);
+        if (eyebrow) tl.from(eyebrow, { autoAlpha: 0, y: 10, letterSpacing: px(8), duration: 0.6 }, 0);
         tl.from(splitWords(title).words, { yPercent: 110, duration: 0.7, stagger: 0.06, ease: 'power4.out' }, 0.08);
         if (lead) tl.from(lead, { autoAlpha: 0, y: 20, duration: 0.6 }, 0.3);
 
@@ -1608,7 +1614,7 @@
             });
 
             if (eyebrow) {
-                tl.from(eyebrow, { autoAlpha: 0, y: 10, letterSpacing: '8px', duration: 0.7 }, 0);
+                tl.from(eyebrow, { autoAlpha: 0, y: 10, letterSpacing: px(8), duration: 0.7 }, 0);
             }
             tl.from(split.words, { yPercent: 110, duration: 0.8, stagger: 0.06, ease: 'power4.out' }, 0.1);
             if (texts.length) {
@@ -1735,8 +1741,8 @@
         gsap.timeline({
             scrollTrigger: { trigger: sec, start: 'top 55%', toggleActions: 'play none none reverse' }
         })
-            .fromTo(eyebrow, { y: 20, autoAlpha: 0, letterSpacing: '12px' },
-                { y: 0, autoAlpha: 1, letterSpacing: '3px', duration: 0.8 }, 0)
+            .fromTo(eyebrow, { y: 20, autoAlpha: 0, letterSpacing: px(12) },
+                { y: 0, autoAlpha: 1, letterSpacing: px(3), duration: 0.8 }, 0)
             .fromTo(title, { y: 50, autoAlpha: 0, clipPath: 'inset(0% 0% 100% 0%)' },
                 { y: 0, autoAlpha: 1, clipPath: 'inset(-20% -5% -20% -5%)', duration: 1.1, ease: 'power4.out' }, 0.1)
             // O botão só aparece de mansinho, sem saltos
