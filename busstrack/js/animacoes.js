@@ -160,7 +160,8 @@
     // Com o ScrollSmoother, mexe diretamente na posição dele a cada imagem
     // (é a forma mais fiável); se rodares a roda do rato a meio, pára.
     var scrollTween = null;
-    function scrollToY(y, duration, onDone) {
+    function scrollToY(y, duration, onDone, ease) {
+        ease = ease || 'power2.inOut';   // curva do movimento (por omissão: começa e acaba devagar)
         var s = window.ScrollSmoother && ScrollSmoother.get();
         if (scrollTween) scrollTween.kill();
 
@@ -169,7 +170,7 @@
             scrollTween = gsap.to(pos, {
                 y: y,
                 duration: duration,
-                ease: 'power2.inOut',
+                ease: ease,
                 onUpdate: function () { s.scrollTop(pos.y); },
                 onComplete: onDone,
                 onInterrupt: onDone
@@ -178,7 +179,7 @@
             scrollTween = gsap.to(window, {
                 scrollTo: { y: y, autoKill: true },
                 duration: duration,
-                ease: 'power2.inOut',
+                ease: ease,
                 onComplete: onDone,
                 onInterrupt: onDone
             });
@@ -1014,14 +1015,17 @@
                 if (next > last) {
                     // Depois do último ecrã: larga a montra e leva a página até
                     // "O que é o BussTrack?" tapar o início por completo, numa só
-                    // animação (antes parava a meio da passagem e parecia preso)
+                    // animação (antes parava a meio da passagem e parecia preso).
+                    // Começa logo rápido, como se seguisse o dedo, e só abranda no
+                    // fim: com uma curva "devagar-rápido-devagar" parecia hesitar
+                    // no início e depois a folha subia aos saltos.
                     observer.disable();
                     var nextSection = document.querySelector('#bustrack');
                     var exitY = nextSection ? sectionY(nextSection) : showcaseST.end + window.innerHeight;
-                    scrollToY(exitY, 1.1, function () {
+                    scrollToY(exitY, 0.95, function () {
                         touchStepping = false;
                         busy = false;
-                    });
+                    }, 'power3.out');
                     return;
                 }
 
