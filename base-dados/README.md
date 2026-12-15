@@ -63,6 +63,21 @@ node --test base-dados/testes/horarios.test.mjs
      - `http://localhost:5500/**`
    - **Save**.
 
+### Cargos da empresa (ex.: CEO)
+
+Os cargos não se escolhem no site: dá-os o dono da base de dados, no SQL Editor.
+
+1. A pessoa cria a conta no site (`login.html`) com o nome certo, por exemplo **Sebastião Torres**,
+   e escolhe a sua palavra-passe.
+2. No SQL Editor corre:
+   ```sql
+   select public.dar_cargo('Sebastião Torres', 'CEO', true);
+   ```
+   O `true` põe também a conta nos administradores (pode gerir horários, autocarros e condutores).
+   Para dar só o cargo, usa `false`. Devolve o id da conta.
+3. Erros possíveis: `conta_nao_encontrada` (o nome não existe, vê se a conta foi criada) e
+   `nome_repetido` (há duas contas com esse nome: muda o nome de uma no Table Editor → `perfis`).
+
 ## 3. Funções do servidor (Edge Functions)
 
 São duas: `entrar-com-codigo` (passa a sessão do site para a app) e `apagar-conta`.

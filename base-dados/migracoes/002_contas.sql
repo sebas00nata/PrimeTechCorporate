@@ -19,12 +19,17 @@ create table if not exists public.perfis (
 );
 alter table public.perfis enable row level security;
 
+-- Cargo na PrimeTech Corporate (ex.: "CEO"). Vazio nos passageiros. Só o servidor o põe:
+-- nunca vem dos dados do registo, que quem cria a conta escreve como quer.
+alter table public.perfis add column if not exists cargo text
+	check (cargo is null or char_length(btrim(cargo)) between 1 and 60);
+
 drop policy if exists "o próprio lê" on public.perfis;
 create policy "o próprio lê" on public.perfis for select to authenticated using (id = auth.uid());
 drop policy if exists "o próprio muda o nome" on public.perfis;
 create policy "o próprio muda o nome" on public.perfis for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 
--- O plano e a experiência só os muda o servidor.
+-- O plano, a experiência e o cargo só os muda o servidor.
 -- Os projetos novos do Supabase não dão permissões às tabelas novas: dão-se aqui.
 revoke insert, update, delete on public.perfis from anon, authenticated;
 grant select on public.perfis to authenticated;
@@ -60,20 +65,57 @@ create trigger contas_criar_perfil
 	after insert on auth.users
 	for each row execute function public.criar_perfil();
 
--- O perfil de quem pede, com o plano efetivo (Premium durante a experiência).
-create or replace function public.meu_perfil()
-returns table (nome text, plano text, experiencia_ate timestamptz)
+-- O perfil de quem pede, com o plano efetivo (Premium durante a experiência) e o cargo.
+-- O "drop" é preciso porque a lista de colunas devolvidas mudou (juntou-se o cargo).
+drop function if exists public.meu_perfil();
+create function public.meu_perfil()
+returns table (nome text, plano text, experiencia_ate timestamptz, cargo text)
 language sql stable security definer
 set search_path = ''
 as $$
 	select p.nome,
 		case when p.plano = 'premium' or p.experiencia_ate > now() then 'premium' else 'gratuito' end,
-		p.experiencia_ate
+		p.experiencia_ate,
+		p.cargo
 	from public.perfis p
 	where p.id = auth.uid();
 $$;
 revoke execute on function public.meu_perfil() from public, anon;
 grant execute on function public.meu_perfil() to authenticated;
+
+-- Dá um cargo da empresa a uma conta, procurada pelo nome do perfil (assim não é preciso
+-- escrever emails nos ficheiros). Com admin = true, a conta também passa a administradora.
+-- Só se corre no SQL Editor (dono da base de dados): nenhum cliente a pode chamar.
+-- Exemplo: select public.dar_cargo('Sebastião Torres', 'CEO', true);
+create or replace function public.dar_cargo(p_nome text, p_cargo text, p_admin boolean)
+returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+	encontrados uuid[];
+	conta uuid;
+begin
+	select array_agg(p.id) into encontrados
+	from public.perfis p
+	where lower(btrim(p.nome)) = lower(btrim(p_nome));
+
+	if encontrados is null then
+		raise exception 'conta_nao_encontrada';
+	elsif cardinality(encontrados) > 1 then
+		raise exception 'nome_repetido';
+	end if;
+	conta := encontrados[1];
+
+	update public.perfis set cargo = nullif(btrim(p_cargo), '') where id = conta;
+	if p_admin then
+		insert into public.administradores (utilizador_id) values (conta)
+		on conflict (utilizador_id) do nothing;
+	end if;
+	return conta;
+end;
+$$;
+revoke execute on function public.dar_cargo(text, text, boolean) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
 -- Favoritas: linhas guardadas na conta
