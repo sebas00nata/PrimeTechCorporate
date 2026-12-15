@@ -947,6 +947,13 @@
             var direction = y >= lastY ? 1 : -1;
             lastY = y;
 
+            // No telemóvel, enquanto um deslize leva a página ao ecrã seguinte, é o
+            // deslize que escolhe o ecrã (aqui, a meio do caminho, voltava atrás)
+            if (touchStepping) {
+                if (y > showcaseST.start && introTL && introTL.isActive()) introTL.progress(1);
+                return;
+            }
+
             var progress = gsap.utils.clamp(0, 1, (y - showcaseST.start) / (showcaseST.end - showcaseST.start));
 
             // Se começares o scroll antes de a abertura acabar, ela salta
@@ -998,42 +1005,69 @@
 
             var busy = false;
             var release = null;
+            var nextSection = document.querySelector('#bustrack');
 
             function stepY(i) {
                 return showcaseST.start + (showcaseST.end - showcaseST.start) * i / last;
             }
 
-            function step(dir) {
-                if (busy || linkScrolling) return;
-                var next = current + dir;
-                if (next < 0) return;                 // já está no primeiro ecrã
+            var zone = null;   // ScrollTrigger da montra + passagem (criado mais abaixo)
+            var navbarEl = document.querySelector('.navbar');
+            function navH() { return navbarEl ? navbarEl.offsetHeight : 0; }
 
+            // Onde a passagem acaba: "O que é o BussTrack?" já tapa o início todo
+            // (o fim da zona está 2 px antes disso)
+            function exitY() {
+                return zone ? zone.end + 2 : showcaseST.end + window.innerHeight;
+            }
+
+            function scrollNow() {
+                var s = window.ScrollSmoother && ScrollSmoother.get();
+                return s ? s.scrollTop() : window.scrollY;
+            }
+
+            // Leva a página até "y" sem deixar o dedo interromper, e só aceita o
+            // deslize seguinte depois de "wait" segundos
+            function glide(y, duration, wait) {
                 busy = true;
                 touchStepping = true;
                 if (release) release.kill();
+                scrollToY(y, duration, function () {
+                    touchStepping = false;
+                    // Saiu da montra: o scroll volta a ser o normal
+                    if (scrollNow() > exitY() - 2) observer.disable();
+                }, 'power3.out');
+                release = gsap.delayedCall(wait, function () { busy = false; });
+            }
 
-                if (next > last) {
-                    // Depois do último ecrã: larga a montra e leva a página até
-                    // "O que é o BussTrack?" tapar o início por completo, numa só
-                    // animação (antes parava a meio da passagem e parecia preso).
-                    // Começa logo rápido, como se seguisse o dedo, e só abranda no
-                    // fim: com uma curva "devagar-rápido-devagar" parecia hesitar
-                    // no início e depois a folha subia aos saltos.
-                    observer.disable();
-                    var nextSection = document.querySelector('#bustrack');
-                    var exitY = nextSection ? sectionY(nextSection) : showcaseST.end + window.innerHeight;
-                    scrollToY(exitY, 0.95, function () {
-                        touchStepping = false;
-                        busy = false;
-                    }, 'power3.out');
+            // A passagem entre o último ecrã e "O que é o BussTrack?" anda sempre
+            // inteira, nos dois sentidos: começa logo rápido, como se seguisse o
+            // dedo, e só abranda no fim. Antes, a meio da passagem o scroll era
+            // livre e a folha podia ficar parada a meio do ecrã.
+            function leave() {
+                glide(exitY(), 0.95, 0.95);
+            }
+            function comeBack() {
+                goTo(last);
+                glide(stepY(last), 0.95, 0.95);
+            }
+
+            function step(dir) {
+                if (busy || linkScrolling) return;
+
+                // A meio da passagem (por exemplo, se um link a interrompeu)
+                if (scrollNow() > stepY(last) + 4) {
+                    if (dir > 0) leave(); else comeBack();
                     return;
                 }
 
+                var next = current + dir;
+                if (next < 0) return;                 // já está no primeiro ecrã
+                if (next > last) { leave(); return; } // depois do último ecrã: sai da montra
+
                 goTo(next);
-                scrollToY(stepY(next), 0.6, function () { touchStepping = false; });
                 // Só aceita o deslize seguinte quando o ecrã já mudou quase todo
-                var wait = Math.max(0.75, Math.abs(stops[next] - stops[next - dir]) / SPEED * 0.75);
-                release = gsap.delayedCall(wait, function () { busy = false; });
+                glide(stepY(next), 0.6, Math.max(0.75, Math.abs(stops[next] - stops[next - dir]) / SPEED * 0.75));
             }
 
             var observer = ScrollTrigger.observe({
@@ -1046,31 +1080,28 @@
                 onDown: function () { step(-1); }   // dedo para baixo = recuar
             });
 
-            function sync(self) {
-                if (self.isActive) {
-                    observer.enable();
-                } else if (!touchStepping) {
-                    observer.disable();
-                }
-            }
-
-            ScrollTrigger.create({
+            // A montra e a passagem contam como "dentro" (scroll por deslizes);
+            // a partir de "O que é o BussTrack?" o scroll volta a ser o normal.
+            zone = ScrollTrigger.create({
                 trigger: spacer,
-                start: -10,                                          // o topo da página já conta como dentro
-                end: function () { return showcaseST.end + 2; },   // o último ecrã também
-                onToggle: sync,
-                // Voltaste de baixo para a montra: pára a inércia no último ecrã
+                start: -10,                                      // o topo da página já conta como dentro
+                endTrigger: nextSection || spacer,
+                end: function () { return nextSection ? 'top ' + (navH() + 2) : 'bottom top'; },
+                onToggle: function (self) {
+                    if (self.isActive) observer.enable();
+                    else if (!touchStepping) observer.disable();
+                },
+                // Vieste de baixo (scroll normal) e entraste na passagem:
+                // volta ao último ecrã numa só animação, em vez de ficar a meio
                 onEnterBack: function () {
                     if (linkScrolling) return;
                     observer.enable();
-                    var s = window.ScrollSmoother && ScrollSmoother.get();
-                    var y = stepY(last);
-                    if (s) s.scrollTop(y); else window.scrollTo(0, y);
-                    goTo(last);
+                    comeBack();
                 }
             });
 
-            if (window.scrollY > showcaseST.end + 2) observer.disable();        }
+            if (scrollNow() > exitY() - 2) observer.disable();
+        }
 
         // O link "Funcionalidades" (menu, pontos e setas) passa a levar à etapa das
         // funcionalidades. A secção normal fica escondida e o id vai para um
@@ -1234,7 +1265,9 @@
               .from(cardTitles, { autoAlpha: 0, x: -12, duration: 0.45, stagger: 0.15 }, at + 0.25)
               .from(bodies, { autoAlpha: 0, x: -14, duration: 0.4, stagger: 0.06 }, at + 0.4);
             return cardsBox;
-        }, 'top 55%');   // a folha já tapa meio ecrã
+        // Computador: quando a folha já tapa meio ecrã. Telemóvel: logo que a folha
+        // começa a subir (a passagem lá é uma animação rápida, e a folha subia vazia)
+        }, window.matchMedia('(pointer: coarse)').matches ? 'top 95%' : 'top 55%');
     }
 
     // Como funciona: a linha de autocarro desenha-se da esquerda para a direita
