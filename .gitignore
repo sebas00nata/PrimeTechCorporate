@@ -30,3 +30,7 @@ desktop.ini
 *.suo
 .claude/
 .superpowers/
+
+# Pasta pessoal da PAP (fica só no PC)
+/PAP/
+/PAP.zip
