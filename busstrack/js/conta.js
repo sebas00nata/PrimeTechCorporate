@@ -111,6 +111,8 @@
                     accountLink.classList.add('has-role');
                     accountLink.setAttribute('aria-label', label.textContent + ' (' + profile.cargo + ')');
                 }
+                // O CEO vai direto ao painel (ceo.html tem o link para a conta)
+                if (profile.cargo === 'CEO') accountLink.href = 'ceo.html';
             }
         });
     }
@@ -347,6 +349,8 @@
             if (profile.cargo) {
                 role.querySelector('.role-badge__text').textContent = profile.cargo + ' · PrimeTech Corporate';
             }
+
+            done.querySelector('.auth-done__ceo').hidden = profile.cargo !== 'CEO';
 
             openApp.hidden = !isAndroid;
             getApp.hidden = isAndroid;

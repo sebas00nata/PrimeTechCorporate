@@ -20,6 +20,7 @@ Não ponhas aqui cópias com dados reais de pessoas.
 | `migracoes/001_horarios.sql` | Tabelas dos horários e a função `dados_app()` que a app lê |
 | `migracoes/002_contas.sql` | Perfis, favoritas e os códigos para passar a sessão do site para a app |
 | `migracoes/003_operacao.sql` | Autocarros, condutores, serviço do dia e posições GPS (modo condutor) |
+| `migracoes/004_ceo.sql` | Painel do CEO no site (`busstrack/ceo.html`): números, contas e o registo do que o CEO muda |
 | `funcoes/` | Edge Functions: `entrar-com-codigo` e `apagar-conta` |
 | `testes/sql/` | Testes para colar no SQL Editor (não deixam nada na base de dados) |
 | `dados/horarios.sql` | Os horários (gerado, não se edita à mão) |
@@ -77,6 +78,31 @@ Os cargos não se escolhem no site: dá-os o dono da base de dados, no SQL Edito
    Para dar só o cargo, usa `false`. Devolve o id da conta.
 3. Erros possíveis: `conta_nao_encontrada` (o nome não existe, vê se a conta foi criada) e
    `nome_repetido` (há duas contas com esse nome: muda o nome de uma no Table Editor → `perfis`).
+
+### Painel do CEO (004)
+
+Quem tem o cargo **CEO** vê no site a página `busstrack/ceo.html` (botão "Painel do CEO" na conta).
+O site não tem caixa de SQL: só chama funções `ceo_*` e cada uma começa por confirmar que a
+sessão é de um CEO (`public.e_ceo()`); se não for, dá `sem_permissao`. Não há chave secreta no site.
+
+1. Colar `migracoes/004_ceo.sql` no SQL Editor (depois da 002 e da 003).
+2. Correr `testes/sql/004_ceo.test.sql`: não pode aparecer `FALHOU` nem `ERROR`.
+
+| Função | O que faz |
+|---|---|
+| `ceo_resumo()` | Números da empresa: contas, novas, ativas, planos, favoritas, linhas, horários |
+| `ceo_contas(pesquisa, plano, cargo, limite, inicio)` | Lista as contas (nome, email, plano, cargo, último acesso) |
+| `ceo_registos_por_dia(dias)` | Contas novas por dia (até 90 dias) |
+| `ceo_linhas_favoritas()` / `ceo_linhas_resumo()` | Linhas mais guardadas e viagens/paragens por linha |
+| `ceo_atividade(limite)` | O que os CEOs mudaram, do mais recente para o mais antigo |
+| `ceo_definir_cargo(conta, cargo, admin)` | Põe ou tira um cargo; "CEO" põe sempre nos administradores |
+| `ceo_definir_plano(conta, plano)` | Muda o plano (`gratuito` ou `premium`) |
+| `ceo_apagar_conta(conta)` | Apaga a conta e tudo o que é dela |
+
+Regras: um CEO não tira o cargo a si próprio nem apaga a própria conta (`nao_pode_a_si_proprio`),
+a empresa nunca fica sem CEO (`ultimo_ceo`) e uma conta com cargo não se apaga sem o tirar primeiro
+(`conta_com_cargo`). Cada mudança fica na tabela `ceo_registo` (quem, quando, o quê), que só o dono
+da base de dados e as funções acima conseguem ler.
 
 ## 3. Funções do servidor (Edge Functions)
 
@@ -148,9 +174,9 @@ Se o projeto do Supabase se perder (ou para fazer outro), pela ordem:
 2. Colar `migracoes/001_horarios.sql`, depois `dados/horarios.sql` (secção 1).
 3. Colar `migracoes/002_contas.sql` e as definições de Auth (secção 2).
 4. Publicar as duas Edge Functions (secção 3).
-5. Colar `migracoes/003_operacao.sql` (secção 4).
+5. Colar `migracoes/003_operacao.sql` (secção 4) e `migracoes/004_ceo.sql` (secção 2, Painel do CEO).
 6. Configurar o Brevo (secção 5).
-7. Correr os testes: `node --test base-dados/testes/` e os dois `testes/sql/*.test.sql`.
+7. Correr os testes: `node --test base-dados/testes/` e os `testes/sql/*.test.sql`.
 
 As contas das pessoas não se recriam: o plano Free não guarda cópias.
 

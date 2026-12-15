@@ -216,6 +216,11 @@
                     <p class="auth-done__text">Tens sessão iniciada com <b class="auth-done__email"></b>.</p>
                     <p class="auth-done__plan"><span class="auth-done__badge"></span></p>
                     <a class="btn btn--primary auth-done__go" href="index.html">Ir para o BussTrack</a>
+                    <!-- Só para quem tem o cargo CEO (js/conta.js); o servidor volta a confirmar em cada pedido -->
+                    <a class="btn btn--outline auth-done__ceo" href="ceo.html" hidden>
+                        <svg class="icon" aria-hidden="true"><use href="#i-crown"></use></svg>
+                        <span>Painel do CEO</span>
+                    </a>
                     <!-- Só em telemóveis Android: abre a app já com sessão (o link é preenchido no conta.js) -->
                     <a class="btn btn--outline auth-done__app" hidden>Abrir na app</a>
                     <a class="link-btn auth-done__get-app" href="app.html">Ter a app BussTrack no telemóvel</a>

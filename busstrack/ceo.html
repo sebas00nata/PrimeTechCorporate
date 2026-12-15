@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        document.documentElement.classList.add('js');
+        // Tema (modo noturno / claro): o mesmo do resto do site (js/tema.js)
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('bt-theme'); } catch (e) {}
+            document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+        })();
+    </script>
+    <title>Painel do CEO - BussTrack</title>
+    <meta name="theme-color" content="#0b1b2a">
+    <!-- Página interna: não aparece nos motores de busca -->
+    <meta name="robots" content="noindex">
+
+    <link rel="icon" href="imagens/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="imagens/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="imagens/apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Painel só em português (não usa o idioma.js). Scripts com "defer": correm pela ordem, com a página já lida -->
+    <script defer src="js/tema.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+    <script defer src="js/supabase.js"></script>
+    <script defer src="js/ceo.js"></script>
+</head>
+
+<body class="page-ceo">
+
+    <!-- Ícones (SVG). Para usar: <svg class="icon" aria-hidden="true"><use href="#i-nome"></use></svg> -->
+    <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+        <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    </svg>
+
+    <!-- =====================================================
+         NAVEGAÇÃO (versão curta: logótipo, conta e tema)
+         ===================================================== -->
+    <header class="navbar">
+        <a href="index.html" class="logo">
+            <span class="logo__icon"><svg class="logo-mark" viewBox="0 0 126 82" aria-hidden="true" focusable="false"><defs><clipPath id="lg-nav-c"><path d="M28 30H104C113 30 119 36 121 44L124 56V64C124 67.5 121.5 70 118 70H28C24.7 70 22 67.3 22 64V36C22 32.7 24.7 30 28 30Z"/></clipPath><mask id="lg-nav-m" maskUnits="userSpaceOnUse" x="0" y="-4" width="130" height="90"><rect x="0" y="-4" width="130" height="90" fill="#fff"/><g fill="#000"><rect x="29" y="36" width="20" height="13" rx="2.5"/><rect x="53" y="36" width="20" height="13" rx="2.5"/><rect x="77" y="36" width="20" height="13" rx="2.5"/><path d="M101 36H104C109 36 113 39.5 114.6 44L116.4 49H101Z"/><rect x="117" y="60" width="5" height="3.5" rx="1.2"/><circle cx="42" cy="70" r="10"/><circle cx="102" cy="70" r="10"/></g><path d="M88 32C84 27 78 21 78 14a10 10 0 0 1 20 0c0 7-6 13-10 18z" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/></mask></defs><g style="stroke:var(--logo-accent)" stroke-width="3.5" stroke-linecap="round"><path d="M8 41H16"/><path d="M2 51H16"/><path d="M10 61H16"/></g><g mask="url(#lg-nav-m)"><path d="M28 30H104C113 30 119 36 121 44L124 56V64C124 67.5 121.5 70 118 70H28C24.7 70 22 67.3 22 64V36C22 32.7 24.7 30 28 30Z" fill="currentColor"/><rect x="20" y="54" width="106" height="4" style="fill:var(--logo-accent)" clip-path="url(#lg-nav-c)"/></g><path fill="currentColor" fill-rule="evenodd" d="M34 70a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM39 70a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM94 70a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM99 70a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/><path style="fill:var(--logo-accent)" fill-rule="evenodd" d="M88 32C84 27 78 21 78 14a10 10 0 0 1 20 0c0 7-6 13-10 18zM84.4 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z"/></svg></span>
+            <span class="logo__name">Buss<span class="logo__accent">Track</span></span>
+            <small class="logo__by">by PrimeTech</small>
+        </a>
+
+        <div class="nav-tools">
+            <a class="auth-back" href="login.html">
+                <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+                <span>A minha conta</span>
+            </a>
+
+            <button class="theme-toggle" type="button" aria-label="Mudar para modo claro">
+                <svg class="icon theme-toggle__sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+                <svg class="icon theme-toggle__moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="ceo">
+        <div class="container">
+
+            <!-- 1. Enquanto confirma a sessão e o cargo -->
+            <p class="ceo-state ceo-state--loading" id="ceo-a-verificar" role="status">A verificar o acesso…</p>
+
+            <!-- 2. Quem não é CEO (o servidor também recusa todos os pedidos) -->
+            <section class="ceo-state ceo-denied" id="ceo-sem-acesso" hidden aria-labelledby="ceo-sem-acesso-titulo">
+                <span class="ceo-denied__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+                <h1 class="ceo-denied__title" id="ceo-sem-acesso-titulo">Esta página é só para a administração</h1>
+                <p class="ceo-denied__text" id="ceo-sem-acesso-texto">A tua conta não tem acesso ao painel do CEO.</p>
+                <a class="btn btn--primary" href="login.html">Ir para a minha conta</a>
+            </section>
+
+            <!-- 3. O painel -->
+            <div class="ceo-panel" id="ceo-painel" hidden>
+                <header class="ceo-head">
+                    <div>
+                        <p class="ceo-head__role"><span class="role-badge"><svg class="icon" aria-hidden="true"><use href="#i-crown"></use></svg><span>CEO · PrimeTech Corporate</span></span></p>
+                        <h1 class="ceo-head__title">Painel do CEO</h1>
+                        <p class="ceo-head__hello">Olá, <b id="ceo-nome"></b>. Aqui vês as contas e os números do BussTrack.</p>
+                    </div>
+                    <button class="ceo-btn" type="button" id="ceo-atualizar">
+                        <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                        <span>Atualizar</span>
+                    </button>
+                </header>
+
+                <div class="ceo-tabs" role="tablist" aria-label="Secções do painel">
+                    <button class="ceo-tabs__tab" type="button" role="tab" id="tab-resumo" aria-controls="painel-resumo" aria-selected="true" data-tab="resumo">Resumo</button>
+                    <button class="ceo-tabs__tab" type="button" role="tab" id="tab-contas" aria-controls="painel-contas" aria-selected="false" tabindex="-1" data-tab="contas">Contas</button>
+                    <button class="ceo-tabs__tab" type="button" role="tab" id="tab-linhas" aria-controls="painel-linhas" aria-selected="false" tabindex="-1" data-tab="linhas">Linhas</button>
+                    <button class="ceo-tabs__tab" type="button" role="tab" id="tab-atividade" aria-controls="painel-atividade" aria-selected="false" tabindex="-1" data-tab="atividade">Atividade</button>
+                </div>
+
+                <!-- RESUMO -->
+                <section class="ceo-tabpanel" id="painel-resumo" role="tabpanel" aria-labelledby="tab-resumo" tabindex="0">
+                    <div class="ceo-tiles" id="resumo-numeros" aria-live="polite"></div>
+
+                    <div class="ceo-grid">
+                        <article class="ceo-card ceo-card--wide">
+                            <div class="ceo-card__head">
+                                <div>
+                                    <h2 class="ceo-card__title">Contas novas por dia</h2>
+                                    <p class="ceo-card__sub" id="registos-sub"></p>
+                                </div>
+                                <div class="ceo-seg" role="group" aria-label="Período">
+                                    <button type="button" class="ceo-seg__btn" data-dias="7" aria-pressed="false">7 dias</button>
+                                    <button type="button" class="ceo-seg__btn" data-dias="30" aria-pressed="true">30 dias</button>
+                                    <button type="button" class="ceo-seg__btn" data-dias="90" aria-pressed="false">90 dias</button>
+                                </div>
+                            </div>
+                            <div class="ceo-chart" id="registos-grafico"></div>
+                            <details class="ceo-table-view">
+                                <summary>Ver em tabela</summary>
+                                <div class="ceo-table-wrap"><table class="ceo-table ceo-table--compact" id="registos-tabela"></table></div>
+                            </details>
+                        </article>
+
+                        <article class="ceo-card">
+                            <div class="ceo-card__head">
+                                <div>
+                                    <h2 class="ceo-card__title">Planos</h2>
+                                    <p class="ceo-card__sub">Como estão as contas agora</p>
+                                </div>
+                            </div>
+                            <div id="planos-grafico"></div>
+                        </article>
+
+                        <article class="ceo-card">
+                            <div class="ceo-card__head">
+                                <div>
+                                    <h2 class="ceo-card__title">Linhas mais guardadas</h2>
+                                    <p class="ceo-card__sub">Quantas contas têm cada linha nas favoritas</p>
+                                </div>
+                            </div>
+                            <ol class="ceo-bars" id="favoritas-lista"></ol>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- CONTAS -->
+                <section class="ceo-tabpanel" id="painel-contas" role="tabpanel" aria-labelledby="tab-contas" tabindex="0" hidden>
+                    <div class="ceo-filters">
+                        <label class="ceo-search">
+                            <span class="visually-hidden">Pesquisar contas</span>
+                            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                            <input type="search" id="contas-pesquisa" placeholder="Pesquisar por nome ou email" autocomplete="off">
+                        </label>
+                        <label class="ceo-select">
+                            <span>Plano</span>
+                            <select id="contas-plano">
+                                <option value="">Todos</option>
+                                <option value="premium">Premium pago</option>
+                                <option value="experiencia">Em experiência</option>
+                                <option value="gratuito">Gratuito</option>
+                            </select>
+                        </label>
+                        <label class="ceo-select">
+                            <span>Cargo</span>
+                            <select id="contas-cargo">
+                                <option value="">Todos</option>
+                                <option value="com">Com cargo</option>
+                                <option value="sem">Sem cargo</option>
+                            </select>
+                        </label>
+                        <button class="ceo-btn" type="button" id="contas-csv">
+                            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                            <span>Exportar CSV</span>
+                        </button>
+                    </div>
+
+                    <div class="ceo-card ceo-card--flush">
+                        <div class="ceo-table-wrap">
+                            <table class="ceo-table ceo-accounts" id="contas-tabela">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Conta</th>
+                                        <th scope="col">Plano</th>
+                                        <th scope="col">Criada em</th>
+                                        <th scope="col">Último acesso</th>
+                                        <th scope="col" class="is-num">Favoritas</th>
+                                        <th scope="col"><span class="visually-hidden">Ações</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contas-corpo"></tbody>
+                            </table>
+                        </div>
+                        <div class="ceo-pager">
+                            <p class="ceo-pager__info" id="contas-info" aria-live="polite"></p>
+                            <div class="ceo-pager__btns">
+                                <button class="ceo-btn" type="button" id="contas-anterior">Anterior</button>
+                                <button class="ceo-btn" type="button" id="contas-seguinte">Seguinte</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- LINHAS -->
+                <section class="ceo-tabpanel" id="painel-linhas" role="tabpanel" aria-labelledby="tab-linhas" tabindex="0" hidden>
+                    <div class="ceo-card ceo-card--flush">
+                        <div class="ceo-table-wrap">
+                            <table class="ceo-table" id="linhas-tabela">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Linha</th>
+                                        <th scope="col" class="is-num">Viagens (dias úteis)</th>
+                                        <th scope="col" class="is-num">Viagens (fim de semana)</th>
+                                        <th scope="col" class="is-num">Paragens</th>
+                                        <th scope="col" class="is-num">Primeira partida</th>
+                                        <th scope="col" class="is-num">Última partida</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="linhas-corpo"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="ceo-note" id="linhas-nota"></p>
+                </section>
+
+                <!-- ATIVIDADE -->
+                <section class="ceo-tabpanel" id="painel-atividade" role="tabpanel" aria-labelledby="tab-atividade" tabindex="0" hidden>
+                    <div class="ceo-card">
+                        <div class="ceo-card__head">
+                            <div>
+                                <h2 class="ceo-card__title">O que mudou</h2>
+                                <p class="ceo-card__sub">As últimas 50 mudanças feitas neste painel</p>
+                            </div>
+                        </div>
+                        <ol class="ceo-log" id="atividade-lista"></ol>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Avisos curtos ("Feito", erros) -->
+        <div class="ceo-toast" id="ceo-aviso" role="status" aria-live="polite" hidden></div>
+
+        <!-- Menu das ações de uma conta (um só, mudado de sítio) -->
+        <div class="ceo-menu" id="ceo-menu" role="menu" hidden></div>
+
+        <!-- Confirmação das ações (nunca confirm()) -->
+        <dialog class="ceo-dialog" id="ceo-dialogo" aria-labelledby="ceo-dialogo-titulo">
+            <form method="dialog" class="ceo-dialog__form">
+                <h2 class="ceo-dialog__title" id="ceo-dialogo-titulo"></h2>
+                <p class="ceo-dialog__text" id="ceo-dialogo-texto"></p>
+                <div class="ceo-dialog__extra" id="ceo-dialogo-extra"></div>
+                <p class="ceo-dialog__error" id="ceo-dialogo-erro" role="alert"></p>
+                <div class="ceo-dialog__btns">
+                    <button class="ceo-btn" type="submit" value="cancelar">Cancelar</button>
+                    <button class="ceo-btn ceo-btn--primary" type="submit" value="ok" id="ceo-dialogo-ok">Confirmar</button>
+                </div>
+            </form>
+        </dialog>
+    </main>
+</body>
+</html>
