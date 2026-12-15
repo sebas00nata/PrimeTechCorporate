@@ -2424,17 +2424,14 @@ html.gsap-scroll {
 }
 
 .showcase__outro-icon {
+    /* Logótipo do BussTrack (o mesmo símbolo da barra de navegação, em grande) */
+    --logo-accent: #38bdf8;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 18px;
-    background-color: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    color: var(--color-accent);
-    font-size: 32px;
-    box-shadow: 0 0 40px rgba(56, 189, 248, 0.25);
+    color: #ffffff;
+    font-size: 64px;
+    filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.35));
 }
 
 .showcase__outro-title {
@@ -3044,6 +3041,11 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
 }
 
 [data-theme="light"] .showcase__outro-text { color: #64748b; }
+[data-theme="light"] .showcase__outro-icon {
+    --logo-accent: #00b4d8;
+    color: #0d4f6d;
+    filter: drop-shadow(0 0 20px rgba(2, 132, 199, 0.2));
+}
 [data-theme="light"] .showcase__bar { background-color: rgba(11, 27, 42, 0.12); }
 
 [data-theme="light"] .badge {

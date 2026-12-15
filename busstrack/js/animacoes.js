@@ -1012,9 +1012,13 @@
                 if (release) release.kill();
 
                 if (next > last) {
-                    // Depois do último ecrã: larga a montra e deixa a página seguir
+                    // Depois do último ecrã: larga a montra e leva a página até
+                    // "O que é o BussTrack?" tapar o início por completo, numa só
+                    // animação (antes parava a meio da passagem e parecia preso)
                     observer.disable();
-                    scrollToY(showcaseST.end + window.innerHeight * 0.45, 0.6, function () {
+                    var nextSection = document.querySelector('#bustrack');
+                    var exitY = nextSection ? sectionY(nextSection) : showcaseST.end + window.innerHeight;
+                    scrollToY(exitY, 1.1, function () {
                         touchStepping = false;
                         busy = false;
                     });
