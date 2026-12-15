@@ -908,7 +908,13 @@ html { overscroll-behavior: none; }   /* sem o efeito elástico no topo e no fun
 /* computador estreito: o "Todos os direitos reservados" sai, para tudo caber numa linha */
 @media (max-width: 1180px) { .rodape-direitos { display: none; } }
 /* telemóvel: os links das páginas já estão no menu de cima; ficam só os termos */
-@media (max-width: 900px) { .rodape-nav, .rodape-sep { display: none; } }
+/* (".rodape-links .rodape-nav" e não só ".rodape-nav": senão a regra ".rodape-links a"
+   do telemóvel ganhava, os links ficavam e o rodapé saía 70 px para fora do ecrã) */
+@media (max-width: 900px) { .rodape-links .rodape-nav, .rodape-sep { display: none; } }
+
+/* Nada pode empurrar a página para o lado: no telemóvel dava para arrastar o ecrã
+   para a direita. "clip" corta sem criar uma caixa de scroll (o topo fixo continua a funcionar). */
+html, body { overflow-x: clip; }
 
 /* =========================================
    TERMOS DE UTILIZAÇÃO E PRIVACIDADE

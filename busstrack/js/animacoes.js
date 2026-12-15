@@ -190,6 +190,7 @@
     }
 
     var touchStepping = false; // true enquanto a montra avança um passo com o dedo (telemóvel)
+    var touchLocked = false;   // true quando, no telemóvel, a montra só muda com deslizes (não pelo scroll)
 
     // Quem usa a roda do rato ou o dedo "ganha" ao scroll automático
     // (menos quando é a própria montra a avançar um passo no telemóvel)
@@ -949,7 +950,7 @@
 
             // No telemóvel, enquanto um deslize leva a página ao ecrã seguinte, é o
             // deslize que escolhe o ecrã (aqui, a meio do caminho, voltava atrás)
-            if (touchStepping) {
+            if (touchStepping || (touchLocked && !linkScrolling)) {
                 if (y > showcaseST.start && introTL && introTL.isActive()) introTL.progress(1);
                 return;
             }
@@ -1025,6 +1026,26 @@
                 var s = window.ScrollSmoother && ScrollSmoother.get();
                 return s ? s.scrollTop() : window.scrollY;
             }
+            function scrollSet(y) {
+                var s = window.ScrollSmoother && ScrollSmoother.get();
+                if (s) s.scrollTop(y); else window.scrollTo(0, y);
+            }
+
+            function lock(on) {
+                touchLocked = on;
+                if (on) observer.enable(); else observer.disable();
+            }
+
+            // Pára a inércia do dedo: depois de um deslize forte a página continuava
+            // a andar sozinha e a montra recuava (ou avançava) mais um ecrã.
+            // Com o overflow escondido o browser corta a inércia; o scroll feito
+            // por código continua a funcionar.
+            var hold = null;
+            function holdScroll(seconds) {
+                root.classList.add('bt-hold');
+                if (hold) hold.kill();
+                hold = gsap.delayedCall(seconds, function () { root.classList.remove('bt-hold'); });
+            }
 
             // Leva a página até "y" sem deixar o dedo interromper, e só aceita o
             // deslize seguinte depois de "wait" segundos
@@ -1032,10 +1053,11 @@
                 busy = true;
                 touchStepping = true;
                 if (release) release.kill();
+                holdScroll(duration + 0.15);
                 scrollToY(y, duration, function () {
                     touchStepping = false;
                     // Saiu da montra: o scroll volta a ser o normal
-                    if (scrollNow() > exitY() - 2) observer.disable();
+                    if (scrollNow() > exitY() - 2) lock(false);
                 }, 'power3.out');
                 release = gsap.delayedCall(wait, function () { busy = false; });
             }
@@ -1088,19 +1110,29 @@
                 endTrigger: nextSection || spacer,
                 end: function () { return nextSection ? 'top ' + (navH() + 2) : 'bottom top'; },
                 onToggle: function (self) {
-                    if (self.isActive) observer.enable();
-                    else if (!touchStepping) observer.disable();
+                    if (self.isActive) lock(true);
+                    else if (!touchStepping) lock(false);
                 },
                 // Vieste de baixo (scroll normal) e entraste na passagem:
                 // volta ao último ecrã numa só animação, em vez de ficar a meio
                 onEnterBack: function () {
                     if (linkScrolling) return;
-                    observer.enable();
+                    lock(true);
                     comeBack();
                 }
             });
 
-            if (scrollNow() > exitY() - 2) observer.disable();
+            lock(scrollNow() <= exitY() - 2);
+
+            // Dentro da montra a página fica sempre no sítio do ecrã atual: se ainda
+            // sobrar inércia (ou um scroll que não foi um deslize), volta logo para lá
+            window.addEventListener('scroll', function () {
+                if (!touchLocked || touchStepping || linkScrolling) return;
+                var y = scrollNow();
+                if (y > stepY(last) + 4) return;           // na passagem: trata o onEnterBack
+                var target = stepY(current);
+                if (Math.abs(y - target) > 3) scrollSet(target);
+            }, { passive: true });
         }
 
         // O link "Funcionalidades" (menu, pontos e setas) passa a levar à etapa das
