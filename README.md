@@ -70,6 +70,7 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
+| 17/12/2026 | PrimeTech Hub | [Passa o PrimeTech Hub.exe e o projetos.json para a pasta hub/](https://github.com/sebas00nata/PrimeTechCorporate/commit/a8099a39b147a01d93da5c53a5f57a02a6df24de) |
 | 17/12/2026 | Repositório | [Novidades do README: mostra também os commits "Junta o…" que não são junções](https://github.com/sebas00nata/PrimeTechCorporate/commit/9ba25cfd155cd997f5491174fe1f8fe56a78096f) |
 | 17/12/2026 | Repositório | [Corrige o comando dos testes do automatismo das novidades](https://github.com/sebas00nata/PrimeTechCorporate/commit/6ae20a43cd79c1b8edac9ba6d882461082f54ac5) |
 | 17/12/2026 | Repositório | [README sempre atualizado: estado do projeto e novidades automáticas](https://github.com/sebas00nata/PrimeTechCorporate/commit/91cd90fa668a14b02976b926f9cad5910fddd5f0) |
@@ -79,7 +80,6 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 | 15/12/2026 | Repositório | [Tira a pasta PAP do repositório (fica só no PC)](https://github.com/sebas00nata/PrimeTechCorporate/commit/201088ce407db6580ad6dbe3c132f6fc99436542) |
 | 15/12/2026 | Repositório | [Codigo do kit de logotipo, cartao e flyer (HTML, JS e scripts)](https://github.com/sebas00nata/PrimeTechCorporate/commit/981fc5a44ea1d7468450ee6a1902957385332ac4) |
 | 15/12/2026 | Documentação | [Apresentação da PAP em HTML e guião do grupo](https://github.com/sebas00nata/PrimeTechCorporate/commit/19adde2e9ce7193e993d1f16ab46ef27ca1d708c) |
-| 15/12/2026 | Site da empresa | [Fotos da equipa na página Sobre nós](https://github.com/sebas00nata/PrimeTechCorporate/commit/00cc8835eb08f9883a46c29f5ad1d3549cd72fc3) |
 <!-- novidades:fim -->
 
 ## Como funciona
