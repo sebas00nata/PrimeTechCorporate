@@ -20,19 +20,24 @@ test('a pasta antiga apresentacao/ conta como Documentação', () => {
   assert.equal(areaDosFicheiros(['apresentacao/index.html']), 'Documentação');
 });
 
+test('a pasta hub/ é o PrimeTech Hub', () => {
+  assert.equal(areaDosFicheiros(['hub/README.md']), 'PrimeTech Hub');
+});
+
 test('mais de duas áreas ficam como Vários', () => {
   assert.equal(areaDosFicheiros(['app/a', 'busstrack/b', 'base-dados/c']), 'Vários');
 });
 
-test('ignora junções, commits do robô e os que começam por "Junta"', () => {
+test('ignora junções, commits do robô e as junções ao main', () => {
   const commits = [
     { hash: 'a1', autor: 'sebas00nata', assunto: 'Fotos da equipa', pais: 1 },
     { hash: 'a2', autor: 'sebas00nata', assunto: 'Junta ao main o logótipo', pais: 1 },
     { hash: 'a3', autor: 'github-actions[bot]', assunto: 'Atualiza as novidades do README', pais: 1 },
     { hash: 'a4', autor: 'David', assunto: 'Merge branch x', pais: 2 },
     { hash: 'a5', autor: 'David', assunto: 'Novo rodapé', pais: 1 },
+    { hash: 'a6', autor: 'Sebas', assunto: 'Junta o PrimeTech Hub', pais: 1 },
   ];
-  assert.deepEqual(escolherCommits(commits, 10).map(c => c.hash), ['a1', 'a5']);
+  assert.deepEqual(escolherCommits(commits, 10).map(c => c.hash), ['a1', 'a5', 'a6']);
 });
 
 test('fica só com o número pedido', () => {

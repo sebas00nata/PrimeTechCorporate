@@ -14,6 +14,7 @@ const AREAS = [
   ['busstrack/', 'Site BussTrack'],
   ['site-empresa/', 'Site da empresa'],
   ['base-dados/', 'Base de dados'],
+  ['hub/', 'PrimeTech Hub'],
   ['documentacao/', 'Documentação'],
   ['apresentacao/', 'Documentação'], // pasta antiga, antes de ir para documentacao/
 ];
@@ -29,7 +30,7 @@ export function escolherCommits(commits, quantos) {
   return commits
     .filter(c => c.pais < 2)
     .filter(c => !c.autor.endsWith('[bot]'))
-    .filter(c => !/^(Junta|Merge)\b/.test(c.assunto))
+    .filter(c => !/^(Junta ao main|Junta o main|Merge)\b/.test(c.assunto))
     .slice(0, quantos);
 }
 
