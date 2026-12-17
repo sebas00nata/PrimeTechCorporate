@@ -1,4 +1,4 @@
-// Testes do gerador das Novidades do README: node --test .github/scripts/
+// Testes do gerador das Novidades do README: node --test .github/scripts/novidades.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { areaDosFicheiros, escolherCommits, tabelaNovidades, substituirSecao } from './novidades.mjs';
