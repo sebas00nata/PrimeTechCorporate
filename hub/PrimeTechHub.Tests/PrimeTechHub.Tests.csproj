@@ -16,7 +16,7 @@
   <ItemGroup>
     <!-- A lógica sem interface é a mesma do Hub: os ficheiros são partilhados, não copiados. -->
     <Compile Include="..\PrimeTechHub\Core\**\*.cs" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\..\projetos.json" LogicalName="projetos.padrao.json" />
+    <EmbeddedResource Include="..\projetos.json" LogicalName="projetos.padrao.json" />
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />

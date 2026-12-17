@@ -2,7 +2,7 @@
 
 Programa do Windows que mostra todos os projetos da PrimeTech (sites, app, base de dados, apresentação, guiões e documentação) e os abre com um clique.
 
-O `PrimeTech Hub.exe` está na raiz do repositório. É um só ficheiro e corre em qualquer Windows 10/11 sem instalar nada (usa o .NET Framework 4.8, que já vem com o Windows).
+O [`PrimeTech Hub.exe`](PrimeTech%20Hub.exe) está nesta pasta (`hub/`), ao lado da lista de projetos. É um só ficheiro e corre em qualquer Windows 10/11 sem instalar nada (usa o .NET Framework 4.8, que já vem com o Windows).
 
 ## O que faz
 
@@ -22,7 +22,7 @@ O `PrimeTech Hub.exe` está na raiz do repositório. É um só ficheiro e corre 
 
 ## Juntar um projeto
 
-Acrescentar uma entrada ao [`projetos.json`](../projetos.json), na raiz:
+Acrescentar uma entrada ao [`projetos.json`](projetos.json), nesta pasta:
 
 ```json
 {
@@ -44,7 +44,7 @@ Não é preciso compilar outra vez: o Hub lê o `projetos.json` sempre que abre.
 dotnet build hub\PrimeTechHub -c Release
 ```
 
-Em Release, o `.exe` é copiado para a raiz (`PrimeTech Hub.exe`). Testes da lógica:
+Em Release, o `.exe` é copiado para esta pasta (`hub/PrimeTech Hub.exe`). Testes da lógica:
 
 ```powershell
 dotnet test hub\PrimeTechHub.Tests

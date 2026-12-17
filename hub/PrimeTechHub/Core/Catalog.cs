@@ -22,10 +22,12 @@ namespace PrimeTechHub.Core
         public string Online { get; set; }
     }
 
-    /// <summary>A lista de projetos, lida do projetos.json na raiz do repositório.</summary>
+    /// <summary>A lista de projetos, lida de hub/projetos.json no repositório.</summary>
     public class Catalog
     {
         public const string FileName = "projetos.json";
+        /// <summary>Onde fica a lista, a partir da raiz do repositório (ao lado do PrimeTech Hub.exe).</summary>
+        public static readonly string RelativePath = Path.Combine("hub", FileName);
         private const string DefaultResource = "projetos.padrao.json";
 
         public string Repositorio { get; set; }
@@ -76,7 +78,7 @@ namespace PrimeTechHub.Core
         public static Catalog LoadFrom(string root, out string aviso)
         {
             aviso = null;
-            var path = Path.Combine(root, FileName);
+            var path = Path.Combine(root, RelativePath);
             if (!File.Exists(path))
             {
                 aviso = "Esta cópia não tem projetos.json: a usar a lista que vem com o Hub.";

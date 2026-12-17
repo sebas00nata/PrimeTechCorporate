@@ -35,7 +35,7 @@
 
   <ItemGroup>
     <!-- A lista de projetos vai dentro do .exe, para quando a cópia não tiver projetos.json. -->
-    <EmbeddedResource Include="..\..\projetos.json" LogicalName="projetos.padrao.json" />
+    <EmbeddedResource Include="..\projetos.json" LogicalName="projetos.padrao.json" />
 
     <!-- WebView2 dentro do .exe: um só ficheiro (ver EmbeddedAssemblies.cs). -->
     <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll" LogicalName="emb.Microsoft.Web.WebView2.Core.dll" Visible="false" />
@@ -45,10 +45,10 @@
     <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-arm64\native\WebView2Loader.dll" LogicalName="emb.WebView2Loader.arm64.dll" Visible="false" />
   </ItemGroup>
 
-  <!-- Em Release, o .exe vai para a raiz do repositório como "PrimeTech Hub.exe". -->
+  <!-- Em Release, o .exe vai para a pasta hub/ como "PrimeTech Hub.exe", ao lado do projetos.json. -->
   <Target Name="CopiarParaRaiz" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)\..\.." />
-    <Message Importance="high" Text="PrimeTech Hub.exe copiado para a raiz do repositório." />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)\.." />
+    <Message Importance="high" Text="PrimeTech Hub.exe copiado para a pasta hub/." />
   </Target>
 
 </Project>

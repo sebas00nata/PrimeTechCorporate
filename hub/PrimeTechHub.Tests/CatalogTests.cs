@@ -68,7 +68,7 @@ namespace PrimeTechHub.Tests
         [Fact]
         public void Find_com_git_e_colaborador_com_ramo()
         {
-            File.WriteAllText(Path.Combine(_tmp, "projetos.json"), "{}");
+            File.WriteAllText(Path.Combine(Sub("hub"), "projetos.json"), "{}");
             File.WriteAllText(Path.Combine(Sub(".git"), "HEAD"), "ref: refs/heads/primetech-hub\n");
             var info = RepoLocator.Find(Sub("hub", "bin"));
 
@@ -80,10 +80,33 @@ namespace PrimeTechHub.Tests
         [Fact]
         public void Find_sem_git_e_copia()
         {
-            File.WriteAllText(Path.Combine(_tmp, "projetos.json"), "{}");
+            File.WriteAllText(Path.Combine(Sub("hub"), "projetos.json"), "{}");
             var info = RepoLocator.Find(_tmp);
             Assert.Equal(HubMode.CopiaLocal, info.Mode);
             Assert.Null(info.Branch);
+        }
+
+        [Fact]
+        public void Find_a_partir_da_pasta_do_exe_da_a_raiz()
+        {
+            File.WriteAllText(Path.Combine(Sub("hub"), "projetos.json"), "{}");
+            Assert.Equal(_tmp, RepoLocator.Find(Path.Combine(_tmp, "hub")).Root);
+        }
+
+        [Fact]
+        public void Find_ignora_projetos_json_antigo_na_raiz()
+        {
+            File.WriteAllText(Path.Combine(_tmp, "projetos.json"), "{}");
+            Assert.Null(RepoLocator.Find(Sub("hub")));
+        }
+
+        [Fact]
+        public void LoadFrom_le_o_projetos_json_de_hub()
+        {
+            File.WriteAllText(Path.Combine(Sub("hub"), "projetos.json"), "{\"projetos\":[{\"nome\":\"X\",\"caminho\":\"x\"}]}");
+            var c = Catalog.LoadFrom(_tmp, out var aviso);
+            Assert.Null(aviso);
+            Assert.Equal("X", c.Projetos.Single().Nome);
         }
 
         [Fact]
@@ -142,7 +165,7 @@ namespace PrimeTechHub.Tests
             var gitDir = Sub("principal", ".git", "worktrees", "hub");
             File.WriteAllText(Path.Combine(gitDir, "HEAD"), "ref: refs/heads/outro-ramo");
             var wt = Sub("wt");
-            File.WriteAllText(Path.Combine(wt, "projetos.json"), "{}");
+            File.WriteAllText(Path.Combine(Sub("wt", "hub"), "projetos.json"), "{}");
             File.WriteAllText(Path.Combine(wt, ".git"), "gitdir: " + gitDir);
 
             var info = RepoLocator.Find(wt);

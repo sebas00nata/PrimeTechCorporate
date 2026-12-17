@@ -29,7 +29,7 @@ namespace PrimeTechHub.Core
 
         private static string StampFile => Path.Combine(Parent, "atualizado.txt");
 
-        public static bool Exists => File.Exists(Path.Combine(Folder, Catalog.FileName)) || Directory.Exists(Path.Combine(Folder, "site-empresa"));
+        public static bool Exists => File.Exists(Path.Combine(Folder, Catalog.RelativePath)) || Directory.Exists(Path.Combine(Folder, "site-empresa"));
 
         public static DateTime? LastUpdate
         {

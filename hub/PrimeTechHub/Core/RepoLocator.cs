@@ -20,13 +20,13 @@ namespace PrimeTechHub.Core
 
     public static class RepoLocator
     {
-        /// <summary>Sobe pelas pastas a partir de <paramref name="startDir"/> até encontrar o projetos.json. Devolve null se não houver.</summary>
+        /// <summary>Sobe pelas pastas a partir de <paramref name="startDir"/> até encontrar a pasta que tem hub/projetos.json (a raiz do repositório). Devolve null se não houver.</summary>
         public static RepoInfo Find(string startDir)
         {
             var d = new DirectoryInfo(startDir);
             while (d != null)
             {
-                if (File.Exists(Path.Combine(d.FullName, Catalog.FileName)))
+                if (File.Exists(Path.Combine(d.FullName, Catalog.RelativePath)))
                 {
                     var git = Path.Combine(d.FullName, ".git");
                     // Numa worktree, .git é um ficheiro com "gitdir: …".
