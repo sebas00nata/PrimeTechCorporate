@@ -45,6 +45,45 @@ PrimeTechCorporate/
 └── .nojekyll        o GitHub Pages publica os ficheiros tal como estão
 ```
 
+## Estado do projeto
+
+<!-- estado:inicio -->
+| Parte | Estado | Notas |
+|---|---|---|
+| App do passageiro (Início, Autocarros, Mapa, Horários, Perfil) | ✅ Feito | A ser polida |
+| Linhas e horários da Ribatejana | ✅ Feito | Revistos contra os PDFs de setembro de 2026 |
+| Mapa com os traçados das linhas | ✅ Feito | Mapsui, CARTO/OpenStreetMap e OSRM |
+| Calendário escolar, feriados e agosto | ✅ Feito | |
+| Base de dados e servidor (Supabase) | 🟡 Em curso | Horários, contas e funções a funcionar |
+| Contas no site e na app | 🟡 Em curso | Criar conta no site e entrar na app já funciona |
+| Administração (painel do CEO) | 🟡 Começada | Contas e cargos; gerir linhas e horários por fazer |
+| Modo condutor | 🟡 Em desenho | GPS do telemóvel do condutor, na mesma app |
+| Autocarros em tempo real | ⬜ Por fazer | Depende do modo condutor |
+| Testes finais | ⬜ Por fazer | |
+| Publicação na Google Play | ⬜ Por fazer | |
+
+_Atualizado a 17/12/2026._
+<!-- estado:fim -->
+
+## Novidades
+
+As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio para o GitHub.
+
+<!-- novidades:inicio -->
+| Data | Área | Mudança |
+|---|---|---|
+| 17/12/2026 | Vários | [Organiza o repositório para a apresentação da PAP](https://github.com/sebas00nata/PrimeTechCorporate/commit/0d71f00c58af97ecf59afcaf9b0af9d838f97e77) |
+| 17/12/2026 | Site BussTrack | [Logótipo com os "ss" em rota, adaptado ao telemóvel, e cursor em pontinho](https://github.com/sebas00nata/PrimeTechCorporate/commit/b7b072636c4d9d6f1e9f3fdee95943495a804cd4) |
+| 15/12/2026 | Repositório | [Tira a pasta PAP do repositório (fica só no PC)](https://github.com/sebas00nata/PrimeTechCorporate/commit/201088ce407db6580ad6dbe3c132f6fc99436542) |
+| 15/12/2026 | Repositório | [Codigo do kit de logotipo, cartao e flyer (HTML, JS e scripts)](https://github.com/sebas00nata/PrimeTechCorporate/commit/981fc5a44ea1d7468450ee6a1902957385332ac4) |
+| 15/12/2026 | Documentação | [Apresentação da PAP em HTML e guião do grupo](https://github.com/sebas00nata/PrimeTechCorporate/commit/19adde2e9ce7193e993d1f16ab46ef27ca1d708c) |
+| 15/12/2026 | Site da empresa | [Fotos da equipa na página Sobre nós](https://github.com/sebas00nata/PrimeTechCorporate/commit/00cc8835eb08f9883a46c29f5ad1d3549cd72fc3) |
+| 15/12/2026 | Site BussTrack, Site da empresa | [Ajusta os sites a ecrãs 4K (3840x2160)](https://github.com/sebas00nata/PrimeTechCorporate/commit/b90802aec19dfeca03cbea7baf66bca749685eda) |
+| 15/12/2026 | Site BussTrack, Site da empresa | [Corta a inércia ao voltar à montra e impede o site da empresa de mexer para o lado](https://github.com/sebas00nata/PrimeTechCorporate/commit/0f0c73f051988ee690d0a3d675d3abadd2da1b37) |
+| 15/12/2026 | Site BussTrack | [Corrige os saltos da montra e a passagem para a secção seguinte no telemóvel](https://github.com/sebas00nata/PrimeTechCorporate/commit/c8d2949089c21650c852bfb1389e0261d082e6b9) |
+| 15/12/2026 | Site BussTrack | [Torna lisa a saída da montra no telemóvel](https://github.com/sebas00nata/PrimeTechCorporate/commit/d1a74429435eef77d815d72f2ae78aee7bb395a5) |
+<!-- novidades:fim -->
+
 ## Como funciona
 
 ```mermaid
