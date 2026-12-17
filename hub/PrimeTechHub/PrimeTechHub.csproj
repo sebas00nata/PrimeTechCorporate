@@ -1,0 +1,54 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    PrimeTech Hub. .NET Framework 4.8 porque já vem em todos os Windows 10/11:
+    o .exe corre sem instalar nada e fica pequeno (vai para o repositório).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>PrimeTech Hub</AssemblyName>
+    <RootNamespace>PrimeTechHub</RootNamespace>
+    <ApplicationIcon>icone.ico</ApplicationIcon>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Version>1.0.0</Version>
+    <Company>PrimeTech Corporate</Company>
+    <Product>PrimeTech Hub</Product>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" GeneratePathProperty="true" />
+    <!-- System.Web: precisa dele o compilador do XAML, por causa do System.Web.Extensions (leitor de JSON). -->
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Drawing" />
+    <Resource Include="icone.ico" />
+    <Resource Include="logo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A lista de projetos vai dentro do .exe, para quando a cópia não tiver projetos.json. -->
+    <EmbeddedResource Include="..\..\projetos.json" LogicalName="projetos.padrao.json" />
+
+    <!-- WebView2 dentro do .exe: um só ficheiro (ver EmbeddedAssemblies.cs). -->
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll" LogicalName="emb.Microsoft.Web.WebView2.Core.dll" Visible="false" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Wpf.dll" LogicalName="emb.Microsoft.Web.WebView2.Wpf.dll" Visible="false" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" LogicalName="emb.WebView2Loader.x64.dll" Visible="false" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x86\native\WebView2Loader.dll" LogicalName="emb.WebView2Loader.x86.dll" Visible="false" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-arm64\native\WebView2Loader.dll" LogicalName="emb.WebView2Loader.arm64.dll" Visible="false" />
+  </ItemGroup>
+
+  <!-- Em Release, o .exe vai para a raiz do repositório como "PrimeTech Hub.exe". -->
+  <Target Name="CopiarParaRaiz" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)\..\.." />
+    <Message Importance="high" Text="PrimeTech Hub.exe copiado para a raiz do repositório." />
+  </Target>
+
+</Project>

@@ -28,6 +28,7 @@ feriados e agosto).
 | [`site-empresa/`](site-empresa/) | Site institucional da PrimeTech Corporate | HTML, CSS, JavaScript |
 | [`base-dados/`](base-dados/) | Base de dados e servidor: tabelas, regras de acesso, funções e testes | Supabase (PostgreSQL) |
 | [`documentacao/`](documentacao/) | Apresentação da PAP, kit da marca, fluxograma e notas técnicas | — |
+| [`hub/`](hub/) | PrimeTech Hub: o programa `PrimeTech Hub.exe` que abre todos os projetos | C#, WPF |
 
 ```
 PrimeTechCorporate/
@@ -36,6 +37,9 @@ PrimeTechCorporate/
 ├── busstrack/       site do BussTrack            → publicado
 ├── site-empresa/    site da PrimeTech Corporate  → publicado
 ├── documentacao/    apresentação, marca, fluxograma, notas
+├── hub/             código do PrimeTech Hub
+├── PrimeTech Hub.exe  abre todos os projetos com um clique
+├── projetos.json    lista de projetos do Hub
 ├── index.html       entrada do GitHub Pages (abre o site da empresa)
 ├── .env.example     nomes das chaves precisas (sem valores)
 └── .nojekyll        o GitHub Pages publica os ficheiros tal como estão
@@ -63,6 +67,9 @@ flowchart LR
 - **Ferramentas:** Visual Studio, VS Code, Git e GitHub, draw.io
 
 ## Abrir o projeto
+
+**Mais fácil:** abre o `PrimeTech Hub.exe` na raiz. Mostra todos os projetos e abre cada um no VS Code, no Visual Studio,
+no browser ou dentro do próprio Hub, e instala o que faltar no PC. Ver [`hub/README.md`](hub/README.md).
 
 **Sites:** não precisam de instalação. Abre a pasta no VS Code e usa a extensão *Live Server* no `index.html`
 de `site-empresa/` ou de `busstrack/`. Tudo o que entra no ramo `main` fica publicado em um ou dois minutos.

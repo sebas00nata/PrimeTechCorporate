@@ -1,0 +1,81 @@
+{
+  "repositorio": "sebas00nata/PrimeTechCorporate",
+  "ramo": "main",
+  "projetos": [
+    {
+      "nome": "Site da PrimeTech",
+      "descricao": "Site institucional da empresa PrimeTech Corporate.",
+      "grupo": "Sites",
+      "tipo": "site",
+      "caminho": "site-empresa",
+      "online": "https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/"
+    },
+    {
+      "nome": "Site do BussTrack",
+      "descricao": "Site do produto: contas, login e painel do CEO.",
+      "grupo": "Sites",
+      "tipo": "site",
+      "caminho": "busstrack",
+      "online": "https://sebas00nata.github.io/PrimeTechCorporate/busstrack/"
+    },
+    {
+      "nome": "App BussTrack",
+      "descricao": "Aplicação Android em .NET MAUI: linhas, horários e mapa.",
+      "grupo": "App",
+      "tipo": "app",
+      "caminho": "app",
+      "abrir": "app/BussTrack.slnx"
+    },
+    {
+      "nome": "Base de dados",
+      "descricao": "SQL, funções e testes do Supabase.",
+      "grupo": "Base de dados",
+      "tipo": "codigo",
+      "caminho": "base-dados"
+    },
+    {
+      "nome": "Apresentação da PAP",
+      "descricao": "Apresentação em HTML. Setas para navegar, F para ecrã inteiro.",
+      "grupo": "Apresentação e guiões",
+      "tipo": "documento",
+      "caminho": "documentacao/apresentacao/index.html",
+      "online": "https://sebas00nata.github.io/PrimeTechCorporate/documentacao/apresentacao/"
+    },
+    {
+      "nome": "Guião do grupo",
+      "descricao": "O que cada um diz em cada slide.",
+      "grupo": "Apresentação e guiões",
+      "tipo": "documento",
+      "caminho": "documentacao/apresentacao/guiao-do-grupo.html",
+      "online": "https://sebas00nata.github.io/PrimeTechCorporate/documentacao/apresentacao/guiao-do-grupo.html"
+    },
+    {
+      "nome": "Guia da marca BussTrack",
+      "descricao": "Logótipos, cores e regras de uso da marca.",
+      "grupo": "Documentação",
+      "tipo": "documento",
+      "caminho": "documentacao/marca-busstrack/guia-da-marca.html"
+    },
+    {
+      "nome": "Sobre o repositório",
+      "descricao": "O que há em cada pasta e como abrir.",
+      "grupo": "Documentação",
+      "tipo": "documento",
+      "caminho": "README.md"
+    },
+    {
+      "nome": "Otimização dos sites",
+      "descricao": "Notas sobre o desempenho dos sites.",
+      "grupo": "Documentação",
+      "tipo": "documento",
+      "caminho": "documentacao/otimizacao-sites.md"
+    },
+    {
+      "nome": "Fluxograma",
+      "descricao": "Fluxograma da PrimeTech (abre no draw.io).",
+      "grupo": "Documentação",
+      "tipo": "documento",
+      "caminho": "documentacao/fluxograma-primetech.drawio"
+    }
+  ]
+}
