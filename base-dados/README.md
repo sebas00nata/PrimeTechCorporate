@@ -27,7 +27,6 @@ Não ponhas aqui cópias com dados reais de pessoas.
 | `gerar-dados.mjs` | Gera `dados/horarios.sql` a partir dos JSON da app |
 | `testes/` | Testes: `node --test base-dados/testes/` (só usam a chave publishable) |
 | `diagrama.mmd` | Diagrama das tabelas (Mermaid: o GitHub e o https://mermaid.live desenham-no) |
-| `diagrama.png` | O mesmo diagrama em imagem, exportado do Schema Visualizer do painel |
 
 ## Como colar SQL no Supabase
 

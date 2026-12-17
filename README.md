@@ -1,64 +1,87 @@
-# PrimeTech — PAP
+<div align="center">
 
-Repositório com todo o código da PAP: os sites, a aplicação e a base de dados do projeto **PrimeTech / BussTrack**.
+<img src="site-empresa/img/logo.svg" alt="PrimeTech Corporate" height="72">
 
-> O relatório, as apresentações e as chaves (API, palavras-passe) **não** ficam aqui — estão no OneDrive.
+# PrimeTech Corporate · BussTrack
 
-## Estrutura
+**Os autocarros de Samora Correia e arredores no telemóvel: linhas, paragens, horários e mapa.**
+
+[Site da empresa](https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/) ·
+[Site do BussTrack](https://sebas00nata.github.io/PrimeTechCorporate/busstrack/) ·
+[Apresentação](https://sebas00nata.github.io/PrimeTechCorporate/documentacao/apresentacao/)
+
+</div>
+
+---
+
+Este repositório tem todo o código da PAP: a **aplicação Android** do BussTrack, os **dois sites** e a
+**base de dados**. O BussTrack é o produto da PrimeTech Corporate: mostra as linhas da Ribatejana que servem
+Samora Correia, Porto Alto e Arados, com os horários certos para cada dia (escolar, não escolar, fim de semana,
+feriados e agosto).
+
+## O que está em cada pasta
+
+| Pasta | O que é | Feito com |
+|---|---|---|
+| [`app/`](app/) | Aplicação Android do BussTrack: Início, Autocarros, Mapa, Horários e Perfil | .NET MAUI 10, C#, Mapsui |
+| [`busstrack/`](busstrack/) | Site do produto: apresentação, criar conta, entrar e painel do CEO | HTML, CSS, JavaScript |
+| [`site-empresa/`](site-empresa/) | Site institucional da PrimeTech Corporate | HTML, CSS, JavaScript |
+| [`base-dados/`](base-dados/) | Base de dados e servidor: tabelas, regras de acesso, funções e testes | Supabase (PostgreSQL) |
+| [`documentacao/`](documentacao/) | Apresentação da PAP, kit da marca, fluxograma e notas técnicas | — |
 
 ```
 PrimeTechCorporate/
-├── site-empresa/   ← site da empresa PrimeTech Corporate
-├── busstrack/      ← site do produto BussTrack (aplicação de autocarros em tempo real)
-├── base-dados/     ← scripts SQL da base de dados (a fazer)
-├── index.html      ← página inicial: abre o site da empresa
-├── .nojekyll       ← diz ao GitHub Pages para publicar os ficheiros tal como estão
-├── .gitignore
-└── README.md
+├── app/             aplicação Android (.NET MAUI)
+├── base-dados/      Supabase: migrações SQL, Edge Functions, testes
+├── busstrack/       site do BussTrack            → publicado
+├── site-empresa/    site da PrimeTech Corporate  → publicado
+├── documentacao/    apresentação, marca, fluxograma, notas
+├── index.html       entrada do GitHub Pages (abre o site da empresa)
+├── .env.example     nomes das chaves precisas (sem valores)
+└── .nojekyll        o GitHub Pages publica os ficheiros tal como estão
 ```
 
-## Sites publicados (GitHub Pages)
+## Como funciona
 
-- Empresa: https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/
-- BussTrack: https://sebas00nata.github.io/PrimeTechCorporate/busstrack/
+```mermaid
+flowchart LR
+    A[App Android<br/>.NET MAUI] -- horários, conta, favoritas --> S[(Supabase<br/>PostgreSQL + Auth)]
+    W[Site BussTrack] -- criar conta, entrar --> S
+    W -- "busstrack://entrar" --> A
+    C[Painel do CEO] -- contas e cargos --> S
+```
 
-Tudo o que for enviado para o ramo `main` fica publicado passado um ou dois minutos.
+- A app lê as linhas e os horários do Supabase e guarda uma cópia para funcionar sem rede.
+- A conta cria-se no site; o site abre a app já com a sessão iniciada através do link `busstrack://entrar`.
+- O acesso aos dados é protegido por regras RLS no próprio PostgreSQL: a app e o site só levam a chave pública.
 
-| Pasta | O que é | Veio do repositório |
-|---|---|---|
-| `site-empresa/` | Site institucional da PrimeTech Corporate | `sebas00nata/primetrack-corporate-website` |
-| `busstrack/` | Site do BussTrack | `sebas00nata/BussTrack` |
-| `app/` | Aplicação Android do BussTrack (.NET MAUI) | — |
-| `base-dados/` | Estrutura e dados de teste da base de dados | — |
+## Tecnologias
 
-O histórico de commits dos dois repositórios antigos foi mantido.
+- **App:** .NET MAUI 10 (Android), C#, Mapsui com mapas CARTO/OpenStreetMap, traçados calculados com OSRM
+- **Sites:** HTML, CSS e JavaScript sem frameworks, publicados no GitHub Pages
+- **Servidor:** Supabase (PostgreSQL, Auth, Edge Functions em TypeScript)
+- **Ferramentas:** Visual Studio, VS Code, Git e GitHub, draw.io
 
-## Como abrir
+## Abrir o projeto
 
-Os sites são HTML, CSS e JavaScript, por isso não é preciso instalar nada:
+**Sites:** não precisam de instalação. Abre a pasta no VS Code e usa a extensão *Live Server* no `index.html`
+de `site-empresa/` ou de `busstrack/`. Tudo o que entra no ramo `main` fica publicado em um ou dois minutos.
 
-1. Abre a pasta do repositório no VS Code.
-2. Abre o `index.html` de `site-empresa/` ou de `busstrack/` com a extensão **Live Server**.
+**App:** ver [`app/README.md`](app/README.md).
 
-## Aplicação (app/)
+> [!IMPORTANT]
+> A app tem de ser aberta pelo atalho `C:\BussTrack`. O caminho verdadeiro da pasta tem "ç" e "ã"
+> (`Programação`) e a compilação para Android falha com esses caracteres.
 
-A aplicação é feita em .NET MAUI (Android) e abre-se no Visual Studio pelo ficheiro `app/BussTrack.slnx`.
+**Base de dados:** ver [`base-dados/README.md`](base-dados/README.md), com o passo a passo para a recriar do zero.
 
-- **Abre sempre pelo atalho `C:BussTrack` (`C:BussTrackBussTrack.slnx`).** O caminho verdadeiro tem "ç" e "ã"
-  (`Programação`) e com esses caracteres a compilação para Android falha. O atalho aponta para a pasta `app/`.
-- Os ficheiros gerados (`bin` e `obj`) ficam em `C:BussTrackBuild` (ver `app/Directory.Build.props`), fora do
-  OneDrive, que os bloqueava.
-- O emulador abre centrado no ecrã com `app/abrir-emulador.ps1`.
-- O GitHub Pages também publica esta pasta, mas é só código: não há chaves nem palavras-passe.
+## Chaves e segurança
 
-## Chaves e palavras-passe
-
-Nunca as ponhas no repositório. Quando o projeto precisar delas, ficam num ficheiro `.env`
-(que o `.gitignore` já deixa de fora). Para mostrar que variáveis são precisas, cria um
-`.env.example` só com os nomes, sem os valores.
+> [!WARNING]
+> Nenhuma chave secreta entra neste repositório. O [`.env.example`](.env.example) só diz que chaves existem;
+> as verdadeiras ficam fora do repositório. A app e os sites levam apenas a chave pública do Supabase,
+> protegida pelas regras RLS.
 
 ## Equipa
 
-- Sebas
-- David
-- Zuka
+PAP do grupo **PrimeTech Corporate**: David Neves, Luís Oliveira, Sebastião Torres e Antônio Victor.

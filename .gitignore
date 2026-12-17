@@ -23,6 +23,7 @@ obj/
 Thumbs.db
 desktop.ini
 *.log
+.vscode/
 
 # Aplicação (.NET MAUI): ficheiros do Visual Studio e de cada pessoa
 .vs/
