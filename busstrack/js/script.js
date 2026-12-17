@@ -300,3 +300,34 @@
         feat.addEventListener('mouseleave', hideLater);
     });
 })();
+
+/* Logótipo da barra de cima no telemóvel: sem rato não há "passar por cima",
+   por isso cada toque recomeça a viagem dos "ss" (style.css, "ss em rota"). */
+(function () {
+    var logo = document.querySelector('.logo--rota');
+    if (!logo || typeof logo.getAnimations !== 'function') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var toque = false;
+    logo.addEventListener('pointerdown', function (e) {
+        toque = e.pointerType === 'touch' || e.pointerType === 'pen';
+    }, { passive: true });
+
+    logo.addEventListener('click', function () {
+        if (!toque) return;
+        // Espera um instante para o browser já ter posto as animações do toque
+        requestAnimationFrame(function () {
+            var anims = logo.getAnimations({ subtree: true });
+            if (!anims.length) return;
+            // Salta a espera inicial (a de quando a página abre): a viagem
+            // começa logo no toque, com as partes desfasadas como antes
+            var espera = Math.min.apply(null, anims.map(function (a) {
+                return a.effect ? a.effect.getTiming().delay || 0 : 0;
+            }));
+            anims.forEach(function (a) {
+                a.currentTime = espera;
+                a.play();
+            });
+        });
+    });
+})();

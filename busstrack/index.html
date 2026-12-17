@@ -63,6 +63,7 @@
 
     <script defer src="js/idioma.js"></script>
     <script defer src="js/tema.js"></script>
+    <script defer src="js/cursor.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
     <script defer src="js/supabase.js"></script>
     <script defer src="js/conta.js"></script>
@@ -107,9 +108,42 @@
          NAVEGAÇÃO
          ===================================================== -->
     <header class="navbar">
-        <a href="#inicio" class="logo">
+        <a href="#inicio" class="logo logo--rota">
             <span class="logo__icon"><svg class="logo-mark" viewBox="0 0 126 82" aria-hidden="true" focusable="false"><defs><clipPath id="lg-nav-c"><path d="M28 30H104C113 30 119 36 121 44L124 56V64C124 67.5 121.5 70 118 70H28C24.7 70 22 67.3 22 64V36C22 32.7 24.7 30 28 30Z"/></clipPath><mask id="lg-nav-m" maskUnits="userSpaceOnUse" x="0" y="-4" width="130" height="90"><rect x="0" y="-4" width="130" height="90" fill="#fff"/><g fill="#000"><rect x="29" y="36" width="20" height="13" rx="2.5"/><rect x="53" y="36" width="20" height="13" rx="2.5"/><rect x="77" y="36" width="20" height="13" rx="2.5"/><path d="M101 36H104C109 36 113 39.5 114.6 44L116.4 49H101Z"/><rect x="117" y="60" width="5" height="3.5" rx="1.2"/><circle cx="42" cy="70" r="10"/><circle cx="102" cy="70" r="10"/></g><path d="M88 32C84 27 78 21 78 14a10 10 0 0 1 20 0c0 7-6 13-10 18z" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/></mask></defs><g style="stroke:var(--logo-accent)" stroke-width="3.5" stroke-linecap="round"><path d="M8 41H16"/><path d="M2 51H16"/><path d="M10 61H16"/></g><g mask="url(#lg-nav-m)"><path d="M28 30H104C113 30 119 36 121 44L124 56V64C124 67.5 121.5 70 118 70H28C24.7 70 22 67.3 22 64V36C22 32.7 24.7 30 28 30Z" fill="currentColor"/><rect x="20" y="54" width="106" height="4" style="fill:var(--logo-accent)" clip-path="url(#lg-nav-c)"/></g><path fill="currentColor" fill-rule="evenodd" d="M34 70a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM39 70a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM94 70a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM99 70a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/><path style="fill:var(--logo-accent)" fill-rule="evenodd" d="M88 32C84 27 78 21 78 14a10 10 0 0 1 20 0c0 7-6 13-10 18zM84.4 14a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z"/></svg></span>
-            <span class="logo__name">Buss<span class="logo__accent">Track</span></span>
+            <!-- Os dois "s" são as letras normais da fonte. Ao abrir a página e ao passar o rato,
+                 um brilho azul percorre-os como um autocarro (style.css, secção "Logótipo: ss em rota") -->
+            <span class="logo__name">
+                <span class="visually-hidden">BussTrack</span>
+                <span class="logo__word" aria-hidden="true">Bu<svg class="logo__ss" viewBox="0 -760 1120 800" focusable="false">
+                    <defs>
+                        <!-- O meio de cada "s", por onde o brilho anda -->
+                        <path id="ss-a" pathLength="100" d="M466 -420C440 -480 370 -502 281 -502C175 -502 100 -455 100 -385C100 -305 175 -290 281 -270C390 -250 466 -230 466 -150C466 -75 385 -45 281 -45C185 -45 115 -75 92 -135"/>
+                        <path id="ss-b" pathLength="100" d="M1026 -420C1000 -480 930 -502 841 -502C735 -502 660 -455 660 -385C660 -305 735 -290 841 -270C950 -250 1026 -230 1026 -150C1026 -75 945 -45 841 -45C745 -45 675 -75 652 -135"/>
+                        <!-- O brilho só aparece dentro da forma exata das letras -->
+                        <clipPath id="ss-forma"><text x="0" y="0" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="1000">ss</text></clipPath>
+                        <!-- Desfoque para o brilho difuso à volta da luz (como faróis) -->
+                        <filter id="ss-desfoque" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="70"/>
+                        </filter>
+                    </defs>
+                    <!-- Brilho difuso: atrás das letras e sem recorte, por isso sai um pouco delas -->
+                    <g filter="url(#ss-desfoque)">
+                        <use href="#ss-a" class="logo__ss-bloom logo__ss-bloom--1"/>
+                        <use href="#ss-b" class="logo__ss-bloom logo__ss-bloom--2"/>
+                    </g>
+                    <!-- Fonte, tamanho e cor escritos aqui (e não só no CSS): assim os "ss"
+                         aparecem sempre, mesmo que o browser ainda tenha o style.css antigo -->
+                    <text class="logo__ss-text" x="0" y="0" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="1000" fill="currentColor">ss</text>
+                    <!-- A luz: dentro da forma exata das letras -->
+                    <g clip-path="url(#ss-forma)">
+                        <use href="#ss-a" class="logo__ss-glow logo__ss-glow--1"/>
+                        <use href="#ss-b" class="logo__ss-glow logo__ss-glow--2"/>
+                    </g>
+                    <!-- Paragens da rota: na ponta de baixo do 1.º "s" (partida) e na de cima do 2.º (chegada) -->
+                    <circle class="logo__ss-stop" cx="116" cy="-118" r="60"/>
+                    <circle class="logo__ss-stop" cx="1018" cy="-418" r="60"/>
+                </svg><span class="logo__accent">Track</span></span>
+            </span>
             <small class="logo__by">by PrimeTech</small>
         </a>
 
