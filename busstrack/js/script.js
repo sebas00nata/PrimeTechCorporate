@@ -301,33 +301,47 @@
     });
 })();
 
-/* Logótipo da barra de cima no telemóvel: sem rato não há "passar por cima",
-   por isso cada toque recomeça a viagem dos "ss" (style.css, "ss em rota"). */
+/* Logótipo da barra de cima: cada passagem do rato (ou foco pelo teclado, ou
+   toque no telemóvel) faz a viagem dos 'ss' (style.css, 'ss em rota').
+   A classe .ss-repete fica posta, por isso a viagem vai até ao fim mesmo que
+   o rato saia logo; a passagem seguinte recomeça-a do início. */
 (function () {
     var logo = document.querySelector('.logo--rota');
     if (!logo || typeof logo.getAnimations !== 'function') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    function aCorrer() {
+        return logo.getAnimations({ subtree: true }).some(function (a) {
+            return a.playState === 'running';
+        });
+    }
+
+    // forcar: recomeça mesmo a meio (toque); sem forcar, deixa acabar a que corre
+    function repetir(forcar) {
+        if (!logo.classList.contains('ss-repete')) {
+            logo.classList.add('ss-repete');   // a primeira vez basta a classe
+            return;
+        }
+        if (!forcar && aCorrer()) return;
+        logo.getAnimations({ subtree: true }).forEach(function (a) {
+            a.currentTime = 0;
+            a.play();
+        });
+    }
+
+    logo.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse') repetir(false);
+    });
+
+    logo.addEventListener('focus', function () {
+        if (logo.matches(':focus-visible')) repetir(false);
+    });
+
     var toque = false;
     logo.addEventListener('pointerdown', function (e) {
         toque = e.pointerType === 'touch' || e.pointerType === 'pen';
     }, { passive: true });
-
     logo.addEventListener('click', function () {
-        if (!toque) return;
-        // Espera um instante para o browser já ter posto as animações do toque
-        requestAnimationFrame(function () {
-            var anims = logo.getAnimations({ subtree: true });
-            if (!anims.length) return;
-            // Salta a espera inicial (a de quando a página abre): a viagem
-            // começa logo no toque, com as partes desfasadas como antes
-            var espera = Math.min.apply(null, anims.map(function (a) {
-                return a.effect ? a.effect.getTiming().delay || 0 : 0;
-            }));
-            anims.forEach(function (a) {
-                a.currentTime = espera;
-                a.play();
-            });
-        });
+        if (toque) repetir(true);
     });
 })();

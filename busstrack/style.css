@@ -595,24 +595,18 @@ section[id] {
 .logo__ss-bloom--2                       { animation: ss-luz     1.2s cubic-bezier(0.45, 0, 0.55, 1) 2.55s both; }
 .logo--rota .logo__accent                            { animation: ss-chegada 1.6s ease-in-out 3.6s both; }
 
-/* ---- Ao passar o rato (ou com o teclado): outra viagem, mais rápida.
+/* ---- Ao passar o rato, com o teclado ou ao tocar: outra viagem, mais rápida.
+        O js/script.js põe a classe .ss-repete e não a tira, para a viagem ir
+        até ao fim mesmo que o rato saia; as passagens seguintes recomeçam-na.
         As animações têm outro nome (-2) para o browser as recomeçar. ---- */
-.logo--rota:hover .logo__icon .logo-mark,
-.logo--rota:focus-visible .logo__icon .logo-mark                   { animation: ss-arranque-2 0.5s cubic-bezier(0.3, 0, 0.2, 1) both; }
-.logo--rota:hover .logo__icon .logo-mark > g:first-of-type,
-.logo--rota:focus-visible .logo__icon .logo-mark > g:first-of-type { animation: ss-vento-2 0.55s ease-out both; }
-.logo--rota:hover .logo__ss-text,
-.logo--rota:focus-visible .logo__ss-text                           { animation: ss-acende-2 2.5s ease-in-out 0.05s both; }
-.logo--rota:hover .logo__ss-glow--1,
-.logo--rota:hover .logo__ss-bloom--1,
-.logo--rota:focus-visible .logo__ss-glow--1,
-.logo--rota:focus-visible .logo__ss-bloom--1                       { animation: ss-luz-2 1.05s cubic-bezier(0.45, 0, 0.55, 1) 0.1s both; }
-.logo--rota:hover .logo__ss-glow--2,
-.logo--rota:hover .logo__ss-bloom--2,
-.logo--rota:focus-visible .logo__ss-glow--2,
-.logo--rota:focus-visible .logo__ss-bloom--2                       { animation: ss-luz-2 1.05s cubic-bezier(0.45, 0, 0.55, 1) 1.1s both; }
-.logo--rota:hover .logo__accent,
-.logo--rota:focus-visible .logo__accent                            { animation: ss-chegada-2 1.4s ease-in-out 2.05s both; }
+.logo--rota.ss-repete .logo__icon .logo-mark                   { animation: ss-arranque-2 0.5s cubic-bezier(0.3, 0, 0.2, 1) both; }
+.logo--rota.ss-repete .logo__icon .logo-mark > g:first-of-type { animation: ss-vento-2 0.55s ease-out both; }
+.logo--rota.ss-repete .logo__ss-text                           { animation: ss-acende-2 2.5s ease-in-out 0.05s both; }
+.logo--rota.ss-repete .logo__ss-glow--1,
+.logo--rota.ss-repete .logo__ss-bloom--1                       { animation: ss-luz-2 1.05s cubic-bezier(0.45, 0, 0.55, 1) 0.1s both; }
+.logo--rota.ss-repete .logo__ss-glow--2,
+.logo--rota.ss-repete .logo__ss-bloom--2                       { animation: ss-luz-2 1.05s cubic-bezier(0.45, 0, 0.55, 1) 1.1s both; }
+.logo--rota.ss-repete .logo__accent                            { animation: ss-chegada-2 1.4s ease-in-out 2.05s both; }
 
 /* 1. O autocarro recua um pouco e dá um esticão para a frente */
 @keyframes ss-arranque {
