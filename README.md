@@ -70,6 +70,7 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
+| 18/12/2026 | Site BussTrack | [Logótipo: a viagem dos "ss" repete-se a cada passagem do rato e vai até ao fim](https://github.com/sebas00nata/PrimeTechCorporate/commit/338f1494f1d7c8c4d63a804034b80393e3dfd9ca) |
 | 17/12/2026 | PrimeTech Hub | [Passa o PrimeTech Hub.exe e o projetos.json para a pasta hub/](https://github.com/sebas00nata/PrimeTechCorporate/commit/a8099a39b147a01d93da5c53a5f57a02a6df24de) |
 | 17/12/2026 | Repositório | [Novidades do README: mostra também os commits "Junta o…" que não são junções](https://github.com/sebas00nata/PrimeTechCorporate/commit/9ba25cfd155cd997f5491174fe1f8fe56a78096f) |
 | 17/12/2026 | Repositório | [Corrige o comando dos testes do automatismo das novidades](https://github.com/sebas00nata/PrimeTechCorporate/commit/6ae20a43cd79c1b8edac9ba6d882461082f54ac5) |
@@ -79,7 +80,6 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 | 17/12/2026 | Site BussTrack | [Logótipo com os "ss" em rota, adaptado ao telemóvel, e cursor em pontinho](https://github.com/sebas00nata/PrimeTechCorporate/commit/b7b072636c4d9d6f1e9f3fdee95943495a804cd4) |
 | 15/12/2026 | Repositório | [Tira a pasta PAP do repositório (fica só no PC)](https://github.com/sebas00nata/PrimeTechCorporate/commit/201088ce407db6580ad6dbe3c132f6fc99436542) |
 | 15/12/2026 | Repositório | [Codigo do kit de logotipo, cartao e flyer (HTML, JS e scripts)](https://github.com/sebas00nata/PrimeTechCorporate/commit/981fc5a44ea1d7468450ee6a1902957385332ac4) |
-| 15/12/2026 | Documentação | [Apresentação da PAP em HTML e guião do grupo](https://github.com/sebas00nata/PrimeTechCorporate/commit/19adde2e9ce7193e993d1f16ab46ef27ca1d708c) |
 <!-- novidades:fim -->
 
 ## Como funciona
