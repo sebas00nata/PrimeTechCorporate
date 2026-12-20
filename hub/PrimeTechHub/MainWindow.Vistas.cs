@@ -482,6 +482,7 @@ namespace PrimeTechHub
             sp.Children.Add(bola);
             var num = Texto(n.ToString(), 26, "Texto", FontWeights.SemiBold, true);
             num.Foreground = Brushes.White;
+            if (_animarNumeros) Anim.Contar(num, n);
             num.Margin = new Thickness(10, 0, 8, 0);
             num.VerticalAlignment = VerticalAlignment.Center;
             sp.Children.Add(num);

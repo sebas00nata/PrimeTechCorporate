@@ -81,8 +81,8 @@ namespace PrimeTechHub
         {
             if (_mesVisto == DateTime.MinValue) _mesVisto = new DateTime(HojeLisboa.Year, HojeLisboa.Month, 1);
             var root = new StackPanel();
-            root.Children.Add(CabecalhoVista("Equipa", "A equipa, organizada",
-                "Reuniões, entregas e tarefas dos CEOs. O que marcas aqui, os outros veem quando abrirem o Hub.", "\uE716"));
+            root.Children.Add(FaixaCeo(CabecalhoVista("Equipa", "A equipa, organizada",
+                "Reuniões, entregas e tarefas dos CEOs. O que marcas aqui, os outros veem quando abrirem o Hub.", "\uE716")));
 
             // Calendário · Tarefas · Avisos, e Atualizar
             var barra = new DockPanel { Margin = new Thickness(0, 0, 0, 22), LastChildFill = false };
@@ -118,6 +118,36 @@ namespace PrimeTechHub
             if (_parteDesenhada != _equipaParte) Anim.Entrar(corpo, 0, 8, 200);
             _parteDesenhada = _equipaParte;
             return root;
+        }
+
+        /// <summary>O cabeçalho da área CEO numa faixa com o gradiente da marca e a etiqueta "Só contas CEO".</summary>
+        private FrameworkElement FaixaCeo(FrameworkElement cabecalho)
+        {
+            cabecalho.Margin = new Thickness(0);
+            var g = new Grid();
+            g.Children.Add(cabecalho);
+            var linha = new StackPanel { Orientation = Orientation.Horizontal };
+            linha.Children.Add(new TextBlock { Text = "", FontFamily = (FontFamily)FindResource("Icones"), FontSize = 12, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            linha.Children.Add(new TextBlock { Text = "Só contas CEO", FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
+            g.Children.Add(new Border
+            {
+                Background = GradienteMarca(),
+                CornerRadius = new CornerRadius(13),
+                Padding = new Thickness(12, 5, 14, 5),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top,
+                Child = linha,
+            });
+            return new Border
+            {
+                Background = FaixaMarca(),
+                BorderBrush = Res("LinhaForte"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(18),
+                Padding = new Thickness(30, 26, 30, 26),
+                Margin = new Thickness(0, 0, 0, 26),
+                Child = g,
+            };
         }
 
         private Button BotaoIconeTexto(string glifo, string texto, Func<Task> acao, string estilo = "BotaoTexto")

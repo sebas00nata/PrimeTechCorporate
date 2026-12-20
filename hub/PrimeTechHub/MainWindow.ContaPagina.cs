@@ -58,7 +58,7 @@ namespace PrimeTechHub
             numeros.Children.Add(Numero(atrasadas, atrasadas == 1 ? "atrasada" : "atrasadas", "\uE7BA", atrasadas > 0 ? "Aviso" : null, () => IrParaEquipa("tarefas")));
             numeros.Children.Add(Numero(semana.Count, semana.Count == 1 ? "marcação minha esta semana" : "marcações minhas esta semana", "\uE787", null, () => IrParaEquipa("calendario")));
             root.Children.Add(numeros);
-            for (int i = 0; i < numeros.Children.Count; i++) Anim.Entrar(numeros.Children[i], 60 + i * 50, 8, 220);
+            if (_animarNumeros) for (int i = 0; i < numeros.Children.Count; i++) Anim.Entrar(numeros.Children[i], 60 + i * 50, 8, 220);
 
             // As minhas tarefas · A minha semana
             var duas = new Grid { Margin = new Thickness(0, 0, 0, 0) };
@@ -186,7 +186,8 @@ namespace PrimeTechHub
             sp.Children.Add(num);
             var r = Texto(rotulo, 15, "TextoSuave");
             sp.Children.Add(r);
-            Anim.Contar(num, n);
+            num.Text = n.ToString();
+            if (_animarNumeros) Anim.Contar(num, n);
             var c = CartaoInterativo(sp, abrir, n + " " + rotulo, 20);
             c.Margin = new Thickness(8);
             return c;

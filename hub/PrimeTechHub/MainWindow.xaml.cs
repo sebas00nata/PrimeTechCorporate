@@ -34,6 +34,7 @@ namespace PrimeTechHub
 
         // O que se está a ver
         private string _separador = "inicio";
+        private bool _animarNumeros = true;
         private Project _ficha;
         private bool _aProcurar;
         private bool _tracoPendente;
@@ -164,6 +165,7 @@ namespace PrimeTechHub
         private void Mostrar(bool animar = true)
         {
             if (_catalog == null) return;
+            _animarNumeros = animar; // ao redesenhar (por exemplo, quando a equipa acaba de ler) os números não voltam a contar
             FrameworkElement vista;
             if (_aProcurar) vista = VistaProcura(Procura.Text);
             else if (_ficha != null) vista = VistaFicha(_ficha);
