@@ -24,8 +24,14 @@ namespace PrimeTechHub
             }
         }
 
+        /// <summary>Testes automáticos: nunca gravam as definições verdadeiras de quem usa o Hub neste PC.</summary>
+        private static bool EmTeste =>
+            Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEGUNDO_PLANO") == "1" ||
+            !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PRIMETECH_HUB_PASTA_PRIVADA"));
+
         private void EscolherPastaPrivada()
         {
+            if (EmTeste) return;
             using (var d = new System.Windows.Forms.FolderBrowserDialog
             {
                 Description = "Escolhe a pasta onde estão os documentos da empresa (por exemplo, a pasta partilhada da equipa no OneDrive).",
@@ -49,6 +55,7 @@ namespace PrimeTechHub
 
         private void EsquecerPastaPrivada()
         {
+            if (EmTeste) return;
             _settings.PastaPrivada = null;
             _settings.Save(Settings.DefaultPath);
             RedesenharMantendoPosicao();

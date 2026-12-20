@@ -36,9 +36,19 @@ namespace PrimeTechHub
         {
             bool naConta = _separador == Conta;
             Anim.Para(Traco, OpacityProperty, naConta ? 0 : 1, 150);
-            ContaBotao.Background = naConta ? Res("DestaqueFundo") : Brushes.Transparent;
-            ContaTexto.Foreground = naConta ? Brushes.White : Res("Texto");
-            ContaTexto.FontWeight = naConta ? FontWeights.SemiBold : FontWeights.Normal;
+            // Fora da conta, larga os valores postos aqui: o botão volta a ter a cor discreta e o efeito do rato do seu estilo.
+            if (naConta)
+            {
+                ContaBotao.Background = Res("DestaqueFundo");
+                ContaTexto.Foreground = Brushes.White;
+                ContaTexto.FontWeight = FontWeights.SemiBold;
+            }
+            else
+            {
+                ContaBotao.ClearValue(BackgroundProperty);
+                ContaTexto.ClearValue(TextBlock.ForegroundProperty);
+                ContaTexto.ClearValue(TextBlock.FontWeightProperty);
+            }
         }
 
         private FrameworkElement VistaConta()

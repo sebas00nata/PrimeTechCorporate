@@ -233,13 +233,13 @@ namespace PrimeTechHub
         private string OndeEstou()
         {
             if (_aProcurar) return "Procura";
-            if (_separador == Conta) return "A minha conta";
             var nome = NomeSeparador(_separador);
             return _ficha != null ? nome + "  ›  " + _ficha.Nome : nome;
         }
 
         private string NomeSeparador(string tag)
         {
+            if (tag == Conta) return "A minha conta";
             var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => (string)r.Tag == tag);
             return rb != null ? System.Windows.Automation.AutomationProperties.GetName(rb) : tag;
         }

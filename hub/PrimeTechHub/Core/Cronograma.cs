@@ -84,6 +84,13 @@ namespace PrimeTechHub.Core
         // ---------- O plano ----------
 
         /// <summary>As tarefas e as marcações do cronograma que ainda não estão na Equipa (comparadas pelo título).</summary>
+        private const string PrefixoNotas = "Cronograma da PAP: ";
+
+        /// <summary>Já se trouxe o cronograma (há pelo menos uma tarefa com a nota dele): a faixa da Equipa deixa de aparecer,
+        /// mesmo que depois apaguem ou mudem alguma coisa.</summary>
+        public bool JaImportado(EquipaDados d) =>
+            d != null && d.Tarefas.Any(t => t.Notas != null && t.Notas.StartsWith(PrefixoNotas, StringComparison.Ordinal));
+
         public ImportPlano Plano(EquipaDados d)
         {
             d = d ?? new EquipaDados();
@@ -101,7 +108,7 @@ namespace PrimeTechHub.Core
                     Estado = EstadoTarefa.PorFazer,
                     Responsavel = responsavel,
                     Prazo = FimDaSemana(t.Ano, t.MesAte, t.SemanaAte),
-                    Notas = "Cronograma da PAP: " + string.Join(" e ", t.Pessoas) + ", " + Periodo(t) + ".",
+                    Notas = PrefixoNotas + string.Join(" e ", t.Pessoas) + ", " + Periodo(t) + ".",
                 });
             }
 

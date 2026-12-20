@@ -714,7 +714,9 @@ namespace PrimeTechHub
         {
             var root = new StackPanel();
             var plano = _cronograma.Plano(Dados);
-            if (plano.Total > 0 && _conta != EstadoConta.SemConta) root.Children.Add(FaixaCronograma(plano));
+            // Só com a equipa já lida (logo depois de entrar ainda está vazia) e enquanto nada do cronograma foi trazido.
+            if (plano.Total > 0 && _conta != EstadoConta.SemConta && Dados.LidoEmUtc > DateTime.MinValue && !_cronograma.JaImportado(Dados))
+                root.Children.Add(FaixaCronograma(plano));
             var g = new UniformGrid { Columns = 3, Margin = new Thickness(-8, 0, -8, 0) };
             root.Children.Add(g);
             foreach (var (estado, nome) in Colunas3)
@@ -847,33 +849,47 @@ namespace PrimeTechHub
             {
                 trazer.IsEnabled = cancelar.IsEnabled = false;
                 erro.Visibility = Visibility.Collapsed;
+                progresso.Text = "A ver o que já está no quadro…";
                 progresso.Visibility = Visibility.Visible;
-                int feitos = 0, total = plano.Total;
+                int feitos = 0, total = 0;
                 var api = _equipa;
-                if (total == 0) { FecharPainel(); return; }
-                bool ok = await MudarAsync(async () =>
+                bool ok = false;
+                try
                 {
-                    // Uma coisa de cada vez: se falhar a meio, o que ficou criado fica, e carregar outra vez cria só o resto.
-                    // Cada coisa criada sai do plano: "Tentar outra vez" cria só o que falta.
-                    foreach (var tf in plano.Tarefas.ToList())
+                    ok = await MudarAsync(async () =>
                     {
-                        progresso.Text = "A criar " + (feitos + 1) + " de " + total + "…";
-                        await api.GuardarTarefaAsync(tf);
-                        plano.Tarefas.Remove(tf);
-                        feitos++;
-                    }
-                    foreach (var ev in plano.Eventos.ToList())
-                    {
-                        progresso.Text = "A criar " + (feitos + 1) + " de " + total + "…";
-                        await api.GuardarEventoAsync(ev);
-                        plano.Eventos.Remove(ev);
-                        feitos++;
-                    }
-                    progresso.Text = "A atualizar o quadro…";
-                }, erro);
+                        // Relê a equipa antes de criar: o que se via podia estar desatualizado (acabou de se entrar,
+                        // ou outro CEO já trouxe o cronograma noutro PC). Assim nunca se cria o que já lá está.
+                        plano = _cronograma.Plano(await api.LerTudoAsync());
+                        total = plano.Total;
+                        // Uma coisa de cada vez; cada coisa criada sai do plano: "Tentar outra vez" cria só o que falta.
+                        foreach (var tf in plano.Tarefas.ToList())
+                        {
+                            progresso.Text = "A criar " + (feitos + 1) + " de " + total + "…";
+                            await api.GuardarTarefaAsync(tf);
+                            plano.Tarefas.Remove(tf);
+                            feitos++;
+                        }
+                        foreach (var ev in plano.Eventos.ToList())
+                        {
+                            progresso.Text = "A criar " + (feitos + 1) + " de " + total + "…";
+                            await api.GuardarEventoAsync(ev);
+                            plano.Eventos.Remove(ev);
+                            feitos++;
+                        }
+                        progresso.Text = "A atualizar o quadro…";
+                    }, erro);
+                }
+                catch (Exception ex) when (!(ex is SupabaseErro))
+                {
+                    // Resposta inesperada do servidor: não deixa o painel preso nem esconde o que já foi criado.
+                    MostrarErro(erro, "Algo correu mal (" + ex.Message + ").");
+                    await LerEquipaAsync();
+                }
                 if (ok)
                 {
                     FecharPainel();
+                    if (total == 0) Mensagem("O cronograma já estava no quadro: não foi preciso criar nada.");
                     RedesenharMantendoPosicao();
                     return;
                 }

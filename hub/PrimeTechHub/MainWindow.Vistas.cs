@@ -552,7 +552,7 @@ namespace PrimeTechHub
             vic.ClearValue(TextBlock.ForegroundProperty); // herda a cor do botão
             vic.Margin = new Thickness(0, 0, 10, 0);
             vsp.Children.Add(vic);
-            vsp.Children.Add(new TextBlock { Text = "Voltar a " + onde, FontSize = 14.5 });
+            vsp.Children.Add(new TextBlock { Text = _separador == Conta ? "Voltar à minha conta" : "Voltar a " + onde, FontSize = 14.5 });
             voltar.Content = vsp;
             voltar.ToolTip = "Voltar (Esc)";
             voltar.Click += (s, e) => FecharFicha();

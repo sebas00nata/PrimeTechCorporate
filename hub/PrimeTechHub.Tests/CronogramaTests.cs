@@ -128,5 +128,17 @@ namespace PrimeTechHub.Tests
             }
             finally { Directory.Delete(tmp, true); }
         }
+        [Fact]
+        public void JaImportado_quando_ha_uma_tarefa_trazida_do_cronograma()
+        {
+            var c = Real();
+            Assert.False(c.JaImportado(new EquipaDados()));
+            Assert.False(c.JaImportado(new EquipaDados { Tarefas = { new EquipaTarefa { Titulo = "Outra", Notas = "Feita à mão." } } }));
+            var umaDoPlano = c.Plano(new EquipaDados()).Tarefas[0];
+            Assert.True(c.JaImportado(new EquipaDados { Tarefas = { umaDoPlano } }));
+            // Mesmo que mudem o título ou apaguem outras, continua dado como trazido (a faixa não volta).
+            umaDoPlano.Titulo = "Título mudado";
+            Assert.True(c.JaImportado(new EquipaDados { Tarefas = { umaDoPlano } }));
+        }
     }
 }
