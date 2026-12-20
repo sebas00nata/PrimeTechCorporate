@@ -18,6 +18,7 @@
     <Compile Include="..\PrimeTechHub\Core\**\*.cs" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\projetos.json" LogicalName="projetos.padrao.json" />
     <EmbeddedResource Include="..\glossario.json" LogicalName="glossario.padrao.json" />
+    <EmbeddedResource Include="..\cronograma.json" LogicalName="cronograma.padrao.json" />
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />

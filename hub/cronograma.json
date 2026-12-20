@@ -1,0 +1,297 @@
+{
+  "_sobre": "Cronograma de desenvolvimento da PAP (folha Jan-Abr 2027 do Excel da equipa). O Hub usa-o no botão «Trazer o cronograma da PAP» da Equipa. Semana 1 = dias 1-7, 2 = 8-14, 3 = 15-21, 4 = 22 ao fim do mês.",
+  "ano": 2027,
+  "tarefas": [
+    {
+      "titulo": "Levantamento de requisitos",
+      "pessoas": [
+        "Luís Oliveira",
+        "António Victor"
+      ],
+      "de": {
+        "mes": 1,
+        "semana": 1
+      },
+      "ate": {
+        "mes": 1,
+        "semana": 1
+      }
+    },
+    {
+      "titulo": "Diagramas UML e casos de uso",
+      "pessoas": [
+        "Sebastião Torres"
+      ],
+      "de": {
+        "mes": 1,
+        "semana": 1
+      },
+      "ate": {
+        "mes": 1,
+        "semana": 2
+      }
+    },
+    {
+      "titulo": "Modelação da base de dados (diagrama ER)",
+      "pessoas": [
+        "David Neves"
+      ],
+      "de": {
+        "mes": 1,
+        "semana": 2
+      },
+      "ate": {
+        "mes": 1,
+        "semana": 2
+      }
+    },
+    {
+      "titulo": "Protótipo da interface (wireframes)",
+      "pessoas": [
+        "António Victor"
+      ],
+      "de": {
+        "mes": 1,
+        "semana": 2
+      },
+      "ate": {
+        "mes": 1,
+        "semana": 3
+      }
+    },
+    {
+      "titulo": "Criação da base de dados (PostgreSQL)",
+      "pessoas": [
+        "David Neves"
+      ],
+      "de": {
+        "mes": 1,
+        "semana": 3
+      },
+      "ate": {
+        "mes": 1,
+        "semana": 3
+      }
+    },
+    {
+      "titulo": "API - Gestão de linhas",
+      "pessoas": [
+        "Sebastião Torres"
+      ],
+      "de": {
+        "mes": 1,
+        "semana": 3
+      },
+      "ate": {
+        "mes": 1,
+        "semana": 4
+      }
+    },
+    {
+      "titulo": "API - Gestão de paragens (GPS)",
+      "pessoas": [
+        "David Neves"
+      ],
+      "de": {
+        "mes": 1,
+        "semana": 4
+      },
+      "ate": {
+        "mes": 2,
+        "semana": 1
+      }
+    },
+    {
+      "titulo": "API - Gestão de horários (úteis/fins de semana/feriados)",
+      "pessoas": [
+        "Sebastião Torres"
+      ],
+      "de": {
+        "mes": 2,
+        "semana": 1
+      },
+      "ate": {
+        "mes": 2,
+        "semana": 3
+      }
+    },
+    {
+      "titulo": "Autenticação e contas de administrador",
+      "pessoas": [
+        "Luís Oliveira"
+      ],
+      "de": {
+        "mes": 1,
+        "semana": 4
+      },
+      "ate": {
+        "mes": 2,
+        "semana": 1
+      }
+    },
+    {
+      "titulo": "Interface de administração (web)",
+      "pessoas": [
+        "Luís Oliveira"
+      ],
+      "de": {
+        "mes": 2,
+        "semana": 1
+      },
+      "ate": {
+        "mes": 2,
+        "semana": 4
+      }
+    },
+    {
+      "titulo": "Aplicação para utilizadores (.NET MAUI)",
+      "pessoas": [
+        "António Victor"
+      ],
+      "de": {
+        "mes": 1,
+        "semana": 4
+      },
+      "ate": {
+        "mes": 3,
+        "semana": 2
+      }
+    },
+    {
+      "titulo": "Integração de mapas (OpenStreetMap/Leaflet)",
+      "pessoas": [
+        "David Neves"
+      ],
+      "de": {
+        "mes": 2,
+        "semana": 3
+      },
+      "ate": {
+        "mes": 3,
+        "semana": 1
+      }
+    },
+    {
+      "titulo": "Notificações de atrasos e alterações",
+      "pessoas": [
+        "Sebastião Torres"
+      ],
+      "de": {
+        "mes": 2,
+        "semana": 4
+      },
+      "ate": {
+        "mes": 3,
+        "semana": 1
+      }
+    },
+    {
+      "titulo": "(Opcional) Localização em tempo real",
+      "pessoas": [
+        "David Neves",
+        "Sebastião Torres"
+      ],
+      "de": {
+        "mes": 3,
+        "semana": 2
+      },
+      "ate": {
+        "mes": 3,
+        "semana": 3
+      }
+    },
+    {
+      "titulo": "Testes e correção de erros",
+      "pessoas": [
+        "Toda a equipa"
+      ],
+      "de": {
+        "mes": 3,
+        "semana": 2
+      },
+      "ate": {
+        "mes": 3,
+        "semana": 3
+      }
+    },
+    {
+      "titulo": "Publicação (servidor cloud e Google Play)",
+      "pessoas": [
+        "Luís Oliveira",
+        "António Victor"
+      ],
+      "de": {
+        "mes": 3,
+        "semana": 3
+      },
+      "ate": {
+        "mes": 3,
+        "semana": 3
+      }
+    },
+    {
+      "titulo": "Redação do relatório final",
+      "pessoas": [
+        "Toda a equipa"
+      ],
+      "de": {
+        "mes": 2,
+        "semana": 3
+      },
+      "ate": {
+        "mes": 4,
+        "semana": 2
+      }
+    },
+    {
+      "titulo": "Preparação para a defesa oral",
+      "pessoas": [
+        "Toda a equipa"
+      ],
+      "de": {
+        "mes": 4,
+        "semana": 3
+      },
+      "ate": {
+        "mes": 4,
+        "semana": 3
+      }
+    }
+  ],
+  "marcos": [
+    {
+      "titulo": "Avaliação intermédia",
+      "tipo": "entrega",
+      "mes": 3,
+      "semana": 1,
+      "notas": "Data a confirmar no calendário escolar."
+    },
+    {
+      "titulo": "Entrega do relatório final",
+      "tipo": "entrega",
+      "mes": 4,
+      "semana": 2,
+      "notas": "Data a confirmar no calendário escolar."
+    },
+    {
+      "titulo": "Defesa oral da PAP",
+      "tipo": "apresentacao",
+      "mes": 4,
+      "semana": 4,
+      "notas": "Data a confirmar no calendário escolar."
+    },
+    {
+      "titulo": "Interrupção letiva: Carnaval",
+      "tipo": "outro",
+      "dia": "2027-02-09",
+      "notas": "Do cronograma da PAP."
+    },
+    {
+      "titulo": "Interrupção letiva: Páscoa",
+      "tipo": "outro",
+      "dia": "2027-03-22",
+      "ate": "2027-04-02",
+      "notas": "Do cronograma da PAP."
+    }
+  ]
+}
