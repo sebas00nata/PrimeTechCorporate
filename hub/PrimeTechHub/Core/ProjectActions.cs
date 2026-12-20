@@ -48,6 +48,26 @@ namespace PrimeTechHub.Core
             catch (PathTooLongException) { return null; }
         }
 
+        /// <summary>
+        /// O caminho absoluto fica dentro do repositório (ou é a própria raiz)? Pastas de rede (\\servidor\…)
+        /// e caminhos especiais (\\?\…) nunca contam: abri-los ligava o PC a outro computador.
+        /// </summary>
+        public static bool IsInside(string root, string caminho)
+        {
+            if (string.IsNullOrWhiteSpace(root) || string.IsNullOrWhiteSpace(caminho)) return false;
+            if (caminho.StartsWith(@"\\") || caminho.StartsWith("//")) return false;
+            try
+            {
+                if (!Path.IsPathRooted(caminho)) return false;
+                var baseDir = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                var full = Path.GetFullPath(caminho).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                return full.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (ArgumentException) { return false; }
+            catch (NotSupportedException) { return false; }
+            catch (PathTooLongException) { return false; }
+        }
+
         public static bool Exists(Project p, string root)
         {
             var f = FullPath(root, p.Caminho);
@@ -66,53 +86,72 @@ namespace PrimeTechHub.Core
         public static bool OpensInViewer(string path) =>
             ViewerExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>Os botões do cartão, por ordem. O primeiro é o principal.</summary>
-        public static List<ProjectAction> For(Project p, string root, bool temVisualStudio)
+        /// <summary>
+        /// Os botões do cartão, por ordem; o primeiro é o principal.
+        /// No modo simples (gestão) só há botões para ver e ler; o modo programador junta código e pastas.
+        /// </summary>
+        public static List<ProjectAction> For(Project p, string root, bool temVisualStudio, bool programador)
         {
             var path = FullPath(root, p.Caminho);
-            var list = new List<ProjectAction>();
-            if (path == null) return list; // caminho inválido ou fora do repositório: o cartão fica sem botões
+            var acoes = new List<(string Rotulo, ActionKind Kind, string Alvo)>();
+            if (path == null) return new List<ProjectAction>(); // caminho inválido ou fora do repositório
 
             var online = SafeOnline(p.Online);
+            var readme = ReadmeOf(p, root);
+
             switch (p.Tipo)
             {
                 case "site":
-                    list.Add(new ProjectAction("Abrir código", ActionKind.VsCode, path, true));
                     if (online != null)
-                        list.Add(new ProjectAction("Ver site", ActionKind.Browser, online, false));
-                    list.Add(new ProjectAction("Pasta", ActionKind.Folder, path, false));
-                    break;
-
-                case "app":
-                    var solucao = FullPath(root, p.Abrir);
-                    if (temVisualStudio && solucao != null)
+                        acoes.Add(("Ver site", ActionKind.Browser, online));
+                    else if (File.Exists(Path.Combine(path, "index.html")))
+                        acoes.Add(("Ver no computador", ActionKind.Shell, Path.Combine(path, "index.html")));
+                    if (readme != null) acoes.Add(("Ler sobre isto", ActionKind.Viewer, readme));
+                    if (programador)
                     {
-                        list.Add(new ProjectAction("Abrir projeto", ActionKind.VisualStudio, solucao, true));
-                        list.Add(new ProjectAction("VS Code", ActionKind.VsCode, path, false));
+                        acoes.Add(("Abrir código", ActionKind.VsCode, path));
+                        acoes.Add(("Pasta", ActionKind.Folder, path));
                     }
-                    else
-                    {
-                        list.Add(new ProjectAction("Abrir projeto", ActionKind.VsCode, path, true));
-                    }
-                    list.Add(new ProjectAction("Pasta", ActionKind.Folder, path, false));
                     break;
 
                 case "documento":
                     if (OpensInViewer(path))
-                        list.Add(new ProjectAction("Abrir", ActionKind.Viewer, path, true));
+                        acoes.Add(("Abrir", ActionKind.Viewer, path));
                     else if (ShellExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
-                        list.Add(new ProjectAction("Abrir", ActionKind.Shell, path, true));
-                    if (online != null)
-                        list.Add(new ProjectAction("Ver online", ActionKind.Browser, online, false));
-                    list.Add(new ProjectAction("Pasta", ActionKind.Folder, Path.GetDirectoryName(path), list.Count == 0));
+                        acoes.Add(("Abrir", ActionKind.Shell, path));
+                    if (online != null) acoes.Add(("Ver online", ActionKind.Browser, online));
+                    if (programador) acoes.Add(("Pasta", ActionKind.Folder, Path.GetDirectoryName(path)));
                     break;
 
-                default: // codigo e tipos desconhecidos
-                    list.Add(new ProjectAction("Abrir código", ActionKind.VsCode, path, true));
-                    list.Add(new ProjectAction("Pasta", ActionKind.Folder, path, false));
+                default: // app, codigo e tipos desconhecidos
+                    if (readme != null) acoes.Add(("Ler sobre isto", ActionKind.Viewer, readme));
+                    if (programador)
+                    {
+                        var solucao = p.Tipo == "app" ? FullPath(root, p.Abrir) : null;
+                        if (p.Tipo == "app" && temVisualStudio && solucao != null)
+                        {
+                            acoes.Add(("Abrir projeto", ActionKind.VisualStudio, solucao));
+                            acoes.Add(("VS Code", ActionKind.VsCode, path));
+                        }
+                        else
+                        {
+                            acoes.Add((p.Tipo == "app" ? "Abrir projeto" : "Abrir código", ActionKind.VsCode, path));
+                        }
+                        acoes.Add(("Pasta", ActionKind.Folder, path));
+                    }
                     break;
             }
-            return list;
+
+            return acoes.Select((a, i) => new ProjectAction(a.Rotulo, a.Kind, a.Alvo, i == 0)).ToList();
+        }
+
+        /// <summary>O README.md da pasta do projeto (para "Ler sobre isto"), ou null.</summary>
+        public static string ReadmeOf(Project p, string root)
+        {
+            var path = FullPath(root, p.Caminho);
+            if (path == null || !Directory.Exists(path)) return null;
+            var readme = Path.Combine(path, "README.md");
+            return File.Exists(readme) ? readme : null;
         }
 
         /// <summary>Nome curto do tipo, para a etiqueta do cartão.</summary>

@@ -20,6 +20,18 @@ namespace PrimeTechHub.Core
         public string Abrir { get; set; }
         /// <summary>Endereço publicado (opcional).</summary>
         public string Online { get; set; }
+
+        // ---- Ficha do projeto, em linguagem simples (para quem não programa) ----
+        /// <summary>O que é, numa ou duas frases.</summary>
+        public string OQueE { get; set; }
+        /// <summary>Para que serve.</summary>
+        public string ParaQueServe { get; set; }
+        /// <summary>Passos curtos para ver ou usar.</summary>
+        public List<string> ComoUsar { get; set; }
+        /// <summary>Aparece em "Em destaque" no Início.</summary>
+        public bool Destaque { get; set; }
+        /// <summary>Botão grande do Início que abre este projeto: "apresentar" ou "perceber".</summary>
+        public string Inicio { get; set; }
     }
 
     /// <summary>A lista de projetos, lida de hub/projetos.json no repositório.</summary>
@@ -56,6 +68,7 @@ namespace PrimeTechHub.Core
             {
                 if (string.IsNullOrWhiteSpace(p.Grupo)) p.Grupo = "Outros";
                 p.Tipo = (p.Tipo ?? "codigo").Trim().ToLowerInvariant();
+                p.ComoUsar = (p.ComoUsar ?? new List<string>()).Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
             }
 
             return new Catalog
@@ -65,6 +78,10 @@ namespace PrimeTechHub.Core
                 Projetos = projetos,
             };
         }
+
+        /// <summary>O projeto ligado a um botão grande do Início ("apresentar", "perceber"), ou null.</summary>
+        public Project FindInicio(string acao) =>
+            Projetos.FirstOrDefault(p => string.Equals(p.Inicio, acao, StringComparison.OrdinalIgnoreCase));
 
         /// <summary>A lista que vai dentro do .exe (cópia do projetos.json do dia em que foi compilado).</summary>
         public static Catalog LoadDefault()

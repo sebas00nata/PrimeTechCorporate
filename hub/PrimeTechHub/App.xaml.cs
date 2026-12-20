@@ -22,6 +22,11 @@ namespace PrimeTechHub
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            // O pontinho do site, como cursor do Windows (ver Ui/DotCursor.cs). A escala segue o ecrã.
+            double escala = 1.0;
+            using (var g = System.Drawing.Graphics.FromHwnd(System.IntPtr.Zero)) escala = g.DpiX / 96.0;
+            Resources["CursorEscuro"] = Ui.DotCursor.Create(Ui.DotCursor.NoEscuro, escala);
+            Resources["CursorClaro"] = Ui.DotCursor.Create(Ui.DotCursor.NoClaro, escala);
             new MainWindow().Show();
         }
     }

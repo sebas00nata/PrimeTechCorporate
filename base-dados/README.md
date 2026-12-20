@@ -21,6 +21,7 @@ Não ponhas aqui cópias com dados reais de pessoas.
 | `migracoes/002_contas.sql` | Perfis, favoritas e os códigos para passar a sessão do site para a app |
 | `migracoes/003_operacao.sql` | Autocarros, condutores, serviço do dia e posições GPS (modo condutor) |
 | `migracoes/004_ceo.sql` | Painel do CEO no site (`busstrack/ceo.html`): números, contas e o registo do que o CEO muda |
+| `migracoes/005_equipa.sql` | Área da equipa no PrimeTech Hub: calendário, tarefas e avisos, só para CEOs |
 | `funcoes/` | Edge Functions: `entrar-com-codigo` e `apagar-conta` |
 | `testes/sql/` | Testes para colar no SQL Editor (não deixam nada na base de dados) |
 | `dados/horarios.sql` | Os horários (gerado, não se edita à mão) |
@@ -98,6 +99,22 @@ sessão é de um CEO (`public.e_ceo()`); se não for, dá `sem_permissao`. Não 
 | `ceo_definir_plano(conta, plano)` | Muda o plano (`gratuito` ou `premium`) |
 | `ceo_apagar_conta(conta)` | Apaga a conta e tudo o que é dela |
 
+### Área da equipa no PrimeTech Hub (005)
+
+Os CEOs entram no PrimeTech Hub com a conta do site ou da app e têm um separador **Equipa**:
+calendário, tarefas e avisos partilhados. As três tabelas só se leem e escrevem com sessão de CEO
+(regras de acesso com `public.e_ceo()`); as outras contas não veem nada, nem chamando a API.
+
+1. Colar `migracoes/005_equipa.sql` no SQL Editor (depois da 004).
+2. Correr `testes/sql/005_equipa.test.sql`: não pode aparecer `FALHOU` nem `ERROR`.
+
+| Tabela / função | O que guarda |
+|---|---|
+| `equipa_eventos` | Reuniões, entregas, apresentações: título, tipo, início, fim, dia inteiro, onde, notas, quem vai |
+| `equipa_tarefas` | Tarefas: título, estado (`por_fazer`, `em_curso`, `feito`), responsável, prazo, notas |
+| `equipa_avisos` | Recados curtos (até 280 caracteres) |
+| `equipa_membros()` | Os CEOs (id e nome), para escolher quem vai e o responsável |
+
 Regras: um CEO não tira o cargo a si próprio nem apaga a própria conta (`nao_pode_a_si_proprio`),
 a empresa nunca fica sem CEO (`ultimo_ceo`) e uma conta com cargo não se apaga sem o tirar primeiro
 (`conta_com_cargo`). Cada mudança fica na tabela `ceo_registo` (quem, quando, o quê), que só o dono
@@ -173,7 +190,7 @@ Se o projeto do Supabase se perder (ou para fazer outro), pela ordem:
 2. Colar `migracoes/001_horarios.sql`, depois `dados/horarios.sql` (secção 1).
 3. Colar `migracoes/002_contas.sql` e as definições de Auth (secção 2).
 4. Publicar as duas Edge Functions (secção 3).
-5. Colar `migracoes/003_operacao.sql` (secção 4) e `migracoes/004_ceo.sql` (secção 2, Painel do CEO).
+5. Colar `migracoes/003_operacao.sql` (secção 4), `migracoes/004_ceo.sql` (secção 2, Painel do CEO) e `migracoes/005_equipa.sql` (Área da equipa).
 6. Configurar o Brevo (secção 5).
 7. Correr os testes: `node --test base-dados/testes/` e os `testes/sql/*.test.sql`.
 

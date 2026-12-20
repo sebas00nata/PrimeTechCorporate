@@ -8,7 +8,15 @@
       "grupo": "Sites",
       "tipo": "site",
       "caminho": "site-empresa",
-      "online": "https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/"
+      "online": "https://sebas00nata.github.io/PrimeTechCorporate/site-empresa/",
+      "destaque": true,
+      "oQueE": "O site da nossa empresa, a PrimeTech Corporate: quem somos, o produto que fazemos (o BussTrack) e como nos contactar.",
+      "paraQueServe": "É o cartão de visita da empresa. Quem ouvir falar de nós encontra aqui a informação toda, num só sítio.",
+      "comoUsar": [
+        "Carrega em «Ver site»: abre no browser, tal como qualquer pessoa o vê na internet.",
+        "Usa o menu do topo para ir a Sobre, Produto e Contactos.",
+        "Funciona também no telemóvel: o site adapta-se ao ecrã."
+      ]
     },
     {
       "nome": "Site do BussTrack",
@@ -16,7 +24,15 @@
       "grupo": "Sites",
       "tipo": "site",
       "caminho": "busstrack",
-      "online": "https://sebas00nata.github.io/PrimeTechCorporate/busstrack/"
+      "online": "https://sebas00nata.github.io/PrimeTechCorporate/busstrack/",
+      "destaque": true,
+      "oQueE": "O site do produto BussTrack. Apresenta a app, deixa criar conta e entrar, e tem o painel do CEO para os administradores.",
+      "paraQueServe": "É por aqui que o passageiro cria a conta que depois usa na app, e por onde a empresa gere as contas e os cargos.",
+      "comoUsar": [
+        "Carrega em «Ver site» para o abrir no browser.",
+        "«Criar conta» e «Entrar» mostram como funcionam as contas.",
+        "O painel do CEO só abre com uma conta de administrador."
+      ]
     },
     {
       "nome": "App BussTrack",
@@ -24,14 +40,28 @@
       "grupo": "App",
       "tipo": "app",
       "caminho": "app",
-      "abrir": "app/BussTrack.slnx"
+      "abrir": "app/BussTrack.slnx",
+      "destaque": true,
+      "oQueE": "A aplicação de telemóvel (Android) do BussTrack. Tem cinco ecrãs: Início, Autocarros, Mapa, Horários e Perfil.",
+      "paraQueServe": "Mostra ao passageiro as linhas, as paragens e os horários certos para o dia de hoje, e o percurso de cada linha no mapa. Funciona mesmo sem rede.",
+      "comoUsar": [
+        "Para a ver a funcionar, usa a apresentação da PAP: tem imagens e vídeos da app.",
+        "«Ler sobre isto» explica como a app está organizada.",
+        "Para a abrir e mexer no código, liga o modo programador (precisa do Visual Studio)."
+      ]
     },
     {
       "nome": "Base de dados",
       "descricao": "SQL, funções e testes do Supabase.",
       "grupo": "Base de dados",
       "tipo": "codigo",
-      "caminho": "base-dados"
+      "caminho": "base-dados",
+      "oQueE": "Onde ficam guardados os dados do BussTrack: linhas, paragens, horários e contas. Está no Supabase, um serviço na internet.",
+      "paraQueServe": "A app e o site vão buscar aqui os horários e guardam aqui as contas. Regras de segurança garantem que cada pessoa só vê o que pode ver.",
+      "comoUsar": [
+        "«Ler sobre isto» explica as tabelas e como se recria a base de dados.",
+        "As palavras técnicas (SQL, RLS, Supabase) estão no Glossário."
+      ]
     },
     {
       "nome": "Apresentação da PAP",
@@ -39,7 +69,16 @@
       "grupo": "Apresentação e guiões",
       "tipo": "documento",
       "caminho": "documentacao/apresentacao/index.html",
-      "online": "https://sebas00nata.github.io/PrimeTechCorporate/documentacao/apresentacao/"
+      "online": "https://sebas00nata.github.io/PrimeTechCorporate/documentacao/apresentacao/",
+      "destaque": true,
+      "inicio": "apresentar",
+      "oQueE": "A apresentação da PAP para o júri: 31 slides animados, da equipa e do problema até ao produto, à empresa e ao estado do projeto.",
+      "paraQueServe": "É o que mostramos no dia da prova. Abre dentro do Hub, em ecrã inteiro, sem precisar de internet.",
+      "comoUsar": [
+        "Carrega em «Abrir».",
+        "Muda de slide com as setas ← e → do teclado.",
+        "Para voltar ao Hub, carrega em «Voltar» ou na tecla Esc."
+      ]
     },
     {
       "nome": "Guião do grupo",
@@ -47,35 +86,80 @@
       "grupo": "Apresentação e guiões",
       "tipo": "documento",
       "caminho": "documentacao/apresentacao/guiao-do-grupo.html",
-      "online": "https://sebas00nata.github.io/PrimeTechCorporate/documentacao/apresentacao/guiao-do-grupo.html"
+      "online": "https://sebas00nata.github.io/PrimeTechCorporate/documentacao/apresentacao/guiao-do-grupo.html",
+      "destaque": true,
+      "oQueE": "O guião da apresentação: o que cada um dos quatro elementos diz em cada slide.",
+      "paraQueServe": "Para ensaiar e para ter à mão no dia. Dá para destacar só as falas de uma pessoa e imprimir.",
+      "comoUsar": [
+        "Carrega em «Abrir».",
+        "No topo há modo noturno (tecla N), tamanho da letra (+ e −), «Só falas» e imprimir.",
+        "Escolhe o teu nome para destacar as tuas falas."
+      ]
+    },
+    {
+      "nome": "Guia rápido do projeto",
+      "descricao": "O projeto em 5 minutos, para quem não programa.",
+      "grupo": "Documentação",
+      "tipo": "documento",
+      "caminho": "documentacao/guia-rapido.md",
+      "destaque": true,
+      "inicio": "perceber",
+      "oQueE": "Uma explicação curta e sem termos técnicos do que é o BussTrack, de que peças é feito e em que ponto está.",
+      "paraQueServe": "Para perceber o projeto todo antes de o apresentar ou de responder a perguntas do júri.",
+      "comoUsar": [
+        "Carrega em «Abrir»: lê-se dentro do Hub.",
+        "O índice à esquerda leva a cada parte; A− e A+ mudam o tamanho da letra."
+      ]
     },
     {
       "nome": "Guia da marca BussTrack",
       "descricao": "Logótipos, cores e regras de uso da marca.",
       "grupo": "Documentação",
       "tipo": "documento",
-      "caminho": "documentacao/marca-busstrack/guia-da-marca.html"
+      "caminho": "documentacao/marca-busstrack/guia-da-marca.html",
+      "oQueE": "As regras da marca BussTrack: os logótipos, as cores, as letras e como (não) usar o logótipo.",
+      "paraQueServe": "Para que tudo o que fazemos (cartazes, slides, redes sociais) tenha o mesmo aspeto.",
+      "comoUsar": [
+        "Carrega em «Abrir» para o ver no Hub.",
+        "Os ficheiros dos logótipos estão na pasta do kit (modo programador → «Pasta»)."
+      ]
     },
     {
       "nome": "Sobre o repositório",
       "descricao": "O que há em cada pasta e como abrir.",
       "grupo": "Documentação",
       "tipo": "documento",
-      "caminho": "README.md"
+      "caminho": "README.md",
+      "oQueE": "A página de entrada do projeto no GitHub: o que é, o que há em cada pasta, o estado e as novidades.",
+      "paraQueServe": "É o que o júri e quem visita o GitHub leem primeiro.",
+      "comoUsar": [
+        "Carrega em «Abrir» para a ler no Hub."
+      ]
     },
     {
       "nome": "Otimização dos sites",
       "descricao": "Notas sobre o desempenho dos sites.",
       "grupo": "Documentação",
       "tipo": "documento",
-      "caminho": "documentacao/otimizacao-sites.md"
+      "caminho": "documentacao/otimizacao-sites.md",
+      "oQueE": "Notas sobre o que fizemos para os sites abrirem depressa, aparecerem bem no Google e serem fáceis de usar por todos.",
+      "paraQueServe": "Mostra o cuidado técnico com os sites. Útil se o júri perguntar porque é que os sites são rápidos.",
+      "comoUsar": [
+        "Carrega em «Abrir» para o ler no Hub."
+      ]
     },
     {
       "nome": "Fluxograma",
       "descricao": "Fluxograma da PrimeTech (abre no draw.io).",
       "grupo": "Documentação",
       "tipo": "documento",
-      "caminho": "documentacao/fluxograma-primetech.drawio"
+      "caminho": "documentacao/fluxograma-primetech.drawio",
+      "oQueE": "Um desenho com o caminho que uma pessoa faz nos sites: de página em página, até criar conta e entrar.",
+      "paraQueServe": "Explica de forma visual como os sites estão organizados.",
+      "comoUsar": [
+        "Carrega em «Abrir»: abre no programa draw.io, se estiver instalado.",
+        "Sem o draw.io, abre-se em app.diagrams.net."
+      ]
     }
   ]
 }

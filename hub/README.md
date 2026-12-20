@@ -1,24 +1,53 @@
 # PrimeTech Hub
 
-Programa do Windows que mostra todos os projetos da PrimeTech (sites, app, base de dados, apresentação, guiões e documentação) e os abre com um clique.
+Programa do Windows que mostra todos os projetos da PrimeTech (sites, app, base de dados, apresentação, guiões e documentação), explica cada um em linguagem simples e abre-os com um clique. Foi pensado para toda a equipa, incluindo quem não programa.
 
 O [`PrimeTech Hub.exe`](PrimeTech%20Hub.exe) está nesta pasta (`hub/`), ao lado da lista de projetos. É um só ficheiro e corre em qualquer Windows 10/11 sem instalar nada (usa o .NET Framework 4.8, que já vem com o Windows).
 
-## O que faz
+## Como se usa
 
-| Tipo | Botões |
-|---|---|
-| Site | **Abrir código** (VS Code), **Ver site** (endereço publicado), **Pasta** |
-| App | **Abrir projeto** (Visual Studio; sem ele, VS Code), **VS Code**, **Pasta** |
-| Código | **Abrir código** (VS Code), **Pasta** |
-| Documento | **Abrir** dentro do Hub (HTML, PDF, Markdown, imagens; os outros no programa do Windows), **Ver online**, **Pasta** |
+- Abre sempre em **ecrã inteiro**. À esquerda está a **barra lateral**, sempre à vista: o logo da PrimeTech em cima (leva ao Início), a procura, as funcionalidades de cima para baixo e, no fundo, a conta e o modo programador. Os botões para minimizar e fechar estão no canto de cima, à direita.
+- O **cursor** é o pontinho azul do site, também dentro dos documentos. Nas caixas de texto fica o cursor de escrever.
+- No **Início** estão três atalhos grandes: **Apresentar a PAP**, **Ver os sites** e **Perceber o projeto** (o [guia rápido](../documentacao/guia-rapido.md), "O projeto em 5 minutos"). A seguir vem **Em que ponto estamos**, lido da secção "Estado do projeto" do README principal, e depois os projetos em destaque.
+- As **funcionalidades** da barra lateral (Sites, App, Base de dados, Apresentação, Documentação) agrupam os projetos. Cada cartão abre uma **ficha** com o que é, para que serve e como se vê.
+- O separador **Glossário** explica as palavras técnicas (commit, branch, Supabase, RLS…).
+- **Procurar** (ou Ctrl+F) encontra projetos e palavras do glossário. Não é preciso escrever acentos.
+- O **leitor** mostra os documentos, a apresentação e os guiões dentro do Hub, ao lado da barra lateral (carregar noutra funcionalidade fecha o documento). Tem índice, letra maior ou menor (A−/A+, ou Ctrl e a roda do rato), imprimir e ligações entre documentos. Na apresentação, a tecla F põe-na em ecrã inteiro (sem a barra lateral; Esc volta).
+- **Esc** volta para trás: sai do ecrã inteiro, fecha o documento, limpa a procura ou fecha a ficha.
 
-**Dois modos, escolhidos sozinhos:**
+## Área da equipa (só CEOs)
+
+Para organizar o trabalho dos CEOs da PrimeTech: reuniões, entregas, tarefas e avisos, iguais para todos.
+
+- **Entrar** (canto de cima): com o email e a palavra-passe da conta do site ou da app BussTrack. Só as contas com o cargo **CEO** passam. As outras recebem uma mensagem e não entram.
+- Depois de entrar aparece o separador **Equipa**, com três partes:
+  - **Calendário:** o mês com as marcações coloridas por tipo (reunião, entrega, apresentação, outro). Carrega num dia para o ver; carrega outra vez para marcar. A hora e a duração escolhem-se com setas e botões, sem escrever.
+  - **Tarefas:** três colunas (Por fazer, Em curso, Feito). As setas ‹ › passam uma tarefa para a coluna ao lado. O prazo passado fica a vermelho.
+  - **Avisos:** frases curtas (até 280 letras) para a equipa, com quem escreveu e há quanto tempo.
+- No **Início** aparece **Esta semana**: quantos dias faltam para a apresentação da PAP (a marcação do tipo Apresentação), o que vem a seguir e as tarefas com prazo perto.
+- **Sem internet**, o Hub mostra o que estava guardado, só para ver, e uma barra com **Tentar outra vez**.
+- A sessão fica guardada neste PC (cifrada pelo Windows, em `%LOCALAPPDATA%\PrimeTech Hub`). A palavra-passe nunca é guardada. **Sair da conta** apaga a sessão e a cópia dos dados.
+
+Os dados vivem no Supabase, nas tabelas da migração [`005_equipa.sql`](../base-dados/migracoes/005_equipa.sql). As regras de acesso (RLS) só deixam ler e mudar a quem é CEO, por isso o Hub só leva a chave pública.
+
+## Modo simples e modo programador
+
+| | Modo simples (por omissão) | Modo programador |
+|---|---|---|
+| Site | **Ver site**, **Ler sobre isto** | + **Abrir código** (VS Code), **Pasta** |
+| App | **Ler sobre isto** | + **Abrir projeto** (Visual Studio; sem ele, VS Code), **VS Code**, **Pasta** |
+| Documento | **Abrir** dentro do Hub (HTML, PDF, Markdown, imagens; os outros no programa do Windows), **Ver online** | + **Pasta** |
+| Barra de cima | só **Atualizar cópia**, na cópia local | modo, ramo, pasta do repositório, **Abrir pasta** |
+| Falta instalar | só o WebView2 (para ver os documentos) | + VS Code, Five Server e, no modo Colaborador, Git |
+
+O interruptor **Modo programador** fica guardado em cada PC (`%LOCALAPPDATA%\PrimeTech Hub\definicoes.txt`, com o tamanho da letra do leitor).
+
+**Dois modos de pasta, escolhidos sozinhos:**
 
 - **Colaborador:** o `.exe` está dentro de um clone do repositório. Abre as pastas verdadeiras, para fazer commits, e mostra o ramo atual.
 - **Cópia local:** o `.exe` está sozinho. Descarrega o `main` do GitHub (sem precisar de Git) para `Documentos\PrimeTech Hub\PrimeTechCorporate`. **Atualizar cópia** descarrega outra vez (o que mudou na cópia perde-se).
 
-**Preparar o PC:** se faltar o VS Code, a extensão Five Server, o WebView2 ou (no modo Colaborador) o Git, aparece uma barra com **Instalar agora**, que instala tudo com o `winget` numa janela à vista. O Visual Studio não se instala sozinho (são vários GB).
+**Preparar o PC:** se faltar alguma coisa, aparece uma barra com **Instalar agora**, que instala tudo com o `winget` numa janela à vista. O Visual Studio não se instala sozinho (são vários GB).
 
 ## Juntar um projeto
 
@@ -32,11 +61,18 @@ Acrescentar uma entrada ao [`projetos.json`](projetos.json), nesta pasta:
   "tipo": "site | app | codigo | documento",
   "caminho": "pasta/ou/ficheiro (relativo à raiz, com /)",
   "abrir": "só na app: o .slnx a abrir no Visual Studio",
-  "online": "opcional: endereço publicado"
+  "online": "opcional: endereço publicado",
+  "oQueE": "ficha: o que é, em linguagem simples",
+  "paraQueServe": "ficha: para que serve",
+  "comoUsar": ["ficha: passos de \"Como se vê\"", "..."],
+  "destaque": true,
+  "inicio": "opcional: apresentar | perceber (liga o atalho do Início)"
 }
 ```
 
-Não é preciso compilar outra vez: o Hub lê o `projetos.json` sempre que abre. O `.exe` leva também uma cópia, para quando a pasta não tiver o ficheiro.
+As palavras do glossário estão em [`glossario.json`](glossario.json) (`termo`, `explicacao`, `exemplo`).
+
+Não é preciso compilar outra vez: o Hub lê os dois ficheiros sempre que abre. O `.exe` leva também uma cópia de cada, para quando a pasta não os tiver.
 
 ## Compilar
 
@@ -50,9 +86,14 @@ Em Release, o `.exe` é copiado para esta pasta (`hub/PrimeTech Hub.exe`). Teste
 dotnet test hub\PrimeTechHub.Tests
 ```
 
+Para testes automáticos com a janela atrás das outras e sem roubar o foco, abrir com a variável `PRIMETECH_HUB_SEGUNDO_PLANO=1`. Com `PRIMETECH_HUB_EQUIPA_EXEMPLO=1` também, a área da equipa abre com dados de exemplo, só para ver (sem conta e sem mudar nada).
+
 ## Como está feito
 
-- `PrimeTechHub/Core/`: a lógica sem interface (lista, localizar o repositório, botões de cada tipo, Markdown, ferramentas, cópia local). Os testes usam estes mesmos ficheiros.
-- `MainWindow.xaml(.cs)`: a janela. `DocViewer.cs`: o visualizador (WebView2).
+- `PrimeTechHub/Core/`: a lógica sem interface (lista, área da equipa, localizar o repositório, botões de cada tipo, Markdown, estado do README, procura sem acentos, glossário, definições, ferramentas, cópia local). Os testes usam estes mesmos ficheiros.
+- `MainWindow.xaml(.cs)`: a janela, a navegação e o leitor. `MainWindow.Vistas.cs`: as páginas (Início, separadores, ficha, glossário, procura).
+- Área da equipa: `Core/Supabase.cs` (entrar, renovar a sessão, pedidos), `Core/EquipaApi.cs` (ler e gravar), `Core/Calendario.cs` (datas em hora de Lisboa), `Core/Cofre.cs` (sessão e cópia cifradas). Os ecrãs estão em `MainWindow.Conta.cs` (entrar e sair) e `MainWindow.Equipa.cs` (calendário, tarefas, avisos, Esta semana).
+- `Ui/`: o cursor em pontinho (cursor verdadeiro do Windows, sem atraso) e as animações. As animações são curtas (150–250 ms) e só de entrada, nada em ciclo. Desligam-se se o Windows tiver as animações desligadas.
+- `DocViewer.cs`: o leitor (WebView2). As ligações dos documentos só abrem ficheiros do repositório. Nunca abrem pastas de rede nem programas. As páginas da internet abrem no browser.
 - `EmbeddedAssemblies.cs`: as DLLs do WebView2 vão dentro do `.exe`. O `WebView2Loader.dll` e os dados do visualizador ficam em `%LOCALAPPDATA%\PrimeTech Hub`, nunca na pasta do repositório.
 - A janela é desenhada por software (`App.xaml.cs`): nalguns PCs o WPF acelerado mostrava-a em branco.

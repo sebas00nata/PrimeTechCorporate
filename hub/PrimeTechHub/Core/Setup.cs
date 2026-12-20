@@ -37,13 +37,19 @@ namespace PrimeTechHub.Core
         public static readonly Missing GitItem = new Missing("Git", "Git.Git", "https://git-scm.com/download/win");
         public static readonly Missing WebView2Item = new Missing("WebView2", "Microsoft.EdgeWebView2Runtime", "https://developer.microsoft.com/microsoft-edge/webview2/");
 
-        /// <summary>O que falta, pela ordem em que se instala. O Git só é pedido no modo Colaborador.</summary>
-        public static List<Missing> Check(ToolState s, HubMode mode)
+        /// <summary>
+        /// O que falta, pela ordem em que se instala. No modo simples (gestão) só conta o WebView2, para ler os documentos;
+        /// o VS Code, o Five Server e o Git (este só no modo Colaborador) só são pedidos no modo programador.
+        /// </summary>
+        public static List<Missing> Check(ToolState s, HubMode mode, bool programador)
         {
             var falta = new List<Missing>();
-            if (s.VsCode == null) falta.Add(VsCodeItem);
-            if (!s.FiveServer) falta.Add(FiveServerItem);
-            if (mode == HubMode.Colaborador && !s.Git) falta.Add(GitItem);
+            if (programador)
+            {
+                if (s.VsCode == null) falta.Add(VsCodeItem);
+                if (!s.FiveServer) falta.Add(FiveServerItem);
+                if (mode == HubMode.Colaborador && !s.Git) falta.Add(GitItem);
+            }
             if (!s.WebView2) falta.Add(WebView2Item);
             return falta;
         }

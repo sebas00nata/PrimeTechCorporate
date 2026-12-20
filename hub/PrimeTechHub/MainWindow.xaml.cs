@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -8,32 +8,77 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using PrimeTechHub.Core;
+using PrimeTechHub.Ui;
 
 namespace PrimeTechHub
 {
+    /// <summary>
+    /// A janela do Hub, sempre em ecrã inteiro. Este ficheiro trata do arranque, da navegação, do leitor,
+    /// da cópia local e da instalação; MainWindow.Vistas.cs constrói o que se vê (Início, separadores, fichas…).
+    /// </summary>
     public partial class MainWindow : Window
     {
-        private static readonly string[] GroupOrder = { "Sites", "App", "Base de dados", "Apresentação e guiões", "Documentação" };
-
         private RepoInfo _repo;
         private Catalog _catalog;
+        private List<GlossaryTerm> _glossario = new List<GlossaryTerm>();
+        private StatusInfo _estado = new StatusInfo();
         private ToolState _tools = new ToolState();
-        private DocViewer _viewer;
+        private readonly Settings _settings = Settings.Load(Settings.DefaultPath);
+        private readonly DocViewer _viewer;
         private string _docPath;
+
+        // O que se está a ver
+        private string _separador = "inicio";
+        private Project _ficha;
+        private bool _aProcurar;
+        private bool _tracoPendente;
+        private bool _ecraInteiro;
 
         public MainWindow()
         {
             InitializeComponent();
             _viewer = new DocViewer(DocHost);
-            Loaded += async (s, e) => await StartAsync();
-            PreviewKeyDown += (s, e) =>
+            _viewer.DocumentoMudou += (titulo, path) => { _docPath = path; DocTitulo.Text = titulo; };
+            _viewer.ZoomMudou += (z, guardar) =>
             {
-                if (e.Key == Key.Escape && Visualizador.Visibility == Visibility.Visible) { CloseDoc(); e.Handled = true; }
+                ZoomTexto.Text = Math.Round(z * 100) + "%";
+                if (guardar) { _settings.Zoom = z; _settings.Save(Settings.DefaultPath); }
             };
+
+            // A apresentação em ecrã inteiro (tecla F) esconde a barra lateral e a de cima; ao sair, voltam.
+            _viewer.EcraInteiroMudou += AplicarEcraInteiro;
+
+            ProgramadorBotao.IsChecked = _settings.Programador;
+            Loaded += async (s, e) => { MoverTraco(false); await StartAsync(); };
+            Separadores.SizeChanged += (s, e) => { if (!_tracoPendente) MoverTraco(false); };
+            SizeChanged += (s, e) => AjustarCabecalho();
+            // Carregar no separador que já está escolhido também volta à lista dele (sai da ficha ou da procura).
+            // Com um documento aberto, carregar no separador dele fecha o documento e volta à lista.
+            foreach (var rb in Separadores.Children.OfType<RadioButton>())
+                rb.Click += (s, e) => { if (_ficha != null || Procura.Text.Length > 0 || LeitorAberto) IrPara((string)((RadioButton)s).Tag); };
+            PreviewKeyDown += Janela_PreviewKeyDown;
+
+            if (Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEGUNDO_PLANO") == "1")
+            {
+                // Para testes automáticos: abre do tamanho do ecrã mas atrás das outras janelas e sem roubar o foco.
+                ShowActivated = false;
+                WindowState = WindowState.Normal;
+                Left = 0; Top = 0;
+                Width = SystemParameters.PrimaryScreenWidth; Height = SystemParameters.PrimaryScreenHeight;
+                SourceInitialized += (s, e) => SetWindowPos(new System.Windows.Interop.WindowInteropHelper(this).Handle,
+                    new IntPtr(1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); // HWND_BOTTOM, sem mexer, sem ativar
+                return;
+            }
+            // Ecrã inteiro sempre: se o Windows tentar pôr a janela "normal", volta a maximizar.
+            StateChanged += (s, e) => { if (WindowState == WindowState.Normal) WindowState = WindowState.Maximized; };
         }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
 
         // ---------- Arranque ----------
 
@@ -48,16 +93,38 @@ namespace PrimeTechHub
             }
 
             LoadCatalog();
+            // A conta (se havia sessão guardada) liga-se em paralelo; até lá o Hub funciona como sem conta.
+            _ = RestaurarSessaoAsync();
+            if (Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEGUNDO_PLANO") == "1" && Environment.GetEnvironmentVariable("PRIMETECH_HUB_EQUIPA_EXEMPLO") == "1")
+                CarregarExemploEquipa();
+            // O leitor prepara-se em segundo plano enquanto se procura o que está instalado.
+            var prep = PrepararLeitorAsync();
             await RefreshToolsAsync();
+            await prep;
+        }
+
+        private async Task PrepararLeitorAsync()
+        {
+            try { await _viewer.PrepareAsync(); }
+            catch (Exception) { /* sem WebView2: a barra "Falta instalar" explica, e os documentos abrem fora */ }
         }
 
         private void LoadCatalog()
         {
             _catalog = Catalog.LoadFrom(_repo.Root, out var aviso);
+            _glossario = Glossary.LoadFrom(_repo.Root);
+            _viewer.Raiz = _repo.Root;
+            try
+            {
+                var readme = Path.Combine(_repo.Root, "README.md");
+                _estado = File.Exists(readme) ? ReadmeStatus.Parse(File.ReadAllText(readme)) : new StatusInfo();
+            }
+            catch (IOException) { _estado = new StatusInfo(); }
+
             AvisoTexto.Text = aviso ?? "";
             AvisoBarra.Visibility = aviso == null ? Visibility.Collapsed : Visibility.Visible;
             UpdateHeader();
-            BuildCards();
+            Mostrar();
         }
 
         private void UpdateHeader()
@@ -65,139 +132,186 @@ namespace PrimeTechHub
             if (_repo.Mode == HubMode.Colaborador)
             {
                 ModoTexto.Text = "Colaborador · ramo " + (_repo.Branch ?? "?");
-                ModoPill.ToolTip = "Estás no repositório verdadeiro: o que mudares pode ir para o GitHub com um commit.";
+                ModoTexto.ToolTip = "Estás no repositório verdadeiro: o que mudares pode ir para o GitHub com um commit.";
             }
             else
             {
                 var when = LocalCopy.LastUpdate;
                 ModoTexto.Text = "Cópia local" + (when.HasValue ? " · atualizada a " + when.Value.ToString("dd/MM/yyyy HH:mm") : "");
-                ModoPill.ToolTip = "Cópia descarregada do GitHub para este PC. Serve para ver e experimentar; não faz commits.";
+                ModoTexto.ToolTip = "Cópia descarregada do GitHub para este PC. Serve para ver e experimentar; não faz commits.";
             }
             PastaTexto.Text = _repo.Root;
 
-            bool isManagedCopy = string.Equals(Normalize(_repo.Root), Normalize(LocalCopy.Folder), StringComparison.OrdinalIgnoreCase);
-            bool exeInsideCopy = Normalize(AppDomain.CurrentDomain.BaseDirectory).StartsWith(Normalize(LocalCopy.Folder), StringComparison.OrdinalIgnoreCase);
-            AtualizarBotao.Visibility = _repo.Mode == HubMode.CopiaLocal && isManagedCopy && !exeInsideCopy ? Visibility.Visible : Visibility.Collapsed;
+            bool isManagedCopy = string.Equals(NormalizePath(_repo.Root), NormalizePath(LocalCopy.Folder), StringComparison.OrdinalIgnoreCase);
+            bool exeInsideCopy = NormalizePath(AppDomain.CurrentDomain.BaseDirectory).StartsWith(NormalizePath(LocalCopy.Folder), StringComparison.OrdinalIgnoreCase);
+            bool podeAtualizar = _repo.Mode == HubMode.CopiaLocal && isManagedCopy && !exeInsideCopy;
+            AtualizarBotao.Visibility = podeAtualizar ? Visibility.Visible : Visibility.Collapsed;
+            // A barra aparece no modo programador e também na cópia local, para a gestão poder atualizar os projetos;
+            // a pasta e o "Abrir pasta" são só para o modo programador.
+            ProgramadorBarra.Visibility = _settings.Programador || podeAtualizar ? Visibility.Visible : Visibility.Collapsed;
+            var soProgramador = _settings.Programador ? Visibility.Visible : Visibility.Collapsed;
+            PastaTexto.Visibility = soProgramador;
+            PastaBotao.Visibility = soProgramador;
         }
 
-        private static string Normalize(string p) => Path.GetFullPath(p).TrimEnd('\\') + "\\";
+        private static string NormalizePath(string p) => Path.GetFullPath(p).TrimEnd('\\') + "\\";
 
-        // ---------- Cartões ----------
+        // ---------- Navegação ----------
 
-        private void BuildCards()
+        /// <summary>Mostra a vista certa para o estado atual (procura, ficha ou separador), com uma entrada suave.</summary>
+        private void Mostrar(bool animar = true)
         {
-            Grupos.Children.Clear();
-            bool temVs = _tools.VisualStudio != null;
+            if (_catalog == null) return;
+            FrameworkElement vista;
+            if (_aProcurar) vista = VistaProcura(Procura.Text);
+            else if (_ficha != null) vista = VistaFicha(_ficha);
+            else if (_separador == "inicio") vista = VistaInicio();
+            else if (_separador == "glossario") vista = VistaGlossario();
+            else if (_separador == "equipa") vista = VistaEquipa();
+            else vista = VistaGrupo(_separador);
 
-            var grupos = _catalog.Projetos
-                .GroupBy(p => p.Grupo)
-                .OrderBy(g => { var i = Array.IndexOf(GroupOrder, g.Key); return i < 0 ? int.MaxValue : i; })
-                .ThenBy(g => g.Key);
-
-            foreach (var g in grupos)
-            {
-                Grupos.Children.Add(new TextBlock
-                {
-                    Text = g.Key.ToUpperInvariant(),
-                    FontSize = 12,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = (Brush)FindResource("TextoSuave"),
-                    Margin = new Thickness(0, Grupos.Children.Count == 0 ? 0 : 14, 0, 10),
-                });
-                var wrap = new WrapPanel();
-                foreach (var p in g) wrap.Children.Add(BuildCard(p, temVs));
-                Grupos.Children.Add(wrap);
-            }
+            Vista.Child = vista;
+            Migalhas.Text = OndeEstou();
+            Rolagem.ScrollToTop();
+            if (animar) Anim.Entrar(vista, 0, 12, 240);
         }
 
-        private UIElement BuildCard(Project p, bool temVs)
+        private void Separador_Checked(object sender, RoutedEventArgs e)
         {
-            bool exists = ProjectActions.Exists(p, _repo.Root);
-            var card = new Border
-            {
-                Background = (Brush)FindResource("Cartao"),
-                BorderBrush = (Brush)FindResource("Linha"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(12),
-                Padding = new Thickness(18, 16, 18, 10),
-                Width = 330,
-                Margin = new Thickness(0, 0, 14, 14),
-            };
-            card.MouseEnter += (s, e) => card.BorderBrush = (Brush)FindResource("Destaque");
-            card.MouseLeave += (s, e) => card.BorderBrush = (Brush)FindResource("Linha");
-
-            var sp = new StackPanel();
-            sp.Children.Add(new TextBlock
-            {
-                Text = ProjectActions.TipoLabel(p.Tipo),
-                FontSize = 11,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = (Brush)FindResource("Destaque"),
-            });
-            sp.Children.Add(new TextBlock
-            {
-                Text = p.Nome,
-                FontSize = 17,
-                FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(0, 4, 0, 4),
-                TextTrimming = TextTrimming.CharacterEllipsis,
-            });
-            sp.Children.Add(new TextBlock
-            {
-                Text = p.Descricao ?? "",
-                FontSize = 13,
-                Foreground = (Brush)FindResource("TextoSuave"),
-                TextWrapping = TextWrapping.Wrap,
-                MinHeight = 36,
-                Margin = new Thickness(0, 0, 0, 12),
-            });
-            if (!exists)
-            {
-                sp.Children.Add(new TextBlock
-                {
-                    Text = "Não encontrado nesta cópia: " + p.Caminho,
-                    FontSize = 12,
-                    Foreground = (Brush)FindResource("Aviso"),
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, -4, 0, 10),
-                });
-            }
-
-            var buttons = new WrapPanel();
-            foreach (var a in ProjectActions.For(p, _repo.Root, temVs))
-            {
-                var b = new Button
-                {
-                    Content = a.Rotulo,
-                    Style = (Style)FindResource(a.Principal ? "BotaoPrincipal" : "BotaoSecundario"),
-                    IsEnabled = exists || a.Kind == ActionKind.Browser,
-                    ToolTip = TooltipFor(a),
-                };
-                AutomationName(b, a.Rotulo + " · " + p.Nome);
-                var action = a;
-                b.Click += async (s, e) => await RunAsync(p, action);
-                buttons.Children.Add(b);
-            }
-            sp.Children.Add(buttons);
-            card.Child = sp;
-            return card;
+            if (!(sender is RadioButton rb) || !IsLoaded) return;
+            if (LeitorAberto) CloseDoc(); // a barra lateral está sempre à vista: mudar de funcionalidade fecha o documento
+            _separador = (string)rb.Tag;
+            _ficha = null;
+            if (_aProcurar || Procura.Text.Length > 0) { _aProcurar = false; Procura.Text = ""; }
+            // O separador escolhido fica a negrito e muda de largura: o traço só desliza depois de as medidas
+            // novas estarem feitas (senão o SizeChanged cortava a animação e o traço saltava).
+            _tracoPendente = true;
+            Dispatcher.BeginInvoke(new Action(() => { _tracoPendente = false; MoverTraco(true); }),
+                System.Windows.Threading.DispatcherPriority.Loaded);
+            Mostrar();
+            // A Equipa lê-se sempre que se abre (mostra logo o que já havia e atualiza a seguir).
+            if (_separador == "equipa" && _conta == EstadoConta.ComConta) _ = LerEquipaAsync();
         }
 
-        private static void AutomationName(DependencyObject o, string name) =>
-            System.Windows.Automation.AutomationProperties.SetName(o, name);
-
-        private static string TooltipFor(ProjectAction a)
+        private void IrPara(string separador)
         {
-            switch (a.Kind)
+            var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => (string)r.Tag == separador);
+            if (rb == null) return;
+            if (LeitorAberto) CloseDoc();
+            if (rb.IsChecked == true) { _ficha = null; _aProcurar = false; Procura.Text = ""; Mostrar(); }
+            else rb.IsChecked = true;
+        }
+
+        /// <summary>A marca azul desliza (na vertical) para o lado do item escolhido da barra lateral.</summary>
+        private void MoverTraco(bool animar)
+        {
+            var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true);
+            if (rb == null || rb.ActualHeight <= 0 || !rb.IsVisible) return;
+            double y = rb.TransformToAncestor(Separadores).Transform(new Point(0, 0)).Y + 12;
+            double h = Math.Max(8, rb.ActualHeight - 24);
+            if (animar)
             {
-                case ActionKind.VsCode: return "Abre no VS Code";
-                case ActionKind.VisualStudio: return "Abre no Visual Studio";
-                case ActionKind.Browser: return a.Alvo;
-                case ActionKind.Viewer: return "Abre aqui, dentro do Hub";
-                case ActionKind.Shell: return "Abre no programa do Windows para este ficheiro";
-                default: return "Abre a pasta no Explorador";
+                Anim.Para(TracoY, TranslateTransform.YProperty, y, 240);
+                Anim.Para(Traco, HeightProperty, h, 240);
+            }
+            else
+            {
+                TracoY.BeginAnimation(TranslateTransform.YProperty, null);
+                Traco.BeginAnimation(HeightProperty, null);
+                TracoY.Y = y;
+                Traco.Height = h;
             }
         }
+
+        /// <summary>O texto da barra de cima: onde se está (por exemplo, "Sites  ›  Site da empresa").</summary>
+        private string OndeEstou()
+        {
+            if (_aProcurar) return "Procura";
+            var nome = NomeSeparador(_separador);
+            return _ficha != null ? nome + "  ›  " + _ficha.Nome : nome;
+        }
+
+        private string NomeSeparador(string tag)
+        {
+            var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => (string)r.Tag == tag);
+            return rb != null ? System.Windows.Automation.AutomationProperties.GetName(rb) : tag;
+        }
+
+        private void AbrirFicha(Project p)
+        {
+            _ficha = p;
+            _aProcurar = false;
+            if (Procura.Text.Length > 0) Procura.Text = "";
+            Mostrar();
+        }
+
+        private void FecharFicha()
+        {
+            _ficha = null;
+            Mostrar();
+        }
+
+        private void Marca_Click(object sender, RoutedEventArgs e) => IrPara("inicio");
+
+        // ---------- Procura ----------
+
+        private void Procura_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_catalog == null) return;
+            bool antes = _aProcurar;
+            _aProcurar = Procura.Text.Trim().Length > 0;
+            if (_aProcurar && LeitorAberto) CloseDoc(); // procurar com um documento aberto mostra os resultados
+            if (_aProcurar || antes)
+            {
+                if (_aProcurar) _ficha = null;
+                // Só anima ao entrar ou sair da procura; enquanto se escreve, os resultados trocam logo.
+                Mostrar(animar: _aProcurar != antes);
+            }
+        }
+
+        private void Procura_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape && Procura.Text.Length > 0) { Procura.Text = ""; e.Handled = true; }
+        }
+
+        private void Janela_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+            if (Sobreposicao.Visibility == Visibility.Visible)
+            {
+                if (e.Key == Key.Escape) { if (!_aGuardar) FecharPainel(); e.Handled = true; }
+                return;
+            }
+            if (Visualizador.Visibility == Visibility.Visible)
+            {
+                // Em ecrã inteiro, o Esc só sai do ecrã inteiro (como num browser); depois fecha o documento.
+                if (e.Key == Key.Escape && _ecraInteiro) { _viewer.SairEcraInteiro(); e.Handled = true; }
+                else if (e.Key == Key.Escape) { CloseDoc(); e.Handled = true; }
+                else if (ctrl && (e.Key == Key.OemPlus || e.Key == Key.Add)) { MudarZoom(+0.1); e.Handled = true; }
+                else if (ctrl && (e.Key == Key.OemMinus || e.Key == Key.Subtract)) { MudarZoom(-0.1); e.Handled = true; }
+                else if (ctrl && e.Key == Key.P) { Imprimir_Click(this, null); e.Handled = true; }
+                else if (ctrl && e.Key == Key.F && !_ecraInteiro) { Procura.Focus(); Procura.SelectAll(); e.Handled = true; }
+                return;
+            }
+            if (ctrl && e.Key == Key.F) { Procura.Focus(); Procura.SelectAll(); e.Handled = true; }
+            // Esc: primeiro limpa a procura (esteja onde estiver o foco), depois fecha a ficha.
+            else if (e.Key == Key.Escape && Procura.Text.Length > 0) { Procura.Text = ""; e.Handled = true; }
+            else if (e.Key == Key.Escape && _ficha != null) { FecharFicha(); e.Handled = true; }
+        }
+
+        // ---------- Modo programador ----------
+
+        private void Programador_Changed(object sender, RoutedEventArgs e)
+        {
+            _settings.Programador = ProgramadorBotao.IsChecked == true;
+            _settings.Save(Settings.DefaultPath);
+            if (_repo == null) return;
+            UpdateHeader();
+            UpdateFalta();
+            Mostrar(animar: false);
+        }
+
+        // ---------- Botões dos projetos ----------
 
         private async Task RunAsync(Project p, ProjectAction a)
         {
@@ -208,33 +322,40 @@ namespace PrimeTechHub
             }
             catch (InvalidOperationException ex)
             {
-                MessageBox.Show(this, ex.Message, "PrimeTech Hub", MessageBoxButton.OK, MessageBoxImage.Information);
+                Mensagem(ex.Message, MessageBoxImage.Information);
             }
             catch (Win32Exception ex)
             {
-                MessageBox.Show(this, "Não foi possível abrir \"" + p.Nome + "\":\n" + ex.Message +
-                                      (a.Kind == ActionKind.Shell ? "\n\nTalvez falte o programa para este tipo de ficheiro (por exemplo, o draw.io)." : ""),
-                    "PrimeTech Hub", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Mensagem("Não foi possível abrir \"" + p.Nome + "\":\n" + ex.Message +
+                         (a.Kind == ActionKind.Shell ? "\n\nTalvez falte o programa para este tipo de ficheiro (por exemplo, o draw.io)." : ""),
+                         MessageBoxImage.Warning);
             }
         }
 
-        // ---------- Visualizador ----------
+        private void Mensagem(string texto, MessageBoxImage icone = MessageBoxImage.Information) =>
+            MessageBox.Show(this, texto, "PrimeTech Hub", MessageBoxButton.OK, icone);
+
+        // ---------- Leitor ----------
 
         private async Task OpenDocAsync(string titulo, string path)
         {
             _docPath = path;
-            DocTitulo.Text = titulo;
+            DocTitulo.Text = Path.GetExtension(path).Equals(".md", StringComparison.OrdinalIgnoreCase) ? DocViewer.Titulo(path) : titulo;
             Visualizador.Visibility = Visibility.Visible;
+            Migalhas.Visibility = Visibility.Collapsed;
+            LeitorEsquerda.Visibility = LeitorFerramentas.Visibility = Visibility.Visible;
+            Anim.Entrar(LeitorEsquerda, 0, -6, 200);
+            Anim.Entrar(LeitorFerramentas, 0, -6, 200);
             try
             {
-                await _viewer.ShowAsync(path);
+                await _viewer.ShowAsync(path, _settings.Zoom);
+                ZoomTexto.Text = Math.Round(_viewer.Zoom * 100) + "%";
             }
             catch (Exception ex)
             {
                 CloseDoc();
-                MessageBox.Show(this, "Não foi possível mostrar o documento dentro do Hub" +
-                                      (_tools.WebView2 ? "" : " (falta o WebView2)") + ". Vai abrir fora.\n\n" + ex.Message,
-                    "PrimeTech Hub", MessageBoxButton.OK, MessageBoxImage.Information);
+                Mensagem("Não foi possível mostrar o documento dentro do Hub" +
+                         (_tools.WebView2 ? "" : " (falta o WebView2)") + ". Vai abrir fora.\n\n" + ex.Message);
                 OpenOutside(path);
             }
         }
@@ -242,28 +363,64 @@ namespace PrimeTechHub
         private void CloseDoc()
         {
             _viewer.Clear();
+            AplicarEcraInteiro(false);
             Visualizador.Visibility = Visibility.Collapsed;
+            LeitorEsquerda.Visibility = LeitorFerramentas.Visibility = Visibility.Collapsed;
+            Migalhas.Visibility = Visibility.Visible;
+            Focus();
         }
 
         private void Voltar_Click(object sender, RoutedEventArgs e) => CloseDoc();
+
+        private bool LeitorAberto => Visualizador.Visibility == Visibility.Visible;
+
+        /// <summary>Ecrã inteiro da apresentação: só o documento, sem a barra lateral nem a de cima.</summary>
+        private void AplicarEcraInteiro(bool cheio)
+        {
+            _ecraInteiro = cheio;
+            var v = cheio ? Visibility.Collapsed : Visibility.Visible;
+            Lateral.Visibility = v;
+            BarraTopo.Visibility = v;
+            AjustarCabecalho();
+        }
 
         private void Fora_Click(object sender, RoutedEventArgs e)
         {
             if (_docPath != null) OpenOutside(_docPath);
         }
 
+        private void MudarZoom(double delta)
+        {
+            var z = Math.Max(Settings.ZoomMin, Math.Min(Settings.ZoomMax, Math.Round(_viewer.Zoom + delta, 2)));
+            _viewer.SetZoom(z);
+        }
+
+        private void ZoomMenos_Click(object sender, RoutedEventArgs e) => MudarZoom(-0.1);
+        private void ZoomMais_Click(object sender, RoutedEventArgs e) => MudarZoom(+0.1);
+
+        private async void Imprimir_Click(object sender, RoutedEventArgs e)
+        {
+            try { await _viewer.PrintAsync(); }
+            catch (Exception ex) { Mensagem("Não foi possível imprimir: " + ex.Message, MessageBoxImage.Warning); }
+        }
+
         private void OpenOutside(string path)
         {
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-            catch (Win32Exception ex) { MessageBox.Show(this, ex.Message, "PrimeTech Hub", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            catch (Win32Exception ex) { Mensagem(ex.Message, MessageBoxImage.Warning); }
         }
+
+        // ---------- Janela ----------
+
+        private void Minimizar_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+        private void Fechar_Click(object sender, RoutedEventArgs e) => Close();
 
         // ---------- Cópia local ----------
 
         private async Task<bool> DownloadAsync()
         {
             var def = Catalog.LoadDefault();
-            Lista.Visibility = Visibility.Collapsed;
+            Rolagem.Visibility = Visibility.Collapsed;
             Estado.Visibility = Visibility.Visible;
             TentarBotao.Visibility = Visibility.Collapsed;
             EstadoTitulo.Text = "A preparar os projetos";
@@ -274,7 +431,7 @@ namespace PrimeTechHub
                 await LocalCopy.DownloadAsync(_catalog?.Repositorio ?? def.Repositorio, _catalog?.Ramo ?? def.Ramo,
                     new Progress<string>(t => EstadoTexto.Text = t));
                 Estado.Visibility = Visibility.Collapsed;
-                Lista.Visibility = Visibility.Visible;
+                Rolagem.Visibility = Visibility.Visible;
                 return true;
             }
             catch (Exception ex)
@@ -287,9 +444,8 @@ namespace PrimeTechHub
                 {
                     // Era uma atualização: a cópia antiga continua lá, por isso volta-se à lista.
                     Estado.Visibility = Visibility.Collapsed;
-                    Lista.Visibility = Visibility.Visible;
-                    MessageBox.Show(this, "Não foi possível atualizar a cópia. " + motivo, "PrimeTech Hub",
-                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    Rolagem.Visibility = Visibility.Visible;
+                    Mensagem("Não foi possível atualizar a cópia. " + motivo, MessageBoxImage.Warning);
                     return false;
                 }
 
@@ -330,26 +486,32 @@ namespace PrimeTechHub
         private async Task RefreshToolsAsync()
         {
             _tools = await Task.Run(() => Tools.Detect());
-            var falta = Setup.Check(_tools, _repo?.Mode ?? HubMode.CopiaLocal);
+            UpdateFalta();
+            if (_catalog != null) Mostrar(animar: false);
+        }
+
+        private List<Missing> Falta() => Setup.Check(_tools, _repo?.Mode ?? HubMode.CopiaLocal, _settings.Programador);
+
+        private void UpdateFalta()
+        {
+            var falta = Falta();
             if (falta.Count == 0)
             {
                 FaltaBarra.Visibility = Visibility.Collapsed;
+                return;
             }
-            else
-            {
-                FaltaTexto.Text = "Falta instalar: " + string.Join(", ", falta.Select(m => m.Nome)) + "." +
-                                  (falta.Contains(Setup.VsCodeItem) ? " Sem o VS Code, os projetos não abrem." : "");
-                InstalarBotao.Content = _tools.Winget ? "Instalar agora" : "Abrir páginas de download";
-                FaltaBarra.Visibility = Visibility.Visible;
-            }
-            if (_catalog != null) BuildCards();
+            FaltaTexto.Text = "Falta instalar: " + string.Join(", ", falta.Select(m => m.Nome)) + "." +
+                              (falta.Contains(Setup.WebView2Item) ? " Sem ele, os documentos abrem fora do Hub." : "") +
+                              (falta.Contains(Setup.VsCodeItem) ? " Sem o VS Code, o código não abre." : "");
+            InstalarBotao.Content = _tools.Winget ? "Instalar agora" : "Abrir páginas de download";
+            FaltaBarra.Visibility = Visibility.Visible;
         }
 
         private async void Verificar_Click(object sender, RoutedEventArgs e) => await RefreshToolsAsync();
 
         private async void Instalar_Click(object sender, RoutedEventArgs e)
         {
-            var falta = Setup.Check(_tools, _repo?.Mode ?? HubMode.CopiaLocal);
+            var falta = Falta();
             if (falta.Count == 0) return;
 
             if (!_tools.Winget)
@@ -376,7 +538,7 @@ namespace PrimeTechHub
             }
             catch (Win32Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "PrimeTech Hub", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Mensagem(ex.Message, MessageBoxImage.Warning);
             }
             finally
             {

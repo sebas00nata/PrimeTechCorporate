@@ -20,12 +20,36 @@ namespace PrimeTechHub.Core
         private static readonly Regex HtmlOnly = new Regex(@"^\s*</?[a-zA-Z][^<>]*>\s*$");
         private static readonly Regex Rule = new Regex(@"^\s*([-*_])(\s*\1){2,}\s*$");
         private static readonly Regex Link = new Regex(@"\[([^\]]+)\]\(([^)\s]+)\)");
+        private static readonly Regex Alert = new Regex(@"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$", RegexOptions.IgnoreCase);
+
+        private static string AlertLabel(string kind)
+        {
+            switch (kind.ToUpperInvariant())
+            {
+                case "NOTE": return "Nota";
+                case "TIP": return "Dica";
+                case "IMPORTANT": return "Importante";
+                default: return "Atenção";
+            }
+        }
+
         private static readonly Regex TableSeparator = new Regex(@"^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$");
 
-        public static string ToHtml(string md)
+        /// <summary>Um título da página, para o índice.</summary>
+        public class TocEntry
+        {
+            public int Level { get; set; }
+            public string Id { get; set; }
+            public string Text { get; set; }
+        }
+
+        public static string ToHtml(string md) => ToHtml(md, new List<TocEntry>());
+
+        public static string ToHtml(string md, List<TocEntry> toc)
         {
             var lines = (md ?? "").Replace("\r\n", "\n").Split('\n');
             var sb = new StringBuilder();
+            var ids = new Dictionary<string, int>();
             int i = 0;
 
             while (i < lines.Length)
@@ -38,6 +62,16 @@ namespace PrimeTechHub.Core
                 if (HtmlOnly.IsMatch(line)) { i++; continue; }
 
                 if (Rule.IsMatch(line)) { sb.Append("<hr>\n"); i++; continue; }
+
+                if (line.TrimStart().StartsWith("```mermaid"))
+                {
+                    // Os diagramas Mermaid só se desenham no GitHub: aqui fica uma nota em vez do código.
+                    i++;
+                    while (i < lines.Length && !lines[i].TrimStart().StartsWith("```")) i++;
+                    i++;
+                    sb.Append("<p class=\"nota\">Aqui há um diagrama que só se vê no GitHub.</p>\n");
+                    continue;
+                }
 
                 if (line.TrimStart().StartsWith("```"))
                 {
@@ -54,7 +88,11 @@ namespace PrimeTechHub.Core
                 if (h.Success)
                 {
                     int n = h.Groups[1].Length;
-                    sb.Append("<h").Append(n).Append('>').Append(Inline(h.Groups[2].Value)).Append("</h").Append(n).Append(">\n");
+                    var inner = Inline(h.Groups[2].Value);
+                    var text = WebUtility.HtmlDecode(Regex.Replace(inner, "<[^>]+>", ""));
+                    var id = UniqueId(Slug(text), ids);
+                    toc.Add(new TocEntry { Level = n, Id = id, Text = text });
+                    sb.Append("<h").Append(n).Append(" id=\"").Append(id).Append("\">").Append(inner).Append("</h").Append(n).Append(">\n");
                     i++;
                     continue;
                 }
@@ -94,6 +132,15 @@ namespace PrimeTechHub.Core
                     var quote = new List<string>();
                     while (i < lines.Length && lines[i].TrimStart().StartsWith(">"))
                         quote.Add(lines[i++].TrimStart().Substring(1).Trim());
+                    // Avisos do GitHub: > [!NOTE], > [!TIP], > [!IMPORTANT], > [!WARNING], > [!CAUTION]
+                    var alert = quote.Count > 0 ? Alert.Match(quote[0]) : Match.Empty;
+                    if (alert.Success)
+                    {
+                        quote.RemoveAt(0);
+                        sb.Append("<blockquote class=\"aviso\"><p><strong>").Append(AlertLabel(alert.Groups[1].Value)).Append("</strong> ")
+                          .Append(Inline(string.Join(" ", quote))).Append("</p></blockquote>\n");
+                        continue;
+                    }
                     sb.Append("<blockquote><p>").Append(Inline(string.Join(" ", quote))).Append("</p></blockquote>\n");
                     continue;
                 }
@@ -109,19 +156,93 @@ namespace PrimeTechHub.Core
             return sb.ToString();
         }
 
-        /// <summary>Página completa, com as cores do Hub.</summary>
-        public static string Page(string title, string markdown)
+        /// <summary>
+        /// Página completa para ler no Hub: letra confortável, índice ao lado (títulos ## e ###) e,
+        /// com <paramref name="baseHref"/>, ligações e imagens relativas à pasta do documento.
+        /// </summary>
+        public static string Page(string title, string markdown, string baseHref = null)
         {
-            return "<!DOCTYPE html><html lang=\"pt-PT\"><head><meta charset=\"utf-8\"><title>" + Esc(title) + "</title><style>" +
-                   "body{margin:0;background:#0b1220;color:#dbe4f3;font:15px/1.65 'Segoe UI',sans-serif}" +
-                   "main{max-width:860px;margin:0 auto;padding:36px 40px 80px}" +
-                   "h1,h2,h3,h4{color:#fff;line-height:1.25;margin:1.6em 0 .5em}h1{font-size:28px;margin-top:0}" +
-                   "h2{font-size:21px;border-bottom:1px solid #1e2a44;padding-bottom:6px}" +
-                   "a{color:#38bdf8}code{background:#16213a;border-radius:4px;padding:1px 5px;font:13px Consolas,monospace}" +
-                   "pre{background:#111a2e;border:1px solid #1e2a44;border-radius:8px;padding:14px;overflow:auto}pre code{background:none;padding:0}" +
-                   "table{border-collapse:collapse;margin:1em 0}th,td{border:1px solid #1e2a44;padding:6px 10px;text-align:left}th{background:#111a2e}" +
-                   "blockquote{margin:1em 0;padding:2px 16px;border-left:3px solid #38bdf8;color:#9fb0cc}" +
-                   "</style></head><body><main>" + ToHtml(markdown) + "</main></body></html>";
+            var toc = new List<TocEntry>();
+            var body = ToHtml(markdown, toc);
+            var itens = toc.Where(t => t.Level == 2 || t.Level == 3).ToList();
+
+            var nav = new StringBuilder();
+            if (itens.Count > 0)
+            {
+                nav.Append("<nav class=\"indice\"><p>Nesta página</p>");
+                foreach (var t in itens)
+                    nav.Append("<a href=\"#").Append(t.Id).Append('"').Append(t.Level == 3 ? " class=\"sub\"" : "")
+                       .Append('>').Append(Esc(t.Text)).Append("</a>");
+                nav.Append("</nav>");
+            }
+
+            return "<!DOCTYPE html><html lang=\"pt-PT\"><head><meta charset=\"utf-8\">" +
+                   (string.IsNullOrEmpty(baseHref) ? "" : "<base href=\"" + Esc(baseHref) + "\">") +
+                   "<title>" + Esc(title) + "</title><style>" + PageCss + "</style></head><body>" +
+                   "<div class=\"leitura\">" + nav + "<main>" + body + "</main></div>" +
+                   "<script>" + PageJs + "</script></body></html>";
+        }
+
+        private const string PageCss =
+            ":root{color-scheme:dark}html{scroll-behavior:smooth}" +
+            "::-webkit-scrollbar{width:12px}::-webkit-scrollbar-track{background:#0b1220}" +
+            "::-webkit-scrollbar-thumb{background:#24324f;border-radius:6px;border:3px solid #0b1220}::-webkit-scrollbar-thumb:hover{background:#3d5280}" +
+            "body{margin:0;background:#0b1220;color:#d5deee;font:17px/1.75 'Segoe UI Variable Text','Segoe UI',sans-serif}" +
+            ".leitura{display:flex;justify-content:center;gap:56px;padding:48px 40px 120px}" +
+            "main{max-width:740px;min-width:0;flex:1;animation:entra .25s ease-out}" +
+            "@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}" +
+            "@media (prefers-reduced-motion:reduce){main{animation:none}html{scroll-behavior:auto}}" +
+            ".indice{position:sticky;top:40px;align-self:flex-start;width:230px;max-height:calc(100vh - 80px);overflow:auto;" +
+            "font-size:14px;line-height:1.45;border-left:1px solid #1e2a44}" +
+            ".indice p{margin:0 0 10px 14px;color:#8c9bb5;font-size:12px;letter-spacing:.08em;text-transform:uppercase}" +
+            ".indice a{display:block;padding:6px 12px;margin-left:-1px;border-left:2px solid transparent;color:#8c9bb5;text-decoration:none;transition:color .15s,border-color .15s}" +
+            ".indice a.sub{padding-left:26px;font-size:13px}" +
+            ".indice a:hover{color:#e6edf8}.indice a.ativo{color:#38bdf8;border-left-color:#38bdf8}" +
+            "@media (max-width:1000px){.indice{display:none}}" +
+            "h1,h2,h3,h4{color:#fff;line-height:1.3;margin:2em 0 .6em;scroll-margin-top:24px}" +
+            "h1{font:600 34px/1.2 'Segoe UI Variable Display','Segoe UI',sans-serif;margin-top:0}" +
+            "h2{font-size:24px;border-bottom:1px solid #1e2a44;padding-bottom:8px}h3{font-size:19px}" +
+            "p,ul,ol{margin:0 0 1.1em}li{margin:.3em 0}strong{color:#fff}" +
+            "a{color:#38bdf8;text-underline-offset:3px}" +
+            "code{background:#16213a;border-radius:5px;padding:2px 6px;font:14px Consolas,monospace;color:#e6edf8}" +
+            "pre{background:#111a2e;border:1px solid #1e2a44;border-radius:10px;padding:16px;overflow:auto;line-height:1.5}pre code{background:none;padding:0}" +
+            "table{border-collapse:collapse;margin:1.4em 0;width:100%;font-size:15px}" +
+            "th,td{border-bottom:1px solid #1e2a44;padding:10px 12px;text-align:left;vertical-align:top}th{color:#8c9bb5;font-weight:600}" +
+            "blockquote{margin:1.4em 0;padding:12px 18px;border-left:3px solid #38bdf8;background:#111a2e;border-radius:0 10px 10px 0;color:#c4d0e4}" +
+            "blockquote p{margin:0}blockquote.aviso{border-left-color:#f5b54a}blockquote.aviso strong{color:#f5b54a;margin-right:6px}" +
+            ".nota{color:#8c9bb5;font-style:italic;border:1px dashed #2a3a5c;border-radius:10px;padding:12px 16px}hr{border:0;border-top:1px solid #1e2a44;margin:2.4em 0}img{max-width:100%}" +
+            "@media print{body{background:#fff;color:#111}h1,h2,h3,h4,strong{color:#000}.indice{display:none}a{color:#0369a1}" +
+            "code,pre,blockquote,th{background:#f1f5f9;color:#111}main{animation:none}.leitura{padding:0}}";
+
+        // Índice: ir para o título sem sair da página (por causa do <base>) e marcar a secção que se está a ler.
+        private const string PageJs =
+            "(function(){var links=[].slice.call(document.querySelectorAll('.indice a'));" +
+            "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^=\"#\"]');" +
+            "if(!a)return;var el=document.getElementById(a.getAttribute('href').slice(1));if(el){e.preventDefault();el.scrollIntoView();}});" +
+            "if(!links.length||!window.IntersectionObserver)return;" +
+            "var vis={};var io=new IntersectionObserver(function(es){es.forEach(function(x){vis[x.target.id]=x.isIntersecting;});" +
+            "var atual=null;for(var i=0;i<links.length;i++){var id=links[i].getAttribute('href').slice(1);if(vis[id]){atual=id;break;}}" +
+            "if(atual)links.forEach(function(l){l.classList.toggle('ativo',l.getAttribute('href')==='#'+atual);});},{rootMargin:'0px 0px -70% 0px'});" +
+            "links.forEach(function(l){var el=document.getElementById(l.getAttribute('href').slice(1));if(el)io.observe(el);});})();";
+
+        /// <summary>"O que é a PAP?" → "o-que-e-a-pap".</summary>
+        private static string Slug(string text)
+        {
+            var sb = new StringBuilder();
+            foreach (var ch in TextSearch.Normalize(text))
+            {
+                if (char.IsLetterOrDigit(ch)) sb.Append(ch);
+                else if (sb.Length > 0 && sb[sb.Length - 1] != '-') sb.Append('-');
+            }
+            var s = sb.ToString().Trim('-');
+            return s.Length == 0 ? "secao" : s;
+        }
+
+        private static string UniqueId(string slug, Dictionary<string, int> ids)
+        {
+            if (!ids.TryGetValue(slug, out var n)) { ids[slug] = 1; return slug; }
+            ids[slug] = ++n;
+            return slug + "-" + n;
         }
 
         private static bool IsTableStart(string[] lines, int i) =>
@@ -181,6 +302,8 @@ namespace PrimeTechHub.Core
         private static bool IsSafeUrl(string url)
         {
             var u = WebUtility.HtmlDecode(url).Trim().ToLowerInvariant();
+            // "//servidor/…" e "\\servidor\…" iam parar a uma pasta de rede (o browser trata "\" como "/").
+            if (u.Length > 1 && (u[0] == '/' || u[0] == '\\') && (u[1] == '/' || u[1] == '\\')) return false;
             int colon = u.IndexOf(':');
             if (colon < 0) return true; // relativo ou #âncora
             var scheme = u.Substring(0, colon);
