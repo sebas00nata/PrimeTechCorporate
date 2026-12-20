@@ -61,6 +61,9 @@ namespace PrimeTechHub
         /// <summary>No arranque: se havia sessão guardada, renova-a e confirma que ainda é CEO.</summary>
         private async Task RestaurarSessaoAsync()
         {
+            // Os testes automáticos (segundo plano) nunca usam a sessão guardada: renová-la gastava o token
+            // da janela verdadeira que a pessoa tem aberta (o servidor recusa tokens reutilizados).
+            if (Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEGUNDO_PLANO") == "1") return;
             var g = SessaoGuardada.Ler(Cofre.SessaoPath);
             if (g == null) return;
             _quem = g;

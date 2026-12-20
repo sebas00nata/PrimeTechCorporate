@@ -499,6 +499,8 @@ namespace PrimeTechHub
             var g = GrelhaDeProjetos(projetos);
             root.Children.Add(g);
             Escalonar(g);
+            // Na Empresa, por baixo do material público, os documentos privados deste PC.
+            if (grupo == "Empresa") root.Children.Add(BlocoPrivados());
             return root;
         }
 
