@@ -49,6 +49,7 @@
     var heroSplit = null;     // título do início dividido em palavras e letras
     var showcaseTL = null;    // linha temporal da montra (ligada ao scroll)
     var introTL = null;       // linha temporal da abertura
+    var showcaseReset = null; // põe a montra no primeiro passo, sem animar (ver showcase)
     var showcaseST = null;    // ScrollTrigger que prende o início durante a montra
     var linkScrolling = false; // true enquanto um link do menu está a fazer scroll
     var linkReset = null;     // volta a pôr linkScrolling a false (depois de o scroll assentar)
@@ -237,6 +238,13 @@
             var s = window.ScrollSmoother && ScrollSmoother.get();
             var now = s ? s.scrollTop() : window.scrollY;
 
+            // "Início" (no menu, no logótipo ou nos pontos): salta para o topo e
+            // a abertura recomeça, em vez de a montra andar toda para trás
+            if (id === '#inicio' && now > 2 && showcaseReset) {
+                voltarAoInicio(true);
+                return;
+            }
+
             // Durante este scroll, a montra do início anda mais depressa.
             // Mais longe = um pouco mais de tempo, mas nunca mais de 1,6 s.
             linkScrolling = true;
@@ -248,6 +256,79 @@
                 linkReset = gsap.delayedCall(1.1, function () { linkScrolling = false; });
             });
         });
+    }
+
+
+    // Volta ao início "do zero": a página apaga-se num instante, salta para o
+    // topo e a montra fica no primeiro passo, sem andar para trás ecrã a ecrã.
+    //   repetirAbertura = true  -> link "Início": a abertura do início recomeça;
+    //   repetirAbertura = false -> scroll para cima: o início reaparece já pronto.
+    var aVoltar = false;
+    function voltarAoInicio(repetirAbertura) {
+        if (aVoltar || !showcaseReset) return;
+        aVoltar = true;
+        if (scrollTween) scrollTween.kill();
+        if (linkReset) linkReset.kill();
+        linkScrolling = false;
+
+        var content = document.getElementById('smooth-content') || document.querySelector('main');
+        gsap.to(content, {
+            autoAlpha: 0,
+            duration: repetirAbertura ? 0.22 : 0.16,
+            ease: 'power1.in',
+            overwrite: true,
+            onComplete: function () {
+                var s = window.ScrollSmoother && ScrollSmoother.get();
+                if (s) s.scrollTo(0, false); else window.scrollTo(0, 0);
+                showcaseReset();
+                ScrollTrigger.update();
+                if (introTL) introTL.progress(1);   // uma abertura antiga a meio acaba já
+                if (repetirAbertura) {
+                    replayIntro();                  // põe já o início escondido, pronto a entrar
+                    gsap.set(content, { clearProps: 'opacity,visibility' });
+                } else {
+                    gsap.to(content, { autoAlpha: 1, duration: 0.3, ease: 'power1.out', clearProps: 'opacity,visibility' });
+                }
+                // O scroll do salto (e a inércia da roda) já não conta como "subir"
+                gsap.delayedCall(0.35, function () { aVoltar = false; });
+            }
+        });
+    }
+
+    // A entrada do início outra vez (a mesma da abertura, sem a barra de cima,
+    // que nunca saiu do sítio)
+    function replayIntro() {
+        var split = heroSplit;
+        if (split) gsap.set(split.masks, { overflow: 'hidden' });
+
+        var tl = introTL = gsap.timeline({
+            defaults: { ease: 'power3.out', duration: 0.8 },
+            onComplete: function () {
+                if (split) gsap.set(split.masks, { overflow: 'visible' });
+                introTL = null;
+                this.kill();
+            }
+        });
+
+        tl.from('.hero .badge', { y: 16, scale: 0.9, autoAlpha: 0, duration: 0.5 }, 0.05);
+        if (split) tl.from(split.words, { yPercent: 110, duration: 0.9, stagger: 0.045, ease: 'power4.out' }, 0.15);
+        tl.from('.hero__content > p', { y: 20, autoAlpha: 0 }, '-=0.55')
+          .from('.hero__buttons .btn', { y: 20, autoAlpha: 0, stagger: 0.1 }, '-=0.6')
+          .from('.hero__features li', { x: -12, autoAlpha: 0, stagger: 0.08, duration: 0.5 }, '-=0.5');
+
+        tl.from('.phone', {
+            y: 90, rotationX: 18, rotationY: -14, transformPerspective: 1000,
+            autoAlpha: 0, duration: 1.2
+        }, 0.2);
+        tl.from('.phone__streets path', { autoAlpha: 0, duration: 0.4, stagger: { each: 0.03, from: 'random' } }, 0.8);
+
+        var maskPath = document.querySelector('#route-mask path');
+        tl.addLabel('route', 1.1);
+        if (maskPath) tl.fromTo(maskPath, { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.4, ease: 'power2.inOut' }, 'route');
+        tl.from('.phone__stop', { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(3)', stagger: 0.4 }, 'route+=0.55')
+          .from('.phone__label', { y: 8, autoAlpha: 0, duration: 0.5 }, 'route+=1.4')
+          .from('.phone__bus', { autoAlpha: 0, duration: 0.6 }, 'route+=1.3')
+          .from('.phone__info', { y: 40, autoAlpha: 0, duration: 0.7 }, 'route+=0.9');
     }
 
 
@@ -951,12 +1032,24 @@
             if (!showcaseST) return;
             var y = scrollYNow;
             var direction = y >= lastY ? 1 : -1;
+            var drop = lastY - y;     // quanto subiu desde a última vez
             lastY = y;
 
             // No telemóvel, enquanto um deslize leva a página ao ecrã seguinte, é o
             // deslize que escolhe o ecrã (aqui, a meio do caminho, voltava atrás)
             if (touchStepping || (touchLocked && !linkScrolling)) {
                 if (y > showcaseST.start && introTL && introTL.isActive()) introTL.progress(1);
+                return;
+            }
+
+            // A voltar ao início: a montra não mexe até o salto acabar
+            if (aVoltar) return;
+
+            // Scroll para cima dentro da montra: em vez de os ecrãs andarem todos
+            // para trás, o início volta logo ao ecrã normal (ver voltarAoInicio)
+            if (drop > 3 && !linkScrolling && y < showcaseST.end &&
+                (current > 0 || tl.time() > stops[0] + 0.01)) {
+                voltarAoInicio(false);
                 return;
             }
 
@@ -998,6 +1091,17 @@
         });
 
         touchSteps();
+
+        // Para o link "Início": a montra volta logo ao primeiro passo, sem
+        // passar pelos ecrãs todos para trás (ver voltarAoInicio)
+        showcaseReset = function () {
+            if (playhead) playhead.kill();
+            playhead = null;
+            playheadFast = false;
+            current = 0;
+            lastY = 0;
+            tl.time(stops[0]);
+        };
 
         // ---- Telemóvel: um deslize do dedo = um passo ----
         // No telemóvel o scroll continua a andar sozinho depois de largares o dedo
@@ -1074,9 +1178,13 @@
             function leave() {
                 glide(exitY(), 0.95, 0.95);
             }
+            // Voltar para trás (deslize para baixo, ou vindo de baixo): o início
+            // volta logo ao ecrã normal, sem os ecrãs andarem todos para trás
             function comeBack() {
-                goTo(last);
-                glide(stepY(last), 0.95, 0.95);
+                busy = true;
+                if (release) release.kill();
+                voltarAoInicio(false);
+                release = gsap.delayedCall(0.75, function () { busy = false; });
             }
 
             function step(dir) {
@@ -1090,6 +1198,7 @@
 
                 var next = current + dir;
                 if (next < 0) return;                 // já está no primeiro ecrã
+                if (dir < 0) { comeBack(); return; }  // para trás: volta logo ao início
                 if (next > last) { leave(); return; } // depois do último ecrã: sai da montra
 
                 goTo(next);
@@ -1132,7 +1241,7 @@
             // Dentro da montra a página fica sempre no sítio do ecrã atual: se ainda
             // sobrar inércia (ou um scroll que não foi um deslize), volta logo para lá
             window.addEventListener('scroll', function () {
-                if (!touchLocked || touchStepping || linkScrolling) return;
+                if (!touchLocked || touchStepping || linkScrolling || aVoltar) return;
                 var y = scrollNow();
                 if (y > stepY(last) + 4) return;           // na passagem: trata o onEnterBack
                 var target = stepY(current);
