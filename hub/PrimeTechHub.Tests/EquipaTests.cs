@@ -171,5 +171,17 @@ namespace PrimeTechHub.Tests
             // 23:30 UTC de 30 de junho já é 1 de julho em Lisboa (hora de verão).
             Assert.Equal(new DateTime(2026, 7, 1), Lisboa.Hoje(new DateTime(2026, 6, 30, 23, 30, 0, DateTimeKind.Utc)));
         }
+        [Fact]
+        public void FimDiaTodo_mantem_os_dias_ao_mudar_a_data()
+        {
+            // A Páscoa (22/03 a 02/04, fim exclusivo a 03/04), com a mudança de hora a 28/03 pelo meio.
+            var pascoa = new EquipaEvento { DiaTodo = true, InicioUtc = Lisboa.ParaUtc(new DateTime(2027, 3, 22)), FimUtc = Lisboa.ParaUtc(new DateTime(2027, 4, 3)) };
+            Assert.Equal(Lisboa.ParaUtc(new DateTime(2027, 4, 3)), Calendario.FimDiaTodo(pascoa, Lisboa.ParaUtc(new DateTime(2027, 3, 22))));
+            Assert.Equal(Lisboa.ParaUtc(new DateTime(2027, 4, 4)), Calendario.FimDiaTodo(pascoa, Lisboa.ParaUtc(new DateTime(2027, 3, 23))));
+            // Um dia só, ou um evento com horas: sem fim.
+            Assert.Null(Calendario.FimDiaTodo(new EquipaEvento { DiaTodo = true, InicioUtc = pascoa.InicioUtc }, pascoa.InicioUtc));
+            Assert.Null(Calendario.FimDiaTodo(new EquipaEvento { DiaTodo = false, InicioUtc = pascoa.InicioUtc, FimUtc = pascoa.FimUtc }, pascoa.InicioUtc));
+            Assert.Null(Calendario.FimDiaTodo(null, pascoa.InicioUtc));
+        }
     }
 }

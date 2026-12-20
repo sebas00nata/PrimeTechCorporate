@@ -82,6 +82,18 @@ namespace PrimeTechHub.Core
                 .OrderBy(t => t.Prazo.Value).ToList();
         }
 
+        /// <summary>
+        /// Ao guardar um evento de dia inteiro que durava vários dias (por exemplo, as férias da Páscoa),
+        /// o fim acompanha a data nova e mantém o número de dias. Um só dia, ou um evento com horas: null.
+        /// </summary>
+        public static DateTime? FimDiaTodo(EquipaEvento original, DateTime novoInicioUtc)
+        {
+            if (original == null || !original.DiaTodo || !original.FimUtc.HasValue || original.FimUtc.Value <= original.InicioUtc) return null;
+            int dias = (Lisboa.DeUtc(original.FimUtc.Value).Date - DiaInicio(original)).Days;
+            if (dias <= 1) return null;
+            return Lisboa.ParaUtc(Lisboa.DeUtc(novoInicioUtc).Date.AddDays(dias));
+        }
+
         public static bool Atrasada(EquipaTarefa t, DateTime agoraUtc) =>
             t.Estado != EstadoTarefa.Feito && t.Prazo.HasValue && t.Prazo.Value.Date < Lisboa.Hoje(agoraUtc);
 

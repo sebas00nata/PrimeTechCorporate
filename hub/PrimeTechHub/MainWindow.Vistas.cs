@@ -31,6 +31,37 @@ namespace PrimeTechHub
 
         private Brush Res(string key) => (Brush)FindResource(key);
 
+        // Cores da marca PrimeTech (guia do logótipo): azul-rota e azul-céu.
+        private static readonly Color AzulRota = Color.FromRgb(0x00, 0x96, 0xC7);
+        private static readonly Color AzulCeu = Color.FromRgb(0x38, 0xBD, 0xF8);
+
+        /// <summary>Fundo das faixas da área do CEO: um gradiente parado do azul da marca para a cor dos cartões.</summary>
+        private Brush FaixaMarca()
+        {
+            var cartao = ((SolidColorBrush)Res("Cartao")).Color;
+            var b = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromRgb(0x0C, 0x3A, 0x58), 0),
+                    new GradientStop(Color.FromRgb(0x10, 0x26, 0x40), 0.45),
+                    new GradientStop(cartao, 1),
+                },
+            };
+            b.Freeze();
+            return b;
+        }
+
+        /// <summary>O gradiente da marca (azul-rota → azul-céu), para o círculo das iniciais e realces pequenos.</summary>
+        private static Brush GradienteMarca()
+        {
+            var b = new LinearGradientBrush(AzulRota, AzulCeu, new Point(0, 1), new Point(1, 0));
+            b.Freeze();
+            return b;
+        }
+
         private TextBlock Texto(string t, double size = 14, string cor = "Texto", FontWeight? peso = null, bool titulo = false)
         {
             var tb = new TextBlock

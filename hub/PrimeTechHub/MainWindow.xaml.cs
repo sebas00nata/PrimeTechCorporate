@@ -25,6 +25,7 @@ namespace PrimeTechHub
         private RepoInfo _repo;
         private Catalog _catalog;
         private List<GlossaryTerm> _glossario = new List<GlossaryTerm>();
+        private Cronograma _cronograma = new Cronograma();
         private StatusInfo _estado = new StatusInfo();
         private ToolState _tools = new ToolState();
         private readonly Settings _settings = Settings.Load(Settings.DefaultPath);
@@ -113,6 +114,7 @@ namespace PrimeTechHub
         {
             _catalog = Catalog.LoadFrom(_repo.Root, out var aviso);
             _glossario = Glossary.LoadFrom(_repo.Root);
+            _cronograma = Cronograma.LoadFrom(_repo.Root);
             _viewer.Raiz = _repo.Root;
             try
             {

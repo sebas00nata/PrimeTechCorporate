@@ -480,7 +480,9 @@ namespace PrimeTechHub
                     Participantes = quem.ToList(),
                 };
                 e2.InicioUtc = Lisboa.ParaUtc(diaTodo ? data : data + hora);
-                e2.FimUtc = !diaTodo && duracao.HasValue ? e2.InicioUtc + duracao.Value : (DateTime?)null;
+                e2.FimUtc = !diaTodo && duracao.HasValue ? e2.InicioUtc + duracao.Value
+                    : diaTodo ? Calendario.FimDiaTodo(ev, e2.InicioUtc) // vários dias (ex.: férias): mantém quantos eram
+                    : (DateTime?)null;
                 guardar.IsEnabled = false;
                 if (await MudarAsync(() => _equipa.GuardarEventoAsync(e2), erro))
                 {
@@ -680,7 +682,11 @@ namespace PrimeTechHub
 
         private FrameworkElement VistaTarefas()
         {
+            var root = new StackPanel();
+            var plano = _cronograma.Plano(Dados);
+            if (plano.Total > 0 && _conta != EstadoConta.SemConta) root.Children.Add(FaixaCronograma(plano));
             var g = new UniformGrid { Columns = 3, Margin = new Thickness(-8, 0, -8, 0) };
+            root.Children.Add(g);
             foreach (var (estado, nome) in Colunas3)
             {
                 var tarefas = Dados.Tarefas.Where(t => t.Estado == estado).ToList();
@@ -718,7 +724,141 @@ namespace PrimeTechHub
                     Child = col,
                 });
             }
-            return g;
+            return root;
+        }
+
+        // ---------- Cronograma da PAP ----------
+
+        /// <summary>Faixa por cima do quadro: o que do cronograma ainda não está na Equipa, com o botão para o trazer.</summary>
+        private FrameworkElement FaixaCronograma(ImportPlano plano)
+        {
+            var caixa = new Border
+            {
+                Background = FaixaMarca(),
+                BorderBrush = Res("LinhaForte"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(22, 18, 22, 18),
+                Margin = new Thickness(0, 0, 0, 18),
+            };
+            var g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var q = QuadradoIcone("", 46, 21);
+            q.Margin = new Thickness(0, 0, 18, 0);
+            g.Children.Add(q);
+
+            var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var t = Texto("O cronograma da PAP ainda não está no quadro", 17, "Texto", FontWeights.SemiBold, true);
+            t.Foreground = Brushes.White;
+            textos.Children.Add(t);
+            textos.Children.Add(Texto(ResumoPlano(plano) + " de janeiro a abril de 2027, com quem faz o quê e os prazos.", 14, "TextoSuave"));
+            Grid.SetColumn(textos, 1);
+            g.Children.Add(textos);
+
+            var trazer = BotaoIconeTexto("", "Trazer o cronograma", () => { AbrirImportarCronograma(); return Task.CompletedTask; }, "BotaoPrincipal");
+            trazer.IsEnabled = PodeMudar;
+            trazer.ToolTip = PodeMudar ? "Cria as tarefas e as marcações que faltam" : "Liga a internet para trazer o cronograma";
+            trazer.VerticalAlignment = VerticalAlignment.Center;
+            trazer.Margin = new Thickness(18, 0, 0, 0);
+            Grid.SetColumn(trazer, 2);
+            g.Children.Add(trazer);
+            caixa.Child = g;
+            return caixa;
+        }
+
+        private static string ResumoPlano(ImportPlano p)
+        {
+            var partes = new List<string>();
+            if (p.Tarefas.Count > 0) partes.Add(p.Tarefas.Count + (p.Tarefas.Count == 1 ? " tarefa" : " tarefas"));
+            if (p.Eventos.Count > 0) partes.Add(p.Eventos.Count + (p.Eventos.Count == 1 ? " marcação" : " marcações"));
+            return Maiuscula(string.Join(" e ", partes));
+        }
+
+        private void AbrirImportarCronograma()
+        {
+            var plano = _cronograma.Plano(Dados);
+            if (plano.Total == 0) return;
+
+            var sp = new StackPanel();
+            var titulo = Texto("Trazer o cronograma da PAP?", 22, "Texto", FontWeights.SemiBold, true);
+            titulo.Foreground = Brushes.White;
+            sp.Children.Add(titulo);
+            var frase = Texto("Vai criar " + ResumoPlano(plano).ToLower(Pt) + ", com a tua conta. Cada tarefa fica com o prazo do cronograma " +
+                              "e com quem a faz, quando essa pessoa tem conta CEO; os nomes ficam sempre nas notas. " +
+                              "O que já está no quadro não se repete.", 15, "TextoSuave");
+            frase.Margin = new Thickness(0, 10, 0, 0);
+            frase.LineHeight = 23;
+            sp.Children.Add(frase);
+
+            // As primeiras tarefas, para se ver o que vem.
+            var lista = new StackPanel { Margin = new Thickness(0, 16, 0, 0) };
+            foreach (var tf in plano.Tarefas.Take(5))
+                lista.Children.Add(Texto("•  " + tf.Titulo + " · até " + tf.Prazo.Value.ToString("d 'de' MMM", Pt), 14, "Texto"));
+            int resto = plano.Tarefas.Count - 5 + plano.Eventos.Count;
+            if (resto > 0) lista.Children.Add(Texto("…e mais " + resto + ".", 14, "TextoSuave"));
+            sp.Children.Add(lista);
+
+            var progresso = Texto("", 14, "Destaque");
+            progresso.Margin = new Thickness(0, 14, 0, 0);
+            progresso.Visibility = Visibility.Collapsed;
+            sp.Children.Add(progresso);
+            var erro = Texto("", 14, "Aviso");
+            erro.Margin = new Thickness(0, 10, 0, 0);
+            erro.Visibility = Visibility.Collapsed;
+            sp.Children.Add(erro);
+
+            var trazer = new Button { Style = (Style)FindResource("BotaoPrincipal"), Content = "Trazer", IsDefault = true };
+            var cancelar = new Button { Style = (Style)FindResource("BotaoSecundario"), Content = "Cancelar" };
+            sp.Children.Add(Botoes(trazer, cancelar));
+
+            trazer.Click += async (s, e) =>
+            {
+                trazer.IsEnabled = cancelar.IsEnabled = false;
+                erro.Visibility = Visibility.Collapsed;
+                progresso.Visibility = Visibility.Visible;
+                int feitos = 0, total = plano.Total;
+                var api = _equipa;
+                if (total == 0) { FecharPainel(); return; }
+                bool ok = await MudarAsync(async () =>
+                {
+                    // Uma coisa de cada vez: se falhar a meio, o que ficou criado fica, e carregar outra vez cria só o resto.
+                    // Cada coisa criada sai do plano: "Tentar outra vez" cria só o que falta.
+                    foreach (var tf in plano.Tarefas.ToList())
+                    {
+                        progresso.Text = "A criar " + (feitos + 1) + " de " + total + "…";
+                        await api.GuardarTarefaAsync(tf);
+                        plano.Tarefas.Remove(tf);
+                        feitos++;
+                    }
+                    foreach (var ev in plano.Eventos.ToList())
+                    {
+                        progresso.Text = "A criar " + (feitos + 1) + " de " + total + "…";
+                        await api.GuardarEventoAsync(ev);
+                        plano.Eventos.Remove(ev);
+                        feitos++;
+                    }
+                    progresso.Text = "A atualizar o quadro…";
+                }, erro);
+                if (ok)
+                {
+                    FecharPainel();
+                    RedesenharMantendoPosicao();
+                    return;
+                }
+                if (feitos > 0)
+                {
+                    erro.Text = "Ficaram criadas " + feitos + " de " + total + ". " + erro.Text + " Carrega em «Tentar outra vez» para criar só o que falta.";
+                    erro.Visibility = Visibility.Visible;
+                    await LerEquipaAsync();
+                }
+                progresso.Visibility = Visibility.Collapsed;
+                trazer.IsEnabled = cancelar.IsEnabled = true;
+                trazer.Content = "Tentar outra vez";
+            };
+            cancelar.Click += (s, e) => { if (!_aGuardar) FecharPainel(); };
+            AbrirPainel(sp, 560, fechaFora: true);
         }
 
         private FrameworkElement CartaoTarefa(EquipaTarefa t)
