@@ -53,6 +53,24 @@ namespace PrimeTechHub.Ui
             alvo.BeginAnimation(prop, new DoubleAnimation(valor, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave });
         }
 
+        /// <summary>Um número que sobe de 0 até ao valor, uma só vez (abranda no fim). Sem animações, aparece logo.</summary>
+        public static void Contar(System.Windows.Controls.TextBlock t, int ate, int ms = 400)
+        {
+            t.Text = ate.ToString();
+            if (!Ligadas || ate <= 0) return;
+            t.Text = "0";
+            var inicio = DateTime.UtcNow;
+            var relogio = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
+            relogio.Tick += (s, e) =>
+            {
+                double p = Math.Min(1, (DateTime.UtcNow - inicio).TotalMilliseconds / ms);
+                double suave = 1 - Math.Pow(1 - p, 3);
+                t.Text = ((int)Math.Round(ate * suave)).ToString();
+                if (p >= 1) relogio.Stop();
+            };
+            relogio.Start();
+        }
+
         /// <summary>Muda a cor de um pincel (que não pode estar congelado).</summary>
         public static void Cor(SolidColorBrush pincel, Color cor, int ms = 150)
         {

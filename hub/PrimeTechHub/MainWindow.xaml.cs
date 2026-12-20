@@ -170,6 +170,7 @@ namespace PrimeTechHub
             else if (_separador == "inicio") vista = VistaInicio();
             else if (_separador == "glossario") vista = VistaGlossario();
             else if (_separador == "equipa") vista = VistaEquipa();
+            else if (_separador == Conta) vista = VistaConta();
             else vista = VistaGrupo(_separador);
 
             Vista.Child = vista;
@@ -184,6 +185,7 @@ namespace PrimeTechHub
             if (LeitorAberto) CloseDoc(); // a barra lateral está sempre à vista: mudar de funcionalidade fecha o documento
             _separador = (string)rb.Tag;
             _ficha = null;
+            MarcarConta();
             if (_aProcurar || Procura.Text.Length > 0) { _aProcurar = false; Procura.Text = ""; }
             // O separador escolhido fica a negrito e muda de largura: o traço só desliza depois de as medidas
             // novas estarem feitas (senão o SizeChanged cortava a animação e o traço saltava).
@@ -229,6 +231,7 @@ namespace PrimeTechHub
         private string OndeEstou()
         {
             if (_aProcurar) return "Procura";
+            if (_separador == Conta) return "A minha conta";
             var nome = NomeSeparador(_separador);
             return _ficha != null ? nome + "  ›  " + _ficha.Nome : nome;
         }

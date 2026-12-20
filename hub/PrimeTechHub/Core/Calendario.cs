@@ -82,6 +82,19 @@ namespace PrimeTechHub.Core
                 .OrderBy(t => t.Prazo.Value).ToList();
         }
 
+        /// <summary>As minhas tarefas por acabar: primeiro as que têm prazo (a mais urgente primeiro), depois as sem prazo.</summary>
+        public static List<EquipaTarefa> MinhasTarefas(IEnumerable<EquipaTarefa> tarefas, Guid eu) =>
+            tarefas.Where(t => t.Estado != EstadoTarefa.Feito && t.Responsavel == eu)
+                .OrderBy(t => t.Prazo.HasValue ? 0 : 1).ThenBy(t => t.Prazo ?? DateTime.MaxValue).ToList();
+
+        /// <summary>Os eventos em que participo ou que marquei, de agora até ao fim do 7.º dia (hoje conta como o 1.º).</summary>
+        public static List<EquipaEvento> MinhaSemana(IEnumerable<EquipaEvento> eventos, Guid eu, DateTime agoraUtc)
+        {
+            var limite = Lisboa.ParaUtc(Lisboa.Hoje(agoraUtc).AddDays(7));
+            return eventos.Where(e => (e.CriadoPor == eu || e.Participantes.Contains(eu)) && FimUtc(e) >= agoraUtc && e.InicioUtc < limite)
+                .OrderBy(e => e.InicioUtc).ToList();
+        }
+
         /// <summary>
         /// Ao guardar um evento de dia inteiro que durava vários dias (por exemplo, as férias da Páscoa),
         /// o fim acompanha a data nova e mantém o número de dias. Um só dia, ou um evento com horas: null.
