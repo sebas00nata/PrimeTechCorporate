@@ -160,6 +160,56 @@
         "Carrega em «Abrir»: abre no programa draw.io, se estiver instalado.",
         "Sem o draw.io, abre-se em app.diagrams.net."
       ]
+    },
+    {
+      "nome": "Flyer da PrimeTech",
+      "descricao": "Folheto A4 da empresa e do BussTrack.",
+      "grupo": "Empresa",
+      "tipo": "documento",
+      "caminho": "documentacao/empresa/flyer-primetech.pdf",
+      "oQueE": "O folheto de apresentação da PrimeTech: o que fazemos e o nosso produto, o BussTrack.",
+      "paraQueServe": "Para imprimir e entregar em feiras, na escola ou a quem quiser conhecer a empresa.",
+      "comoUsar": [
+        "Carrega em «Abrir» para o ver no Hub.",
+        "Para imprimir, usa o botão Imprimir em cima."
+      ]
+    },
+    {
+      "nome": "Cartão de visita",
+      "descricao": "Frente e verso do cartão da empresa.",
+      "grupo": "Empresa",
+      "tipo": "documento",
+      "caminho": "documentacao/empresa/cartao-de-visita-primetech.pdf",
+      "oQueE": "O cartão de visita da PrimeTech, com o logótipo, o email, o site e a morada.",
+      "paraQueServe": "Para entregar em contactos com clientes e parceiros.",
+      "comoUsar": [
+        "Carrega em «Abrir»: a primeira página é a frente, a segunda é o verso."
+      ]
+    },
+    {
+      "nome": "Fluxogramas dos sites",
+      "descricao": "Como se anda nos sites e como se entra na conta (PDF).",
+      "grupo": "Empresa",
+      "tipo": "documento",
+      "caminho": "documentacao/empresa/fluxogramas-primetech.pdf",
+      "oQueE": "Dois desenhos: o caminho entre as páginas dos dois sites e os passos para criar conta ou entrar.",
+      "paraQueServe": "Mostra de forma visual como os sites estão organizados, sem precisar do draw.io.",
+      "comoUsar": [
+        "Carrega em «Abrir»: abre dentro do Hub.",
+        "Usa A+ para aumentar."
+      ]
+    },
+    {
+      "nome": "Guia da marca PrimeTech",
+      "descricao": "Logótipo, cores e regras de uso.",
+      "grupo": "Empresa",
+      "tipo": "documento",
+      "caminho": "documentacao/empresa/guia-da-marca-primetech.pdf",
+      "oQueE": "A folha de regras do logótipo da PrimeTech: versões, cores, tamanhos mínimos e o que não fazer.",
+      "paraQueServe": "Para que tudo o que fazemos (sites, apresentação, flyer) use o logótipo e as cores da mesma maneira.",
+      "comoUsar": [
+        "Carrega em «Abrir» para o ver no Hub."
+      ]
     }
   ]
 }

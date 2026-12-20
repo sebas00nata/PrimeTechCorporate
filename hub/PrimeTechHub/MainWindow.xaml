@@ -82,6 +82,12 @@
                                         <TextBlock Text="Documentação" Margin="14,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
+                                <RadioButton Style="{StaticResource Separador}" Tag="Empresa" AutomationProperties.Name="Empresa" Checked="Separador_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE821;" FontFamily="{StaticResource Icones}" FontSize="17" Width="22" VerticalAlignment="Center" />
+                                        <TextBlock Text="Empresa" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
                                 <RadioButton x:Name="EquipaSeparador" Style="{StaticResource Separador}" Tag="equipa" AutomationProperties.Name="Equipa" Checked="Separador_Checked" Visibility="Collapsed">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE716;" FontFamily="{StaticResource Icones}" FontSize="17" Width="22" VerticalAlignment="Center" />

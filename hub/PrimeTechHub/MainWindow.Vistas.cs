@@ -15,7 +15,7 @@ namespace PrimeTechHub
     /// <summary>O que se vê: Início, separadores, fichas, glossário e procura. Tudo feito em código, sem nada a correr em ciclo.</summary>
     public partial class MainWindow
     {
-        private static readonly string[] GroupOrder = { "Sites", "App", "Base de dados", "Apresentação e guiões", "Documentação" };
+        private static readonly string[] GroupOrder = { "Sites", "App", "Base de dados", "Apresentação e guiões", "Documentação", "Empresa" };
 
         private static readonly Dictionary<string, (string Icone, string Frase)> Grupos = new Dictionary<string, (string, string)>
         {
@@ -23,6 +23,7 @@ namespace PrimeTechHub
             ["App"] = ("", "A aplicação de telemóvel do BussTrack."),
             ["Base de dados"] = ("", "Onde ficam guardados os horários, as paragens e as contas."),
             ["Apresentação e guiões"] = ("", "O que mostramos e o que dizemos no dia da prova."),
+            ["Empresa"] = ("", "O material da PrimeTech para mostrar e imprimir, e os documentos de negócio guardados neste PC."),
             ["Documentação"] = ("", "Guias e notas para perceber o projeto."),
         };
 
