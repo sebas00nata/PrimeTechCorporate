@@ -70,6 +70,7 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
+| 20/12/2026 | Vários | [PrimeTech Hub para a gestão: barra lateral, leitor e área da equipa](https://github.com/sebas00nata/PrimeTechCorporate/commit/9023baebbd3be1ba4c3fae171743ed3595dac863) |
 | 20/12/2026 | Site BussTrack | [Início: voltar ao topo salta logo para o começo, sem a montra andar para trás](https://github.com/sebas00nata/PrimeTechCorporate/commit/e0cec0e52251ee3f086ac82c06f9a6651dd1f661) |
 | 18/12/2026 | Site BussTrack | [Logótipo: a viagem dos "ss" repete-se a cada passagem do rato e vai até ao fim](https://github.com/sebas00nata/PrimeTechCorporate/commit/338f1494f1d7c8c4d63a804034b80393e3dfd9ca) |
 | 17/12/2026 | PrimeTech Hub | [Passa o PrimeTech Hub.exe e o projetos.json para a pasta hub/](https://github.com/sebas00nata/PrimeTechCorporate/commit/a8099a39b147a01d93da5c53a5f57a02a6df24de) |
@@ -79,7 +80,6 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 | 17/12/2026 | PrimeTech Hub | [Junta o PrimeTech Hub: um programa que abre todos os projetos](https://github.com/sebas00nata/PrimeTechCorporate/commit/0b487ed37812e5ca519dfb9e76fbbaa8357bd414) |
 | 17/12/2026 | Vários | [Organiza o repositório para a apresentação da PAP](https://github.com/sebas00nata/PrimeTechCorporate/commit/0d71f00c58af97ecf59afcaf9b0af9d838f97e77) |
 | 17/12/2026 | Site BussTrack | [Logótipo com os "ss" em rota, adaptado ao telemóvel, e cursor em pontinho](https://github.com/sebas00nata/PrimeTechCorporate/commit/b7b072636c4d9d6f1e9f3fdee95943495a804cd4) |
-| 15/12/2026 | Repositório | [Tira a pasta PAP do repositório (fica só no PC)](https://github.com/sebas00nata/PrimeTechCorporate/commit/201088ce407db6580ad6dbe3c132f6fc99436542) |
 <!-- novidades:fim -->
 
 ## Como funciona
