@@ -185,7 +185,7 @@ namespace PrimeTechHub
             AjustarCabecalho();
             MoverTraco(false);
             // Volta a desenhar o Início ("Esta semana") ou a Equipa, sem mexer na procura nem nas fichas.
-            if (!_aProcurar && _ficha == null && (_separador == "inicio" || _separador == "equipa" || _separador == Conta)) RedesenharMantendoPosicao();
+            if (!_aProcurar && _ficha == null && (_separador == "inicio" || _separador == "equipa" || _separador == Conta)) RedesenharComCalma();
         }
 
         private async void SemInternetTentar_Click(object sender, RoutedEventArgs e) => await LigarAsync();

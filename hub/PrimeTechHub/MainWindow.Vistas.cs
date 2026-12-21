@@ -155,62 +155,10 @@ namespace PrimeTechHub
 
         private UniformGrid Grelha(int colunas) => new UniformGrid { Columns = colunas, Margin = new Thickness(-8, 0, -8, 0) };
 
-        /// <summary>Faz entrar os filhos um a seguir ao outro (só os primeiros, para não pesar).</summary>
-        private static void Escalonar(Panel p, int inicioMs = 60)
+        /// <summary>Cartão que se carrega (ver Ui/Cartao.cs) e abre <paramref name="aoCarregar"/>.</summary>
+        private static Button CartaoInterativo(UIElement conteudo, Action aoCarregar, string nomeAcessivel, double padding = 22)
         {
-            int i = 0;
-            foreach (UIElement c in p.Children)
-            {
-                if (i >= 8) break; // os restantes aparecem logo: a entrada toda fica abaixo de meio segundo
-                Anim.Entrar(c, inicioMs + i * 20, 10, 220);
-                i++;
-            }
-        }
-
-        /// <summary>
-        /// Cartão que reage ao rato (contorno azul e sobe um pouco) e abre <paramref name="aoCarregar"/>.
-        /// É um botão (com o aspeto de cartão): funciona com o teclado (Tab, Enter) e com leitores de ecrã.
-        /// </summary>
-        private Button CartaoInterativo(UIElement conteudo, Action aoCarregar, string nomeAcessivel, double padding = 22)
-        {
-            var fundo = new SolidColorBrush(((SolidColorBrush)Res("Cartao")).Color);
-            var contorno = new SolidColorBrush(((SolidColorBrush)Res("Linha")).Color);
-            var sobe = new TranslateTransform();
-            var borda = new Border
-            {
-                Background = fundo,
-                BorderBrush = contorno,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(12),
-                Padding = new Thickness(padding),
-                Child = conteudo,
-            };
-            var card = new Button
-            {
-                Template = (ControlTemplate)FindResource("ModeloSimples"),
-                Content = borda,
-                Margin = new Thickness(8),
-                Foreground = Res("Texto"),
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                VerticalContentAlignment = VerticalAlignment.Stretch,
-                FocusVisualStyle = null,
-                RenderTransform = sobe,
-            };
-            System.Windows.Automation.AutomationProperties.SetName(card, nomeAcessivel);
-            var azul = ((SolidColorBrush)Res("Destaque")).Color;
-            var hover = ((SolidColorBrush)Res("CartaoHover")).Color;
-            var normalFundo = fundo.Color;
-            var normalContorno = contorno.Color;
-            void Acender(bool on)
-            {
-                Anim.Cor(contorno, on ? azul : normalContorno);
-                Anim.Cor(fundo, on ? hover : normalFundo);
-                Anim.Para(sobe, TranslateTransform.YProperty, on ? -3 : 0, 160);
-            }
-            card.MouseEnter += (s, e) => Acender(true);
-            card.MouseLeave += (s, e) => Acender(false);
-            card.GotKeyboardFocus += (s, e) => Acender(true);
-            card.LostKeyboardFocus += (s, e) => Acender(false);
+            var card = new Cartao(conteudo, nomeAcessivel, padding);
             // Só o clique no próprio cartão: os botões lá dentro tratam o seu clique e não o deixam subir.
             card.Click += (s, e) => { if (e.OriginalSource == card) aoCarregar(); };
             return card;
@@ -317,8 +265,10 @@ namespace PrimeTechHub
             Grid.SetRow(botoes, 2);
             grid.Children.Add(botoes);
 
-            var card = CartaoInterativo(grid, () => AbrirFicha(p), "Ficha · " + p.Nome);
+            Button card = null;
+            card = CartaoInterativo(grid, () => AbrirFicha(p, card), "Ficha · " + p.Nome);
             card.MinHeight = 236;
+            _cartoes[p] = card;
             // "Saber mais" fica azul quando o rato está por cima do cartão.
             card.MouseEnter += (s, e) => { foreach (var tb in mais.Children.OfType<TextBlock>()) tb.Foreground = Res("Destaque"); seta.Foreground = Res("Destaque"); };
             card.MouseLeave += (s, e) => { foreach (var tb in mais.Children.OfType<TextBlock>()) tb.Foreground = Res("TextoSuave"); seta.Foreground = Res("TextoSuave"); };
@@ -338,25 +288,11 @@ namespace PrimeTechHub
         {
             var root = new StackPanel();
 
-            // Boas-vindas
-            var ola = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
-            ola.Children.Add(Etiqueta("Bem-vindo ao PrimeTech Hub"));
-            var titulo = Texto("O BussTrack, num só sítio", 40, "Texto", FontWeights.SemiBold, true);
-            titulo.Foreground = Brushes.White;
-            titulo.Margin = new Thickness(0, 8, 0, 0);
-            ola.Children.Add(titulo);
-            var frase = Texto("Os autocarros de Samora Correia e arredores no telemóvel: linhas, paragens, horários e mapa. " +
-                              "Aqui estão os sites, a app, a apresentação e toda a documentação da PAP, a um clique.", 18, "TextoSuave");
-            frase.MaxWidth = 860;
-            frase.HorizontalAlignment = HorizontalAlignment.Left;
-            frase.Margin = new Thickness(0, 14, 0, 0);
-            frase.LineHeight = 28;
-            ola.Children.Add(frase);
-            root.Children.Add(ola);
+            root.Children.Add(FaixaInicio());
 
             // Três botões grandes
             var tiles = Grelha(Colunas(330) >= 3 ? 3 : 1);
-            tiles.Margin = new Thickness(-8, 30, -8, 0);
+            tiles.Margin = new Thickness(-8, 16, -8, 0);
             tiles.Children.Add(Tile("player-play", "Apresentar a PAP", "Abre a apresentação em ecrã inteiro, dentro do Hub.", true,
                 () => AbrirInicio("apresentar", "a apresentação")));
             tiles.Children.Add(Tile("world", "Ver os sites", "Os dois sites, tal como estão na internet.", false,
@@ -364,7 +300,6 @@ namespace PrimeTechHub
             tiles.Children.Add(Tile("school", "Perceber o projeto", "O projeto em 5 minutos, sem termos técnicos.", false,
                 () => AbrirInicio("perceber", "o guia rápido")));
             root.Children.Add(tiles);
-            Escalonar(tiles, 80);
 
             // Esta semana (só com conta CEO): contagem, próximos eventos e tarefas a acabar
             if (_conta != EstadoConta.SemConta) root.Children.Add(BlocoEstaSemana());
@@ -372,7 +307,9 @@ namespace PrimeTechHub
             // Em que ponto estamos
             if (_estado.Linhas.Count > 0)
             {
-                root.Children.Add(TituloSecao("Em que ponto estamos", _estado.Atualizado));
+                var tituloEstado = TituloSecao("Em que ponto estamos", _estado.Atualizado);
+                _seccaoEstado = tituloEstado;
+                root.Children.Add(tituloEstado);
                 root.Children.Add(PainelEstado());
             }
 
@@ -384,6 +321,90 @@ namespace PrimeTechHub
                 root.Children.Add(GrelhaDeProjetos(destaque));
             }
             return root;
+        }
+
+        // A linha do projeto e a secção para onde as paragens levam (só existem com o Início à vista).
+        private LinhaProjeto _linha;
+        private FrameworkElement _seccaoEstado;
+
+        /// <summary>
+        /// Lugar para um vídeo no Início, do lado direito da faixa. Outra parte da janela (MainWindow.Videos.cs) pode implementar este
+        /// método e pôr lá o que quiser em <c>lugar.Content</c>; enquanto ninguém o fizer, o texto ocupa a faixa toda.
+        /// </summary>
+        partial void PorVideoNoInicio(ContentControl lugar);
+
+        /// <summary>A faixa de boas-vindas: o que é o Hub e o projeto como uma linha de autocarro.</summary>
+        private FrameworkElement FaixaInicio()
+        {
+            var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            textos.Children.Add(Etiqueta("Bem-vindo ao PrimeTech Hub"));
+            var titulo = Texto("O BussTrack, num só sítio", 40, "Texto", FontWeights.SemiBold, true);
+            titulo.Foreground = Brushes.White;
+            titulo.Margin = new Thickness(0, 6, 0, 0);
+            textos.Children.Add(titulo);
+            var frase = Texto("Os autocarros de Samora Correia e arredores no telemóvel: linhas, paragens, horários e mapa. " +
+                              "Aqui estão os sites, a app, a apresentação e toda a documentação da PAP, a um clique.", 16, "Texto");
+            frase.MaxWidth = 720;
+            frase.HorizontalAlignment = HorizontalAlignment.Left;
+            frase.Margin = new Thickness(0, 12, 0, 0);
+            frase.LineHeight = 25;
+            textos.Children.Add(frase);
+
+            var cima = new Grid();
+            cima.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            cima.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            cima.Children.Add(textos);
+            var lugar = new ContentControl { Focusable = false, MaxWidth = 440, Margin = new Thickness(32, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            PorVideoNoInicio(lugar);
+            if (lugar.Content == null) lugar.Visibility = Visibility.Collapsed;
+            Grid.SetColumn(lugar, 1);
+            cima.Children.Add(lugar);
+
+            var tudo = new StackPanel { Margin = new Thickness(36, 32, 36, 26) };
+            tudo.Children.Add(cima);
+            var percurso = Percurso.De(_estado);
+            if (percurso.Paragens.Count > 0)
+            {
+                _linha = new LinhaProjeto(percurso, l => IrParaEstado()) { Margin = new Thickness(0, 14, 0, 0) };
+                tudo.Children.Add(_linha);
+            }
+
+            // Profundidade: a estrada do «P» da marca, enorme e quase apagada, por trás do texto. É um desenho parado.
+            var estrada = new Canvas { ClipToBounds = true, IsHitTestVisible = false };
+            var traco = new System.Windows.Shapes.Path
+            {
+                Data = Geometry.Parse("M288,1100 V367 A142,142 0 0 1 430,225 H594 A142,142 0 0 1 736,367 V465 A142,142 0 0 1 594,607 H480"),
+                Stroke = new SolidColorBrush(Color.FromArgb(0x0E, 0x9F, 0xDC, 0xFF)),
+                StrokeThickness = 160,
+                RenderTransform = new ScaleTransform(0.62, 0.62),
+            };
+            Canvas.SetTop(traco, -96);
+            estrada.Children.Add(traco);
+            estrada.SizeChanged += (s, e) => Canvas.SetLeft(traco, e.NewSize.Width - 520);
+
+            return new Border
+            {
+                Background = FaixaMarca(),
+                BorderBrush = Res("LinhaForte"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(16),
+                Child = new Grid { Children = { estrada, tudo } },
+            };
+        }
+
+        /// <summary>O autocarro anda até à sua paragem; os redesenhos que cheguem entretanto esperam por ele.</summary>
+        private void AndarLinha(bool animar, int atrasoMs)
+        {
+            if (_linha == null) return;
+            _linha.Andar(animar, atrasoMs);
+            if (animar && Anim.Ligadas) _entradaAte = DateTime.UtcNow.AddMilliseconds(atrasoMs + 990);
+        }
+
+        /// <summary>Desliza até "Em que ponto estamos".</summary>
+        private void IrParaEstado()
+        {
+            if (_seccaoEstado == null || !Rolagem.IsAncestorOf(_seccaoEstado)) return;
+            Anim.Rolar(Rolagem, Math.Max(0, _seccaoEstado.TransformToAncestor(Vista).Transform(new Point(0, 0)).Y - 8));
         }
 
         private void AbrirInicio(string acao, string oQue)
@@ -440,28 +461,8 @@ namespace PrimeTechHub
             resumo.Children.Add(Contador(feito, feito == 1 ? "parte feita" : "partes feitas", "Verde"));
             resumo.Children.Add(Contador(curso, "em curso", "Amarelo"));
             resumo.Children.Add(Contador(falta, "por fazer", "Cinza"));
+            resumo.Margin = new Thickness(0, 0, 0, 20);
             sp.Children.Add(resumo);
-
-            // Barra dividida pelas três partes (cresce ao entrar)
-            var barra = new Grid { Height = 10, Margin = new Thickness(0, 18, 0, 22), ClipToBounds = true };
-            var fundoBarra = new Border { Background = Res("Linha"), CornerRadius = new CornerRadius(5) };
-            barra.Children.Add(fundoBarra);
-            var partes = new Grid();
-            int col = 0;
-            foreach (var (n, cor) in new[] { (feito, "Verde"), (curso, "Amarelo"), (falta, "Cinza") })
-            {
-                partes.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(n, 0.0001), GridUnitType.Star) });
-                var seg = new Border { Background = Res(cor), Margin = new Thickness(0, 0, n > 0 ? 3 : 0, 0) };
-                Grid.SetColumn(seg, col++);
-                partes.Children.Add(seg);
-            }
-            // Pontas redondas: recorta a barra com um retângulo arredondado do tamanho dela.
-            partes.SizeChanged += (s, e) => partes.Clip = new RectangleGeometry(new Rect(e.NewSize), 5, 5);
-            var escala = new ScaleTransform(1, 1);
-            partes.RenderTransform = escala;
-            barra.Children.Add(partes);
-            if (Anim.Ligadas) { escala.ScaleX = 0; Anim.Para(escala, ScaleTransform.ScaleXProperty, 1, 250); }
-            sp.Children.Add(barra);
 
             // Lista das partes, em duas colunas
             var lista = new UniformGrid { Columns = Colunas(560) >= 2 ? 2 : 1 };
@@ -527,7 +528,6 @@ namespace PrimeTechHub
             }
             var g = GrelhaDeProjetos(projetos);
             root.Children.Add(g);
-            Escalonar(g);
             // Na Empresa, por baixo do material público, os documentos privados deste PC.
             if (grupo == "Empresa") root.Children.Add(BlocoPrivados());
             return root;
@@ -555,19 +555,33 @@ namespace PrimeTechHub
             voltar.Click += (s, e) => FecharFicha();
             root.Children.Add(voltar);
 
-            root.Children.Add(CabecalhoVista(p.Grupo, p.Nome, p.Descricao, IconeDoGrupo(p)));
+            // Faixa do topo: é até aqui que o cartão cresce (ver MainWindow.Transicoes.cs)
+            var topo = new StackPanel();
+            var cabecalho = CabecalhoVista(p.Grupo, p.Nome, p.Descricao, IconeDoGrupo(p));
+            cabecalho.Margin = new Thickness(0, 0, 0, 24);
+            topo.Children.Add(cabecalho);
+            _faixaFicha = new Border
+            {
+                Background = FaixaMarca(),
+                BorderBrush = Res("LinhaForte"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(16),
+                Padding = new Thickness(32, 28, 32, 18),
+                Child = topo,
+            };
+            root.Children.Add(_faixaFicha);
 
             // Botões grandes
-            var botoes = new WrapPanel { Margin = new Thickness(0, -6, 0, 0) };
+            var botoes = new WrapPanel();
             foreach (var a in acoes) botoes.Children.Add(BotaoAcao(p, a, existe, grande: true));
             if (acoes.Count == 0)
                 botoes.Children.Add(Texto("Este projeto não tem nada para abrir no modo simples. Liga o modo programador para ver o código.", 14, "TextoSuave"));
-            root.Children.Add(botoes);
+            topo.Children.Add(botoes);
             if (!existe)
             {
                 var aviso = Texto("Não está nesta cópia do projeto (" + p.Caminho + ").", 14, "Aviso");
-                aviso.Margin = new Thickness(0, 4, 0, 0);
-                root.Children.Add(aviso);
+                aviso.Margin = new Thickness(0, 4, 0, 8);
+                topo.Children.Add(aviso);
             }
 
             // Corpo: texto à esquerda, passos à direita
@@ -593,7 +607,6 @@ namespace PrimeTechHub
                 if (duas) Grid.SetColumn(passos, 2);
                 else { corpo.RowDefinitions.Add(new RowDefinition()); corpo.RowDefinitions.Add(new RowDefinition()); Grid.SetRow(passos, 1); passos.Margin = new Thickness(0, 8, 0, 0); }
                 corpo.Children.Add(passos);
-                Anim.Entrar(passos, 120, 10, 240);
             }
             root.Children.Add(corpo);
             return root;
@@ -684,7 +697,6 @@ namespace PrimeTechHub
                 "As palavras técnicas do projeto, explicadas de forma simples. Para encontrar uma, escreve-a em «Procurar», lá em cima.", "vocabulary"));
             var g = GrelhaDeTermos(_glossario);
             root.Children.Add(g);
-            Escalonar(g);
             return root;
         }
 

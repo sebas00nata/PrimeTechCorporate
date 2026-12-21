@@ -67,14 +67,6 @@ namespace PrimeTechHub
             else IrPara("equipa");
         }
 
-        /// <summary>Volta a desenhar a vista atual sem a fazer saltar para o topo.</summary>
-        private void RedesenharMantendoPosicao()
-        {
-            double y = Rolagem.VerticalOffset;
-            Mostrar(animar: false);
-            Dispatcher.BeginInvoke(new Action(() => Rolagem.ScrollToVerticalOffset(y)), System.Windows.Threading.DispatcherPriority.Loaded);
-        }
-
         // ---------- Vista ----------
 
         private FrameworkElement VistaEquipa()

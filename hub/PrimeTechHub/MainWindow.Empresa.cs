@@ -105,7 +105,6 @@ namespace PrimeTechHub
             var g = Grelha(Colunas(380));
             foreach (var d in docs) g.Children.Add(CartaoPrivado(d));
             sp.Children.Add(g);
-            Escalonar(g, 120);
 
             var rodape = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
             var mudar = new Button { Style = (Style)FindResource("BotaoTexto"), Content = "Mudar a pasta", Padding = new Thickness(8, 4, 8, 4) };

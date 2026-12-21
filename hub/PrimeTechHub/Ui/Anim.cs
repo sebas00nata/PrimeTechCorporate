@@ -58,17 +58,39 @@ namespace PrimeTechHub.Ui
             if (dy != 0) t.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(dy, dur) { EasingFunction = Suave });
         }
 
-        /// <summary>Anima uma propriedade double até um valor.</summary>
-        public static void Para(Animatable alvo, DependencyProperty prop, double valor, int ms = 220)
+        /// <summary>Anima uma propriedade double até um valor; no fim corre <paramref name="depois"/>. Sem animações, fica logo com o valor.</summary>
+        public static void Para(IAnimatable alvo, DependencyProperty prop, double valor, int ms = 220, int atrasoMs = 0, Action depois = null)
         {
-            if (!Ligadas) { alvo.BeginAnimation(prop, null); alvo.SetValue(prop, valor); return; }
-            alvo.BeginAnimation(prop, new DoubleAnimation(valor, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave });
+            if (!Ligadas)
+            {
+                alvo.BeginAnimation(prop, null);
+                ((DependencyObject)alvo).SetValue(prop, valor);
+                depois?.Invoke();
+                return;
+            }
+            var a = new DoubleAnimation(valor, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave, BeginTime = TimeSpan.FromMilliseconds(atrasoMs) };
+            if (depois != null) a.Completed += (s, e) => depois();
+            alvo.BeginAnimation(prop, a);
         }
 
-        public static void Para(UIElement alvo, DependencyProperty prop, double valor, int ms = 220)
+        private static readonly DependencyProperty RolarProperty = DependencyProperty.RegisterAttached("Rolar", typeof(double), typeof(Anim),
+            new PropertyMetadata(0.0, (o, e) => ((System.Windows.Controls.ScrollViewer)o).ScrollToVerticalOffset((double)e.NewValue)));
+
+        /// <summary>Desliza a página até uma altura. Se a pessoa mexer na roda entretanto, larga-a.</summary>
+        public static void Rolar(System.Windows.Controls.ScrollViewer s, double ate, int ms = 320)
         {
-            if (!Ligadas) { alvo.BeginAnimation(prop, null); alvo.SetValue(prop, valor); return; }
-            alvo.BeginAnimation(prop, new DoubleAnimation(valor, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave });
+            if (!Ligadas) { s.ScrollToVerticalOffset(ate); return; }
+            System.Windows.Input.MouseWheelEventHandler largar = null;
+            void Fim()
+            {
+                s.PreviewMouseWheel -= largar;
+                s.BeginAnimation(RolarProperty, null);
+            }
+            largar = (o, e) => Fim();
+            s.PreviewMouseWheel += largar;
+            var a = new DoubleAnimation(s.VerticalOffset, ate, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave };
+            a.Completed += (o, e) => { s.SetValue(RolarProperty, ate); Fim(); };
+            s.BeginAnimation(RolarProperty, a);
         }
 
         /// <summary>Um número que sobe de 0 até ao valor, uma só vez (abranda no fim). Sem animações, aparece logo.</summary>

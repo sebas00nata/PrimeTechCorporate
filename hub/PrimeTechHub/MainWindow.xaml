@@ -30,8 +30,8 @@
                 <Button x:Name="MarcaBotao" Style="{StaticResource BotaoTexto}" Padding="6" Click="Marca_Click" AutomationProperties.Name="Ir para o Início"
                         ToolTip="Voltar ao Início" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
                     <StackPanel Orientation="Horizontal">
-                        <Border Background="White" CornerRadius="12" Width="46" Height="46" Cursor="{DynamicResource CursorClaro}">
-                            <Image Source="logo.png" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <Border x:Name="MarcaCaixa" Background="White" CornerRadius="12" Width="46" Height="46" Cursor="{DynamicResource CursorClaro}">
+                            <ui:MarcaP Width="33" Height="33" />
                         </Border>
                         <StackPanel x:Name="MarcaTextos" Margin="12,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="PrimeTech Hub" FontFamily="{StaticResource Titulos}" FontSize="18" FontWeight="SemiBold" Foreground="White" />
@@ -268,6 +268,8 @@
             </StackPanel>
 
             <!-- ===== Conteúdo (Início, separadores, fichas, procura) ===== -->
+            <!-- Por onde passa a placa do cartão a crescer até à ficha (ver MainWindow.Transicoes.cs) -->
+            <Canvas x:Name="Voo" Grid.Row="2" ClipToBounds="True" IsHitTestVisible="False" />
             <ScrollViewer x:Name="Rolagem" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           Focusable="False" PanningMode="VerticalOnly">
                 <Border x:Name="Vista" Padding="56,40,56,64" MaxWidth="1360" HorizontalAlignment="Stretch" />
@@ -306,5 +308,21 @@
 
         <!-- ===== Notas (mensagens curtas), no canto de baixo: ver MainWindow.Notas.cs ===== -->
         <StackPanel x:Name="Notas" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="420" MaxWidth="420" Margin="24" />
+
+        <!-- ===== Arranque: o «P» pinta-se e voa para a barra lateral (ver MainWindow.Entrada.cs). Igual ao ecrã de carregamento. ===== -->
+        <Grid x:Name="Entrada" Grid.ColumnSpan="2" Background="{StaticResource Fundo}" MouseDown="Entrada_MouseDown">
+            <Border x:Name="EntradaCartao" Width="360" Height="216" CornerRadius="16" Background="{StaticResource FundoAlto}"
+                    BorderBrush="{StaticResource LinhaForte}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid>
+                    <Border x:Name="EntradaCaixa" Width="64" Height="64" CornerRadius="16" Background="White" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,33,0,0">
+                        <ui:MarcaP x:Name="EntradaP" Width="46" Height="46" Progresso="0" />
+                    </Border>
+                    <StackPanel x:Name="EntradaTextos" VerticalAlignment="Top" Margin="0,113,0,0">
+                        <TextBlock Text="PrimeTech Hub" FontFamily="{StaticResource Titulos}" FontSize="22" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+                        <TextBlock Text="A abrir…" FontSize="14" Foreground="{StaticResource TextoSuave}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

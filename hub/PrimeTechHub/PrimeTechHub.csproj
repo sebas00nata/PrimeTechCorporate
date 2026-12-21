@@ -32,7 +32,6 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
     <Resource Include="icone.ico" />
-    <Resource Include="logo.png" />
   </ItemGroup>
 
   <ItemGroup>
