@@ -31,6 +31,8 @@ namespace PrimeTechHub
         private readonly Settings _settings = Settings.Load(Settings.DefaultPath);
         private readonly DocViewer _viewer;
         private string _docPath;
+        private int _abertura; // conta os documentos abertos: só o mais recente mexe no leitor
+        private Task<LeituraInicial> _leituraInicial;
 
         // O que se está a ver
         private string _separador = "inicio";
@@ -40,8 +42,10 @@ namespace PrimeTechHub
         private bool _tracoPendente;
         private bool _ecraInteiro;
 
-        public MainWindow()
+        /// <param name="leitura">A leitura dos ficheiros que a App já começou.</param>
+        internal MainWindow(Task<LeituraInicial> leitura)
         {
+            _leituraInicial = leitura;
             InitializeComponent();
             _viewer = new DocViewer(DocHost);
             _viewer.DocumentoMudou += (titulo, path) => { _docPath = path; DocTitulo.Text = titulo; };
@@ -86,46 +90,65 @@ namespace PrimeTechHub
 
         private async Task StartAsync()
         {
-            _repo = RepoLocator.Find(AppDomain.CurrentDomain.BaseDirectory);
-            if (_repo == null)
+            var leitura = _leituraInicial ?? Task.Run(() => LeituraInicial.Ler(AppDomain.CurrentDomain.BaseDirectory));
+            _leituraInicial = null;
+            var l = await leitura;
+            var dados = l.Dados;
+            if (l.Repo != null) _repo = l.Repo;
+            else
             {
-                // O .exe está sozinho: usa (ou cria) a cópia local.
-                if (!LocalCopy.Exists && !await DownloadAsync()) return;
+                // O .exe está sozinho e ainda não há cópia local: cria-a.
+                Arranque.Fechar();
+                if (!await DownloadAsync()) return;
                 _repo = new RepoInfo { Root = LocalCopy.Folder, Mode = HubMode.CopiaLocal };
+                dados = await Task.Run(() => DadosHub.Ler(_repo.Root));
             }
 
-            LoadCatalog();
+            MostrarDados(dados);
+            Medidor.Marca("inicio_construido");
+            // Primeiro o ecrã, depois o resto: só se continua com o Início já desenhado.
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+            Medidor.Marca("inicio_visivel");
+            Arranque.Fechar();
+
             // A conta (se havia sessão guardada) liga-se em paralelo; até lá o Hub funciona como sem conta.
             _ = RestaurarSessaoAsync();
             if (Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEGUNDO_PLANO") == "1" && Environment.GetEnvironmentVariable("PRIMETECH_HUB_EQUIPA_EXEMPLO") == "1")
                 CarregarExemploEquipa();
-            // O leitor prepara-se em segundo plano enquanto se procura o que está instalado.
-            var prep = PrepararLeitorAsync();
             await RefreshToolsAsync();
-            await prep;
+            Medidor.Marca("ferramentas");
+            await PrepararLeitorAsync();
         }
 
+        /// <summary>
+        /// Prepara o leitor com o Hub já à vista e parado, para o primeiro documento abrir depressa.
+        /// Num PC fraco não: são mais 6 processos e uns 110 MB, por isso só quando se abre um documento.
+        /// </summary>
         private async Task PrepararLeitorAsync()
         {
-            try { await _viewer.PrepareAsync(); }
+            if (Pc.Fraco || !_tools.WebView2) return;
+            await Task.Delay(1500);
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            try
+            {
+                await _viewer.PrepareAsync();
+                Medidor.Marca("leitor_pronto");
+            }
             catch (Exception) { /* sem WebView2: a barra "Falta instalar" explica, e os documentos abrem fora */ }
         }
 
-        private void LoadCatalog()
-        {
-            _catalog = Catalog.LoadFrom(_repo.Root, out var aviso);
-            _glossario = Glossary.LoadFrom(_repo.Root);
-            _cronograma = Cronograma.LoadFrom(_repo.Root);
-            _viewer.Raiz = _repo.Root;
-            try
-            {
-                var readme = Path.Combine(_repo.Root, "README.md");
-                _estado = File.Exists(readme) ? ReadmeStatus.Parse(File.ReadAllText(readme)) : new StatusInfo();
-            }
-            catch (IOException) { _estado = new StatusInfo(); }
+        private async Task LoadCatalogAsync() => MostrarDados(await Task.Run(() => DadosHub.Ler(_repo.Root)));
 
-            AvisoTexto.Text = aviso ?? "";
-            AvisoBarra.Visibility = aviso == null ? Visibility.Collapsed : Visibility.Visible;
+        private void MostrarDados(DadosHub d)
+        {
+            _catalog = d.Catalogo;
+            _glossario = d.Glossario;
+            _cronograma = d.Cronograma;
+            _estado = d.Estado;
+            _viewer.Raiz = _repo.Root;
+
+            AvisoTexto.Text = d.Aviso ?? "";
+            AvisoBarra.Visibility = d.Aviso == null ? Visibility.Collapsed : Visibility.Visible;
             UpdateHeader();
             Mostrar();
         }
@@ -316,6 +339,8 @@ namespace PrimeTechHub
             UpdateHeader();
             UpdateFalta();
             Mostrar(animar: false);
+            // O Visual Studio só se procura quando é preciso: na primeira vez que se liga o modo programador.
+            if (_settings.Programador && !_vsProcurado) _ = RefreshToolsAsync();
         }
 
         // ---------- Botões dos projetos ----------
@@ -353,13 +378,20 @@ namespace PrimeTechHub
             LeitorEsquerda.Visibility = LeitorFerramentas.Visibility = Visibility.Visible;
             Anim.Entrar(LeitorEsquerda, 0, -6, 200);
             Anim.Entrar(LeitorFerramentas, 0, -6, 200);
+            Medidor.Marca("documento_pedido");
+            int vez = ++_abertura;
+            _ = AvisarSeDemorarAsync(vez);
             try
             {
-                await _viewer.ShowAsync(path, _settings.Zoom);
+                await _viewer.ShowAsync(path, _settings.Zoom, esconder: true);
+                if (vez != _abertura) return; // fechou-se entretanto
+                AcabarEspera();
+                Medidor.Marca("documento_visivel");
                 ZoomTexto.Text = Math.Round(_viewer.Zoom * 100) + "%";
             }
             catch (Exception ex)
             {
+                if (vez != _abertura) return;
                 CloseDoc();
                 Mensagem("Não foi possível mostrar o documento dentro do Hub" +
                          (_tools.WebView2 ? "" : " (falta o WebView2)") + ". Vai abrir fora.\n\n" + ex.Message);
@@ -367,8 +399,27 @@ namespace PrimeTechHub
             }
         }
 
+        /// <summary>Se o documento demorar, diz que está a abrir (nos rápidos não chega a aparecer nada).</summary>
+        private async Task AvisarSeDemorarAsync(int vez)
+        {
+            _aAbrir = true;
+            DocEspera.Visibility = Visibility.Collapsed;
+            await Task.Delay(250);
+            if (_aAbrir && vez == _abertura) DocEspera.Visibility = Visibility.Visible;
+        }
+
+        private void AcabarEspera()
+        {
+            _aAbrir = false;
+            DocEspera.Visibility = Visibility.Collapsed;
+        }
+
+        private bool _aAbrir;
+
         private void CloseDoc()
         {
+            _abertura++;
+            AcabarEspera();
             _viewer.Clear();
             AplicarEcraInteiro(false);
             Visualizador.Visibility = Visibility.Collapsed;
@@ -470,7 +521,7 @@ namespace PrimeTechHub
         private async void Tentar_Click(object sender, RoutedEventArgs e)
         {
             if (_repo == null) { await StartAsync(); return; }
-            if (await DownloadAsync()) LoadCatalog();
+            if (await DownloadAsync()) await LoadCatalogAsync();
         }
 
         private async void Atualizar_Click(object sender, RoutedEventArgs e)
@@ -480,7 +531,7 @@ namespace PrimeTechHub
                 "O que mudou na cópia local deste PC perde-se. Feche primeiro o VS Code se tiver lá algum projeto aberto.\n\nContinuar?",
                 "Atualizar cópia", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;
-            if (await DownloadAsync()) LoadCatalog();
+            if (await DownloadAsync()) await LoadCatalogAsync();
         }
 
         private void PastaRepo_Click(object sender, RoutedEventArgs e)
@@ -490,11 +541,20 @@ namespace PrimeTechHub
 
         // ---------- Preparar o PC ----------
 
+        private bool _vsProcurado;
+
         private async Task RefreshToolsAsync()
         {
-            _tools = await Task.Run(() => Tools.Detect());
+            bool tinhaVs = TemVs, comVs;
+            do
+            {
+                comVs = _settings.Programador;
+                _tools = await Task.Run(() => Tools.Detect(comVs));
+            } while (_settings.Programador && !comVs); // ligou-se o modo programador a meio
+            _vsProcurado = comVs;
             UpdateFalta();
-            if (_catalog != null) Mostrar(animar: false);
+            // Do que se procura, só o Visual Studio muda os botões dos cartões, e só no modo programador.
+            if (_catalog != null && _settings.Programador && TemVs != tinhaVs) RedesenharMantendoPosicao();
         }
 
         private List<Missing> Falta() => Setup.Check(_tools, _repo?.Mode ?? HubMode.CopiaLocal, _settings.Programador);
