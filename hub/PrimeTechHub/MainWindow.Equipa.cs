@@ -24,7 +24,8 @@ namespace PrimeTechHub
         private string _equipaParte = "calendario";
         private DateTime _mesVisto = DateTime.MinValue;
         private DateTime? _diaEscolhido;
-        private string _parteDesenhada;
+        /// <summary>De que lado entra a parte (calendário, tarefas, avisos) que se vai desenhar; 0 = não mudou.</summary>
+        private int _sentidoParte;
 
         private bool PodeMudar => _conta == EstadoConta.ComConta && _equipa != null;
 
@@ -97,7 +98,13 @@ namespace PrimeTechHub
             {
                 var p = new ToggleButton { Style = (Style)FindResource("Pastilha"), Tag = "aba", Content = nome, IsChecked = _equipaParte == id, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(18, 9, 18, 9) };
                 // Checked (e não Click): também funciona com leitores de ecrã, que só alternam o botão.
-                p.Checked += (s, e) => { if (_equipaParte == id) return; _equipaParte = id; Dispatcher.BeginInvoke(new Action(() => Mostrar(animar: false))); };
+                p.Checked += (s, e) =>
+                {
+                    if (_equipaParte == id) return;
+                    _sentidoParte = Navegacao.Sentido(new[] { "calendario", "tarefas", "avisos" }, _equipaParte, id);
+                    _equipaParte = id;
+                    Dispatcher.BeginInvoke(new Action(() => Mostrar(animar: false)));
+                };
                 p.Unchecked += (s, e) => { if (_equipaParte == id) p.IsChecked = true; };
                 partes.Children.Add(p);
             }
@@ -106,9 +113,9 @@ namespace PrimeTechHub
 
             FrameworkElement corpo = _equipaParte == "tarefas" ? VistaTarefas() : _equipaParte == "avisos" ? VistaAvisos() : VistaCalendario();
             root.Children.Add(corpo);
-            // Só anima ao mudar de parte; escolher um dia ou mudar de mês troca logo (mais leve).
-            if (_parteDesenhada != _equipaParte) Anim.Entrar(corpo, 0, 8, 200);
-            _parteDesenhada = _equipaParte;
+            // Ao mudar de parte, só ela entra, do lado da pastilha escolhida; o resto da página não se mexe.
+            if (_sentidoParte != 0) Anim.Entrar(corpo, 0, 0, 220, _sentidoParte * 32);
+            _sentidoParte = 0;
             return root;
         }
 
@@ -163,10 +170,19 @@ namespace PrimeTechHub
 
         private FrameworkElement VistaCalendario()
         {
-            var grid = new Grid();
+            var grid = new Grid { Tag = "blocos" }; // o mês e o dia entram um a seguir ao outro
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(340) });
+            bool aoLado = LarguraConteudo >= 900; // num ecrã pequeno, o dia fica por baixo do mês
+            if (aoLado)
+            {
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(340) });
+            }
+            else
+            {
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            }
 
             var esquerda = new StackPanel();
             // ‹ mês › Hoje ......... + Marcar
@@ -226,7 +242,8 @@ namespace PrimeTechHub
             grid.Children.Add(esquerda);
 
             var lado = PainelDoDia();
-            Grid.SetColumn(lado, 2);
+            if (aoLado) Grid.SetColumn(lado, 2);
+            else { Grid.SetRow(lado, 1); lado.Margin = new Thickness(0, 28, 0, 0); }
             grid.Children.Add(lado);
             return grid;
         }
@@ -1105,7 +1122,11 @@ namespace PrimeTechHub
 
         private FrameworkElement VistaAvisos()
         {
-            var root = new StackPanel { MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left };
+            var root = new StackPanel();
+            // Até 820 de largura (linhas curtas leem-se melhor), encostado à esquerda.
+            var largura = new Grid();
+            largura.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = 820 });
+            largura.Children.Add(root);
 
             var escrever = new StackPanel();
             var caixa = new TextBox { Style = (Style)FindResource("CaixaTexto"), Tag = "Escrever um aviso para a equipa…", MaxLength = 280, IsEnabled = PodeMudar };
@@ -1145,7 +1166,7 @@ namespace PrimeTechHub
                 root.Children.Add(EstadoVazio("message-circle", "Ainda não há avisos. Escreve o primeiro: por exemplo, «A reunião de quinta passou para as 15h»."));
             }
             foreach (var a in Dados.Avisos) root.Children.Add(CartaoAviso(a));
-            return root;
+            return largura;
         }
 
         private FrameworkElement CartaoAviso(EquipaAviso a)

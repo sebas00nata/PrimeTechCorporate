@@ -149,9 +149,11 @@ namespace PrimeTechHub
         /// <summary>Quantas colunas de cartões cabem na largura disponível.</summary>
         private int Colunas(double larguraMinima)
         {
-            double w = Math.Min(Rolagem.ActualWidth > 0 ? Rolagem.ActualWidth : ActualWidth, Vista.MaxWidth) - Vista.Padding.Left - Vista.Padding.Right;
-            return Math.Max(1, (int)(w / larguraMinima));
+            return Math.Max(1, (int)(LarguraConteudo / larguraMinima));
         }
+
+        private double LarguraConteudo =>
+            Math.Min(Rolagem.ActualWidth > 0 ? Rolagem.ActualWidth : ActualWidth, Vista.MaxWidth) - Vista.Padding.Left - Vista.Padding.Right;
 
         private UniformGrid Grelha(int colunas) => new UniformGrid { Columns = colunas, Margin = new Thickness(-8, 0, -8, 0) };
 
@@ -549,8 +551,10 @@ namespace PrimeTechHub
             vic.ClearValue(IconeVetor.ForegroundProperty); // herda a cor do botão
             vic.Margin = new Thickness(0, 0, 10, 0);
             vsp.Children.Add(vic);
-            vsp.Children.Add(new TextBlock { Text = _separador == Conta ? "Voltar à minha conta" : "Voltar a " + onde, FontSize = 14 });
+            string voltarA = _separador == Conta ? "Voltar à minha conta" : "Voltar a " + onde;
+            vsp.Children.Add(new TextBlock { Text = voltarA, FontSize = 14 });
             voltar.Content = vsp;
+            System.Windows.Automation.AutomationProperties.SetName(voltar, voltarA);
             voltar.ToolTip = "Voltar (Esc)";
             voltar.Click += (s, e) => FecharFicha();
             root.Children.Add(voltar);

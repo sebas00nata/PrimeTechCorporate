@@ -437,7 +437,7 @@ namespace PrimeTechHub
         {
             // Larguras em unidades do WPF (um ecrã de 1920 a 125 % dá 1536).
             double w = ActualWidth;
-            double lateral = _ecraInteiro ? 0 : w >= 1300 ? 264 : 224;
+            double lateral = _ecraInteiro ? 0 : w >= 1300 ? 264 : 232;
             ColunaLateral.Width = new GridLength(lateral);
             // Na barra do leitor, com pouco espaço ficam só os ícones (o nome aparece ao passar o rato).
             var textos = w - lateral >= 1060 ? Visibility.Visible : Visibility.Collapsed;

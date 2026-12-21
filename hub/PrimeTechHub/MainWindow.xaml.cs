@@ -74,6 +74,7 @@ namespace PrimeTechHub
                 Width = SystemParameters.PrimaryScreenWidth; Height = SystemParameters.PrimaryScreenHeight;
                 SourceInitialized += (s, e) => SetWindowPos(new System.Windows.Interop.WindowInteropHelper(this).Handle,
                     new IntPtr(1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); // HWND_BOTTOM, sem mexer, sem ativar
+                LigarMedidor();
                 return;
             }
             // Ecrã inteiro sempre: se o Windows tentar pôr a janela "normal", volta a maximizar.

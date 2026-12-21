@@ -35,8 +35,10 @@ namespace PrimeTechHub
         private void EntrarPagina(FrameworkElement vista, int sentido, int atrasoMs = 0, double distancia = 36, FrameworkElement exceto = null)
         {
             if (!Anim.Ligadas) return;
+            // Só o que se vê: animar o que está mais abaixo gastava tempo sem ninguém dar por isso.
+            Rolagem.UpdateLayout();
             int i = 0;
-            foreach (var b in Blocos(vista).Where(b => b != exceto))
+            foreach (var b in Blocos(vista).Where(b => b != exceto && !LugarDe(b).IsEmpty).ToList())
             {
                 Anim.Entrar(b, atrasoMs + Math.Min(i, MaxBlocos) * EntreBlocos, sentido * distancia, DuracaoEntrada);
                 i++;
@@ -44,12 +46,13 @@ namespace PrimeTechHub
             _entradaAte = DateTime.UtcNow.AddMilliseconds(atrasoMs + Math.Min(i, MaxBlocos) * EntreBlocos + DuracaoEntrada + 40);
         }
 
-        /// <summary>Os blocos de uma vista: cada filho, e cada cartão das grelhas.</summary>
+        /// <summary>Os blocos de uma vista: cada filho, cada cartão das grelhas e cada lado de uma vista em duas partes (Tag "blocos").</summary>
         private static IEnumerable<FrameworkElement> Blocos(FrameworkElement vista)
         {
             if (!(vista is Panel raiz)) return new[] { vista };
             return raiz.Children.OfType<FrameworkElement>().SelectMany(f =>
                 f is UniformGrid g ? g.Children.OfType<FrameworkElement>()
+                : f is Grid lados && lados.Tag as string == "blocos" ? lados.Children.OfType<FrameworkElement>()
                 : f is StackPanel sp && sp.Children.OfType<UniformGrid>().Any() ? Blocos(sp)
                 : new[] { f });
         }
@@ -134,7 +137,7 @@ namespace PrimeTechHub
             if (!de.IsEmpty)
             {
                 EntrarPagina((FrameworkElement)Vista.Child, -1, 60, 12, cartao);
-                if (cartao != null) Voar(de, cartao, 300);
+                if (cartao != null) Voar(de, cartao, 240);
             }
             if (teclado) cartao?.Focus();
         }
@@ -184,13 +187,19 @@ namespace PrimeTechHub
                 _acabarVoo = null;
                 Voo.Children.Remove(placa);
                 if (faixa != null) { faixa.Background = fundo; faixa.BorderBrush = contorno; }
-                else destino.Opacity = 1;
+                else { destino.BeginAnimation(OpacityProperty, null); destino.Opacity = 1; }
             }
             _acabarVoo = Acabar;
             Anim.Para(placa, Canvas.LeftProperty, ate.X, ms);
             Anim.Para(placa, Canvas.TopProperty, ate.Y, ms);
             Anim.Para(placa, WidthProperty, ate.Width, ms);
-            Anim.Para(placa, HeightProperty, ate.Height, ms, 0, Acabar);
+            Anim.Para(placa, HeightProperty, ate.Height, ms, 0, () =>
+            {
+                if (acabou || faixa != null) { Acabar(); return; }
+                // De volta ao cartão: o que ele tem dentro aparece por cima da placa, sem salto.
+                Panel.SetZIndex(Voo, 0);
+                Anim.Para(destino, OpacityProperty, 1, 140, 0, Acabar);
+            });
             _entradaAte = DateTime.UtcNow.AddMilliseconds(Math.Max(ms + 200, (_entradaAte - DateTime.UtcNow).TotalMilliseconds));
         }
     }
