@@ -27,6 +27,8 @@ namespace PrimeTechHub
         public event Action<double, bool> ZoomMudou;
         /// <summary>A página pediu ecrã inteiro (a apresentação, tecla F) ou saiu dele.</summary>
         public event Action<bool> EcraInteiroMudou;
+        /// <summary>A página enviou uma mensagem ao Hub: endereço da página e texto.</summary>
+        public event Action<string, string> MensagemRecebida;
 
         /// <summary>A pasta do repositório: as ligações dos documentos só abrem ficheiros cá de dentro.</summary>
         public string Raiz { get; set; }
@@ -67,6 +69,9 @@ namespace PrimeTechHub
         {
             if (_web?.CoreWebView2 != null) await _web.CoreWebView2.ExecuteScriptAsync("window.print()");
         }
+
+        /// <summary>Envia uma mensagem (JSON) à página aberta.</summary>
+        public void EnviarMensagem(string json) => _web?.CoreWebView2?.PostWebMessageAsJson(json);
 
         public async void SairEcraInteiro()
         {
@@ -145,6 +150,13 @@ namespace PrimeTechHub
             core.DownloadStarting += (s, e) => { e.Cancel = true; };
             core.NavigationStarting += (s, e) => OnNavigationStarting(e);
             core.ContainsFullScreenElementChanged += (s, e) => EcraInteiroMudou?.Invoke(core.ContainsFullScreenElement);
+            core.WebMessageReceived += (s, e) =>
+            {
+                string texto;
+                try { texto = e.TryGetWebMessageAsString(); }
+                catch (ArgumentException) { return; } // não é texto: não é uma mensagem para o Hub
+                MensagemRecebida?.Invoke(e.Source, texto);
+            };
             web.ZoomFactorChanged += (s, e) => ZoomMudou?.Invoke(web.ZoomFactor, _isMarkdown);
             _web = web;
         }

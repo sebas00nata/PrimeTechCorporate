@@ -535,6 +535,50 @@ body.editing .cursor-dot, body.editing .cursor-glow { display: none; }
 .edit-toggle.active { background: var(--mint); }
 body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6); outline-offset: 6px; cursor: text; }
 .hint { position: fixed; right: 18px; bottom: 14px; z-index: 1000; font: 500 12px var(--mono); color: rgba(160,180,202,.5); transition: opacity .6s; }
+/* ===========================================
+   DOCUMENTOS CITADOS
+   Os botões aparecem nos slides com data-docs; o documento abre por cima do slide.
+   =========================================== */
+.docs-bar { position: absolute; right: 140px; top: 126px; z-index: 6; display: flex; gap: 14px; font-family: var(--font); }
+.docs-bar button { display: flex; align-items: center; gap: 13px; padding: 13px 24px 13px 18px; border: 1.5px solid rgba(56,189,248,.42); border-radius: 16px; background: rgba(13,29,51,.86); color: var(--ink); font: 600 22px var(--font); cursor: pointer; animation: docEntra .5s var(--ease) .5s backwards; transition: background .2s, border-color .2s, transform .2s var(--ease); }
+.docs-bar button:nth-child(2) { animation-delay: .58s; }
+.docs-bar button:hover { background: rgba(3,150,204,.34); border-color: var(--cyan); transform: translateY(-2px); }
+.docs-bar button:active { transform: scale(.98); }
+.docs-bar svg { width: 26px; height: 26px; color: var(--cyan); flex: none; }
+.docs-bar button:focus-visible, .docs button:focus-visible, .docs a:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+@keyframes docEntra { from { opacity: 0; transform: translateY(-8px); } }
+
+.docs { color-scheme: dark; position: fixed; inset: 0; z-index: 800; display: flex; padding: clamp(10px, 1.8vw, 34px); font-family: var(--font); color: var(--ink); visibility: hidden; opacity: 0; transition: opacity .22s ease-out, visibility 0s linear .22s; }
+.docs::before { content: ""; position: absolute; inset: 0; background: rgba(4,10,20,.84); }
+.docs.aberto { visibility: visible; opacity: 1; transition: opacity .22s ease-out; }
+.docs-janela { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 1760px; margin: 0 auto; overflow: hidden; border: 1px solid rgba(160,180,202,.24); border-radius: 20px; background: var(--navy-2); transform: translateY(18px) scale(.975); transition: transform .38s var(--ease); }
+.docs.aberto .docs-janela { transform: none; }
+.docs-topo { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 24px; }
+.docs-topo h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(17px, 1.35vw, 25px); font-weight: 600; }
+.docs-topo h2.oculto { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.docs-outros { display: flex; flex: 1; gap: 10px; }
+.docs-topo button, .docs-topo a { flex: none; padding: 11px 18px; border: 1px solid transparent; border-radius: 12px; background: rgba(255,255,255,.07); color: var(--soft); font: 600 clamp(14px, .95vw, 18px) var(--font); text-decoration: none; cursor: pointer; transition: background .18s, color .18s; }
+.docs-topo button:hover, .docs-topo a:hover { background: rgba(255,255,255,.14); color: var(--ink); }
+.docs-topo .atual { background: rgba(56,189,248,.18); border-color: rgba(56,189,248,.5); color: var(--ink); }
+.docs-topo .voltar { background: var(--cyan); color: #04121f; }
+.docs-topo .voltar:hover { background: #7dd3fc; color: #04121f; }
+.docs-pdf { position: relative; flex: 1; min-height: 0; background: #2b3442; }
+.docs-pdf p { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 18px; }
+.docs-pdf iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .25s ease-out; }
+.docs-pdf iframe.pronto { opacity: 1; }
+.docs-lista { flex: 1; min-height: 0; overflow: auto; padding: clamp(14px, 2.2vw, 44px); }
+.docs-lista h3 { margin: 0 0 14px; color: var(--muted); font-size: clamp(15px, 1vw, 19px); font-weight: 600; }
+.docs-lista .grupo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; margin-bottom: clamp(20px, 2vw, 36px); }
+.docs-lista button { display: flex; flex-direction: column; align-items: flex-start; padding: 20px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font-family: var(--font); text-align: left; cursor: pointer; transition: background .18s, border-color .18s; }
+.docs-lista button:hover { border-color: var(--cyan); background: rgba(56,189,248,.11); }
+.docs-lista b { display: block; margin-bottom: 6px; font-size: clamp(17px, 1.2vw, 22px); font-weight: 600; }
+.docs-lista span { color: var(--muted); font-size: clamp(14px, .95vw, 17px); line-height: 1.45; }
+.docs-lista .nota { color: var(--muted); font-size: 16px; }
+.docs [hidden] { display: none; }
+body.com-doc .edit-hotzone, body.com-doc .edit-toggle, body.com-doc .hint, body.com-doc .cursor-glow { display: none; }
+body:has(.docs-pdf iframe:hover) .cursor-dot { opacity: 0; }   /* dentro do PDF vê-se o cursor do leitor */
+@media (max-width: 760px) { .docs-topo { flex-wrap: wrap; gap: 8px; padding: 12px; } .docs-topo h2, .docs-outros { flex-basis: 100%; } .docs-topo button, .docs-topo a { padding: 9px 10px; font-size: 13px; } }
+@media print { .docs, .docs-bar { display: none !important; } }
 </style>
 </head>
 
@@ -727,7 +771,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 </section>
 
 <!-- ============ 11. PERTINÊNCIA ============ -->
-<section class="slide" data-sec="4" aria-label="Pertinência do projeto">
+<section class="slide" data-sec="4" data-docs="questionario" aria-label="Pertinência do projeto">
   <div class="grid"></div>
   <div class="head">
     <div class="eyebrow reveal">Paragem <span class="n">04</span> · Pertinência do Projeto</div>
@@ -794,7 +838,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 </section>
 
 <!-- ============ 14. EVOLUÇÃO DO LOGÓTIPO ============ -->
-<section class="slide" data-sec="6" aria-label="Evolução do logótipo">
+<section class="slide" data-sec="6" data-docs="marca" aria-label="Evolução do logótipo">
   <div class="grid"></div>
   <div class="head">
     <div class="eyebrow reveal">Paragem <span class="n">06</span> · Evolução do Logótipo</div>
@@ -813,7 +857,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 </section>
 
 <!-- ============ 15. TECNOLOGIAS DE APOIO ============ -->
-<section class="slide" data-sec="7" aria-label="Tecnologias de apoio">
+<section class="slide" data-sec="7" data-docs="relatorio" aria-label="Tecnologias de apoio">
   <div class="grid"></div>
   <div class="head">
     <div class="eyebrow reveal">Paragem <span class="n">07</span> · Tecnologias de Apoio</div>
@@ -838,7 +882,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 <section class="slide divider" data-sec="8" data-stop="8" data-chrome="route-off" aria-label="Componente de Gestão"></section>
 
 <!-- ============ 17. A EMPRESA ============ -->
-<section class="slide" data-sec="8" aria-label="A empresa">
+<section class="slide" data-sec="8" data-docs="plano" aria-label="A empresa">
   <div class="grid"></div>
   <div class="head">
     <div class="eyebrow reveal">Paragem <span class="n">08</span> · Componente de Gestão</div>
@@ -898,7 +942,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 </section>
 
 <!-- ============ 20. ESTUDO ECONÓMICO E FINANCEIRO ============ -->
-<section class="slide" data-sec="8" aria-label="Estudo económico e financeiro">
+<section class="slide" data-sec="8" data-docs="projecoes orcamentacao" aria-label="Estudo económico e financeiro">
   <div class="grid"></div>
   <div class="head">
     <div class="eyebrow reveal">Paragem <span class="n">08</span> · Componente de Gestão</div>
@@ -978,7 +1022,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 </section>
 
 <!-- ============ 25. FLUXOGRAMA: os dois sites ============ -->
-<section class="slide" data-sec="9" aria-label="Fluxograma dos sites">
+<section class="slide" data-sec="9" data-docs="fluxogramas" aria-label="Fluxograma dos sites">
   <div class="grid"></div>
   <div class="head">
     <div class="eyebrow reveal">Paragem <span class="n">09</span> · Fluxograma</div>
@@ -988,7 +1032,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 </section>
 
 <!-- ============ 26. FLUXOGRAMA: login ============ -->
-<section class="slide" data-sec="9" aria-label="Fluxograma do login">
+<section class="slide" data-sec="9" data-docs="fluxogramas" aria-label="Fluxograma do login">
   <div class="grid"></div>
   <div class="head">
     <div class="eyebrow reveal">Paragem <span class="n">09</span> · Fluxograma</div>
@@ -1001,7 +1045,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 <section class="slide divider" data-sec="10" data-stop="10" data-chrome="route-off" aria-label="Meios de Divulgação"></section>
 
 <!-- ============ 28. MATERIAIS DE DIVULGAÇÃO ============ -->
-<section class="slide" data-sec="10" aria-label="Materiais de divulgação">
+<section class="slide" data-sec="10" data-docs="flyer cartao" aria-label="Materiais de divulgação">
   <div class="grid"></div>
   <div class="head">
     <div class="eyebrow reveal">Paragem <span class="n">10</span> · Meios de Divulgação</div>
@@ -1017,7 +1061,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 <section class="slide divider" data-sec="11" data-stop="11" data-chrome="route-off" aria-label="Considerações Finais"></section>
 
 <!-- ============ 30. PONTO DE SITUAÇÃO ============ -->
-<section class="slide" data-sec="11" aria-label="Ponto de situação">
+<section class="slide" data-sec="11" data-docs="cronograma plano" aria-label="Ponto de situação">
   <div class="grid"></div>
   <div class="head">
     <div class="eyebrow reveal">Paragem <span class="n">11</span> · Considerações Finais</div>
@@ -1042,7 +1086,7 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
 </section>
 
 <!-- ============ 31. FECHO ============ -->
-<section class="slide cover end" data-sec="11" data-chrome="off" aria-label="Obrigado">
+<section class="slide cover end" data-sec="11" data-chrome="off" data-docs="todos" aria-label="Obrigado">
   <div class="grid"></div>
   <svg class="route" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
     <path class="edge" d="M140 940 C500 940 700 820 1000 760 S1500 700 1780 560"/>
@@ -1073,14 +1117,30 @@ body.editing [contenteditable="true"] { outline: 2px dashed rgba(36,211,190,.6);
   </div>
   <div class="pageno" id="pageno"></div>
 </div>
+<div class="docs-bar" id="docsBar"></div>
 
 </main>
+</div>
+
+<!-- Documentos citados: abre por cima do slide. A lista está em DOCS, no script. -->
+<div class="docs" id="docs" role="dialog" aria-modal="true" aria-labelledby="docsTitulo" aria-hidden="true">
+  <div class="docs-janela">
+    <div class="docs-topo">
+      <h2 id="docsTitulo"></h2>
+      <div class="docs-outros" id="docsOutros" hidden></div>
+      <a id="docsFora" target="_blank" rel="noopener" hidden>Abrir à parte</a>
+      <button type="button" id="docsTodos">Todos os documentos</button>
+      <button type="button" class="voltar" id="docsVoltar">Voltar ao slide</button>
+    </div>
+    <div class="docs-pdf" id="docsPdf"><p>A abrir o documento…</p></div>
+    <div class="docs-lista" id="docsLista" hidden></div>
+  </div>
 </div>
 
 <!-- Edição no browser: passar o rato no canto superior esquerdo ou carregar em E -->
 <div class="edit-hotzone" aria-hidden="true"></div>
 <button class="edit-toggle" id="editToggle" title="Editar textos (E)">Editar (E)</button>
-<div class="hint" id="hint">← → navegar · F ecrã inteiro · E editar</div>
+<div class="hint" id="hint">← → navegar · F ecrã inteiro · D documentos · E editar</div>
 
 <script>
 /* ===========================================
@@ -1175,6 +1235,13 @@ function runCounters(slide) {
   });
 }
 
+/* Ecrã inteiro. Dentro do PrimeTech Hub é o Hub que o faz: assim o Esc fecha um documento sem sair do ecrã inteiro. */
+function ecraInteiro() {
+  if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage('ecra-inteiro');
+  else if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+}
+
 /* ===========================================
    CONTROLADOR DA APRESENTAÇÃO
    → / espaço / clique: passo seguinte (ou slide seguinte)
@@ -1210,7 +1277,7 @@ class SlidePresentation {
       else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); this.prev(); }
       else if (e.key === 'Home') this.show(0, -1);
       else if (e.key === 'End') this.show(this.slides.length - 1, 1);
-      else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+      else if (e.key === 'f' || e.key === 'F') ecraInteiro();
     });
     document.querySelector('.deck-viewport').addEventListener('click', e => {
       if (document.body.classList.contains('editing')) return;
@@ -1270,6 +1337,7 @@ class SlidePresentation {
     history.replaceState(null, '', '#' + (index + 1));
     runCounters(neu);
     this.updateChrome(neu, index);
+    if (this.aoMudar) this.aoMudar();          // botões dos documentos citados
   }
 
   updateChrome(slide, index) {
@@ -1279,6 +1347,152 @@ class SlidePresentation {
   }
 }
 const deck = new SlidePresentation();
+
+/* ===========================================
+   DOCUMENTOS CITADOS
+   Um slide com data-docs="plano cronograma" ganha um botão por documento. Tecla D: todos.
+   Os públicos têm "ficheiro". Os outros são privados: não estão na internet, e só aparecem
+   dentro do PrimeTech Hub, que os lê da pasta privada do computador.
+   =========================================== */
+const DOCS = {
+  questionario: { grupo: 'Empresa e negócio', titulo: 'Resultados do questionário', texto: 'O que responderam os passageiros, com gráficos.', ver: 'FitH' },
+  plano:        { grupo: 'Empresa e negócio', titulo: 'Plano de negócios', texto: 'A ideia, o mercado, a análise SWOT e o plano para os primeiros anos.', ver: 'FitH' },
+  projecoes:    { grupo: 'Empresa e negócio', titulo: 'Projeções financeiras', texto: 'Vendas, custos e resultados previstos para cinco anos.', ampliar: 1.9 },
+  orcamentacao: { grupo: 'Empresa e negócio', titulo: 'Orçamentação', texto: 'Os orçamentos do primeiro ano, mês a mês, e o balanço.', ver: 'FitH' },
+  relatorio:    { grupo: 'Projeto', titulo: 'Relatório da PAP', texto: 'O relatório completo do projeto.', ver: 'FitH' },
+  cronograma:   { grupo: 'Projeto', titulo: 'Cronograma', texto: 'As tarefas de cada um, de abril de 2026 a abril de 2027.', ver: 'Fit' },
+  fluxogramas:  { grupo: 'Projeto', titulo: 'Fluxogramas dos sites', texto: 'A navegação entre os dois sites e a entrada na conta.', ver: 'Fit', ficheiro: '../empresa/fluxogramas-primetech.pdf' },
+  marca:        { grupo: 'Marca e divulgação', titulo: 'Guia da marca PrimeTech', texto: 'O logótipo, as cores e as regras de utilização.', ver: 'Fit', ficheiro: '../empresa/guia-da-marca-primetech.pdf' },
+  marcaBuss:    { grupo: 'Marca e divulgação', titulo: 'Guia da marca BussTrack', texto: 'O símbolo da aplicação e como se usa.', ver: 'Fit', ficheiro: '../marca-busstrack/guia-da-marca.pdf' },
+  flyer:        { grupo: 'Marca e divulgação', titulo: 'Flyer', texto: 'O flyer A5 da empresa.', ver: 'Fit', ficheiro: '../empresa/flyer-primetech.pdf' },
+  cartao:       { grupo: 'Marca e divulgação', titulo: 'Cartão de visita', texto: 'Frente e verso.', ver: 'Fit', ficheiro: '../empresa/cartao-de-visita-primetech.pdf' }
+};
+const documentos = (() => {
+  const $ = id => document.getElementById(id);
+  const hub = window.chrome && window.chrome.webview;    // só existe dentro do PrimeTech Hub
+  const icone = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  const camada = $('docs'), barra = $('docsBar'), pdf = $('docsPdf'), lista = $('docsLista');
+  let privados = {}, aberto = false, daLista = false, fecho = 0;
+
+  const endereco = k => DOCS[k] && (DOCS[k].ficheiro || privados[k]);
+  const doSlide = () => (deck.slides[deck.current].dataset.docs || '').split(' ').filter(endereco);
+  const botao = (texto, aoClicar, classe) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = texto; b.className = classe || ''; b.onclick = aoClicar;
+    return b;
+  };
+
+  /* Os botões do slide que está à vista */
+  function desenharBarra() {
+    const slide = deck.slides[deck.current];
+    barra.replaceChildren(...(slide.dataset.docs === 'todos'
+      ? [botao(icone + 'Todos os documentos', abrirLista)]
+      : doSlide().map(k => botao(icone + DOCS[k].titulo, () => abrir(k, false)))));
+  }
+
+  /* As folhas de Excel têm letra pequena: abrem ampliadas no canto de cima, onde estão os quadros */
+  const vista = d => d.ampliar
+    ? 'zoom=' + Math.round(pdf.clientWidth / (1191 * 96 / 72) * d.ampliar * 100) + ',0,0'     // 1191 pt = largura de um A3 deitado
+    : 'view=' + d.ver;
+
+  function mostrar(naLista) {
+    clearTimeout(fecho);
+    pdf.replaceChildren(pdf.querySelector('p'));          // tira o documento anterior
+    pdf.hidden = naLista; lista.hidden = !naLista; $('docsTodos').hidden = naLista;
+    $('docsFora').hidden = true; $('docsOutros').hidden = true; $('docsOutros').replaceChildren();
+    $('docsTitulo').className = '';
+    if (aberto) return;
+    aberto = true;
+    camada.classList.add('aberto'); camada.removeAttribute('aria-hidden');
+    document.body.classList.add('com-doc');
+    if (hub) hub.postMessage('documento:aberto');
+  }
+
+  function abrir(k, vemDaLista) {
+    mostrar(false);
+    daLista = vemDaLista;
+    $('docsTitulo').textContent = DOCS[k].titulo;
+    $('docsVoltar').textContent = daLista ? 'Voltar à lista' : 'Voltar ao slide';
+    const irmaos = daLista ? [] : doSlide();
+    if (irmaos.length > 1) {                              // os separadores já dizem o título
+      $('docsTitulo').className = 'oculto'; $('docsOutros').hidden = false;
+      $('docsOutros').append(...irmaos.map(i => botao(DOCS[i].titulo, () => abrir(i, false), i === k ? 'atual' : '')));
+    }
+    if (!hub) { $('docsFora').hidden = false; $('docsFora').href = endereco(k); }   // no telemóvel, o PDF pode não abrir na janela
+    const f = document.createElement('iframe');
+    f.title = DOCS[k].titulo;
+    f.onload = () => f.classList.add('pronto');
+    f.src = endereco(k) + '#navpanes=0&' + vista(DOCS[k]);
+    pdf.append(f);
+    $('docsVoltar').focus({ preventScroll: true });
+  }
+
+  function abrirLista() {
+    mostrar(true);
+    daLista = false;
+    $('docsTitulo').textContent = 'Todos os documentos';
+    $('docsVoltar').textContent = 'Voltar ao slide';
+    const chaves = Object.keys(DOCS).filter(endereco);
+    lista.replaceChildren();
+    for (const grupo of new Set(chaves.map(k => DOCS[k].grupo))) {
+      const h = document.createElement('h3'), g = document.createElement('div');
+      h.textContent = grupo; g.className = 'grupo';
+      g.append(...chaves.filter(k => DOCS[k].grupo === grupo).map(k => botao('<b>' + DOCS[k].titulo + '</b><span>' + DOCS[k].texto + '</span>', () => abrir(k, true))));
+      lista.append(h, g);
+    }
+    if (hub && !Object.keys(privados).length) {
+      const p = document.createElement('p'); p.className = 'nota';
+      p.textContent = 'Os documentos de negócio aparecem aqui depois de escolheres a pasta em Empresa › Documentos privados.';
+      lista.append(p);
+    }
+    $('docsVoltar').focus({ preventScroll: true });
+  }
+
+  /* Um passo atrás: do documento para a lista (se veio de lá) ou para o slide */
+  function voltar() {
+    if (!aberto) return;
+    if (daLista) { abrirLista(); return; }
+    aberto = false;
+    camada.classList.remove('aberto'); camada.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('com-doc');
+    fecho = setTimeout(() => pdf.replaceChildren(pdf.querySelector('p')), 250);
+    // o teclado volta aos slides (senão o espaço carregava outra vez no botão)
+    if (document.activeElement) document.activeElement.blur();
+    window.focus();
+    if (hub) hub.postMessage('documento:fechado');
+  }
+
+  $('docsVoltar').onclick = voltar;
+  $('docsTodos').onclick = abrirLista;
+  camada.addEventListener('click', e => { if (e.target === camada) voltar(); });
+  // Com a janela aberta (ou em cima dos botões), nada disto muda de slide.
+  ['wheel', 'touchstart', 'touchend', 'click'].forEach(t => camada.addEventListener(t, e => e.stopPropagation(), { passive: true }));
+  barra.addEventListener('click', e => e.stopPropagation());
+  barra.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const d = e.key === 'd' || e.key === 'D';
+    if (!aberto) {
+      if (d && !e.target.isContentEditable) { abrirLista(); e.stopImmediatePropagation(); }
+      return;
+    }
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') { e.preventDefault(); voltar(); }
+    else if (d) abrirLista();
+    else if (e.key === 'f' || e.key === 'F') ecraInteiro();
+  }, true);
+
+  if (hub) {
+    hub.addEventListener('message', e => {
+      if (e.data.tipo === 'documentos') { privados = e.data.docs; desenharBarra(); }
+      else if (e.data.tipo === 'voltar') voltar();
+    });
+    hub.postMessage('documentos?');
+  }
+  deck.aoMudar = desenharBarra;
+  desenharBarra();
+  return { abrir, abrirLista, voltar };
+})();
 
 /* ===========================================
    EFEITO DO RATO

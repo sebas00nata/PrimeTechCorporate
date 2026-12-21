@@ -35,6 +35,8 @@ A funcionalidade **Empresa** junta o material da PrimeTech que se pode mostrar a
 
 Por baixo estão os **Documentos privados**: o plano de negócios, as projeções financeiras, a componente de gestão, o relatório, a orçamentação, o cronograma e o anteprojeto. **Não estão no GitHub** (o repositório é público). Cada PC escolhe uma vez a pasta onde eles estão (por exemplo, a pasta partilhada da equipa no OneDrive), com **Escolher a pasta**. O Hub procura lá os ficheiros pelo nome e mostra a versão mais recente de cada um (PDF primeiro). Os PDF abrem dentro do Hub, os outros no programa do Windows. Os documentos pessoais (pastas `individual`, mapas de férias e afins) nunca aparecem.
 
+**Documentos na apresentação.** Ao apresentar a PAP no Hub, os slides que citam documentos têm um botão que os abre por cima do slide (a tecla **D** mostra todos, o **Esc** volta ao slide sem sair do ecrã inteiro). Os privados só aparecem se a pasta privada tiver uma subpasta `Documentos da apresentação` com estes nomes: `Plano de Negócios.pdf`, `Projeções Financeiras.pdf`, `Orçamentação.pdf`, `Cronograma da PAP.pdf`, `Relatório da PAP.pdf` e `Resultados do questionário.pdf`. Mais nenhum ficheiro da pasta privada pode ir parar ao projetor. Para atualizar um documento, basta trocar o PDF.
+
 Os dados vivem no Supabase, nas tabelas da migração [`005_equipa.sql`](../base-dados/migracoes/005_equipa.sql). As regras de acesso (RLS) só deixam ler e mudar a quem é CEO, por isso o Hub só leva a chave pública.
 
 ## Modo simples e modo programador
@@ -101,6 +103,7 @@ Para testes automáticos com a janela atrás das outras e sem roubar o foco, abr
 - `MainWindow.xaml(.cs)`: a janela, a navegação e o leitor. `MainWindow.Vistas.cs`: as páginas (Início, separadores, ficha, glossário, procura).
 - Área da equipa: `Core/Supabase.cs` (entrar, renovar a sessão, pedidos), `Core/EquipaApi.cs` (ler e gravar), `Core/Calendario.cs` (datas em hora de Lisboa), `Core/Cofre.cs` (sessão e cópia cifradas). Os ecrãs estão em `MainWindow.Conta.cs` (entrar e sair), `MainWindow.ContaPagina.cs` (A minha conta) e `MainWindow.Equipa.cs` (calendário, tarefas, avisos, Esta semana, trazer o cronograma, com `Core/Cronograma.cs`).
 - Empresa: `MainWindow.Empresa.cs` (documentos privados) e `Core/DocumentosPrivados.cs` (procurar na pasta escolhida, por nome, sem os documentos pessoais).
+- Documentos na apresentação: `MainWindow.Apresentacao.cs` (a conversa com a página) e `Core/DocumentosApresentacao.cs` (que ficheiros se podem mostrar, e só à apresentação). Os botões e a janela estão em `documentacao/apresentacao/index.html` (lista `DOCS`).
 - `Ui/`: o cursor em pontinho (cursor verdadeiro do Windows, sem atraso) e as animações. As animações são curtas (150–250 ms) e só de entrada, nada em ciclo. Desligam-se se o Windows tiver as animações desligadas.
 - `DocViewer.cs`: o leitor (WebView2). As ligações dos documentos só abrem ficheiros do repositório (e os PDF da pasta privada escolhida). Nunca abrem pastas de rede nem programas. As páginas da internet abrem no browser.
 - `EmbeddedAssemblies.cs`: as DLLs do WebView2 vão dentro do `.exe`. O `WebView2Loader.dll` e os dados do visualizador ficam em `%LOCALAPPDATA%\PrimeTech Hub`, nunca na pasta do repositório.

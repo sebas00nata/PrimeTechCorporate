@@ -53,6 +53,7 @@ namespace PrimeTechHub
 
             // A apresentação em ecrã inteiro (tecla F) esconde a barra lateral e a de cima; ao sair, voltam.
             _viewer.EcraInteiroMudou += AplicarEcraInteiro;
+            LigarApresentacao();
 
             ProgramadorBotao.IsChecked = _settings.Programador;
             Loaded += async (s, e) => { MoverTraco(false); await StartAsync(); };
@@ -292,7 +293,9 @@ namespace PrimeTechHub
             if (Visualizador.Visibility == Visibility.Visible)
             {
                 // Em ecrã inteiro, o Esc só sai do ecrã inteiro (como num browser); depois fecha o documento.
-                if (e.Key == Key.Escape && _ecraInteiro) { _viewer.SairEcraInteiro(); e.Handled = true; }
+                // Na apresentação, com um documento aberto por cima do slide, fecha primeiro esse documento.
+                if (e.Key == Key.Escape && VoltarAoSlide()) e.Handled = true;
+                else if (e.Key == Key.Escape && _ecraInteiro) { _viewer.SairEcraInteiro(); AplicarEcraInteiro(false); e.Handled = true; }
                 else if (e.Key == Key.Escape) { CloseDoc(); e.Handled = true; }
                 else if (ctrl && (e.Key == Key.OemPlus || e.Key == Key.Add)) { MudarZoom(+0.1); e.Handled = true; }
                 else if (ctrl && (e.Key == Key.OemMinus || e.Key == Key.Subtract)) { MudarZoom(-0.1); e.Handled = true; }
@@ -370,6 +373,7 @@ namespace PrimeTechHub
         private void CloseDoc()
         {
             _viewer.Clear();
+            _documentoNoSlide = false;
             AplicarEcraInteiro(false);
             Visualizador.Visibility = Visibility.Collapsed;
             LeitorEsquerda.Visibility = LeitorFerramentas.Visibility = Visibility.Collapsed;
