@@ -15,6 +15,13 @@ O [`PrimeTech Hub.exe`](PrimeTech%20Hub.exe) está nesta pasta (`hub/`), ao lado
 - O **leitor** mostra os documentos, a apresentação e os guiões dentro do Hub, ao lado da barra lateral (carregar noutra funcionalidade fecha o documento). Tem índice, letra maior ou menor (A−/A+, ou Ctrl e a roda do rato), imprimir e ligações entre documentos. Na apresentação, a tecla F põe-na em ecrã inteiro (sem a barra lateral; Esc volta).
 - **Esc** volta para trás: sai do ecrã inteiro, fecha o documento, limpa a procura ou fecha a ficha.
 
+## Ao abrir
+
+- Aparece logo um **ecrã de carregamento** ("A abrir…"), que sai quando o Início está pronto. É uma imagem parada.
+- Se um documento demorar, o leitor diz **"A abrir o documento…"** e só mostra a página quando estiver pronta. O primeiro documento demora mais do que os seguintes.
+- Num PC com pouca capacidade (2 núcleos ou menos, ou menos de 5 GB de memória), o leitor só arranca quando se abre um documento. Assim o Hub gasta menos memória (uns 110 MB).
+- Se o Windows avisar que protegeu o PC (o `.exe` não tem assinatura digital paga), carregar em **Mais informações** e depois em **Executar mesmo assim**, desde que o ficheiro venha deste repositório.
+
 ## Área da equipa (só CEOs)
 
 Para organizar o trabalho dos CEOs da PrimeTech: reuniões, entregas, tarefas e avisos, iguais para todos.
@@ -97,6 +104,8 @@ dotnet test hub\PrimeTechHub.Tests
 
 Para testes automáticos com a janela atrás das outras e sem roubar o foco, abrir com a variável `PRIMETECH_HUB_SEGUNDO_PLANO=1`. Com `PRIMETECH_HUB_EQUIPA_EXEMPLO=1` também, a área da equipa abre com dados de exemplo, só para ver (sem conta e sem mudar nada). Em modo de teste, a sessão fica numa pasta à parte (`%TEMP%\PrimeTech Hub (testes)`): nunca mexe na de quem usa o Hub. `PRIMETECH_HUB_PASTA_PRIVADA=<pasta>` escolhe a pasta dos documentos privados só nessa vez (não se grava).
 
+Para medir o arranque, `PRIMETECH_HUB_MEDIR=<ficheiro>` escreve lá os milissegundos de cada passo (ecrã de carregamento, primeira imagem, leitor pronto…). Sem a variável, não faz nada.
+
 ## Como está feito
 
 - `PrimeTechHub/Core/`: a lógica sem interface (lista, área da equipa, localizar o repositório, botões de cada tipo, Markdown, estado do README, procura sem acentos, glossário, definições, ferramentas, cópia local). Os testes usam estes mesmos ficheiros.
@@ -104,6 +113,7 @@ Para testes automáticos com a janela atrás das outras e sem roubar o foco, abr
 - Área da equipa: `Core/Supabase.cs` (entrar, renovar a sessão, pedidos), `Core/EquipaApi.cs` (ler e gravar), `Core/Calendario.cs` (datas em hora de Lisboa), `Core/Cofre.cs` (sessão e cópia cifradas). Os ecrãs estão em `MainWindow.Conta.cs` (entrar e sair), `MainWindow.ContaPagina.cs` (A minha conta) e `MainWindow.Equipa.cs` (calendário, tarefas, avisos, Esta semana, trazer o cronograma, com `Core/Cronograma.cs`).
 - Empresa: `MainWindow.Empresa.cs` (documentos privados) e `Core/DocumentosPrivados.cs` (procurar na pasta escolhida, por nome, sem os documentos pessoais).
 - Documentos na apresentação: `MainWindow.Apresentacao.cs` (a conversa com a página) e `Core/DocumentosApresentacao.cs` (que ficheiros se podem mostrar, e só à apresentação). Os botões e a janela estão em `documentacao/apresentacao/index.html` (lista `DOCS`).
+- Arranque: `Ui/Arranque.cs` (ecrã de carregamento, com as imagens de `arranque/`, feitas pelo `arranque/gerar.ps1`), `Core/DadosHub.cs` (lê os ficheiros noutra linha de execução) e `Core/Pc.cs` (sabe se o PC é fraco). A ordem é: primeiro o ecrã, depois a conta e os programas instalados, e só no fim o leitor.
 - `Ui/`: o cursor em pontinho (cursor verdadeiro do Windows, sem atraso) e as animações. As animações são curtas (150–250 ms) e só de entrada, nada em ciclo. Desligam-se se o Windows tiver as animações desligadas.
 - `DocViewer.cs`: o leitor (WebView2). As ligações dos documentos só abrem ficheiros do repositório (e os PDF da pasta privada escolhida). Nunca abrem pastas de rede nem programas. As páginas da internet abrem no browser.
 - `EmbeddedAssemblies.cs`: as DLLs do WebView2 vão dentro do `.exe`. O `WebView2Loader.dll` e os dados do visualizador ficam em `%LOCALAPPDATA%\PrimeTech Hub`, nunca na pasta do repositório.

@@ -12,6 +12,7 @@
     <AssemblyName>PrimeTech Hub</AssemblyName>
     <RootNamespace>PrimeTechHub</RootNamespace>
     <ApplicationIcon>icone.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
     <Version>1.0.0</Version>
@@ -33,6 +34,8 @@
     <Reference Include="System.Windows.Forms" />
     <Resource Include="icone.ico" />
     <Resource Include="logo.png" />
+    <!-- Ecrã de carregamento (Ui/Arranque.cs), um por escala do ecrã. -->
+    <Resource Include="arranque\*.png" />
   </ItemGroup>
 
   <ItemGroup>

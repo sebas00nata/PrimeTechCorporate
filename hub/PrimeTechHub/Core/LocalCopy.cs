@@ -85,6 +85,38 @@ namespace PrimeTechHub.Core
             catch (UnauthorizedAccessException) { }
         }
 
+        /// <summary>
+        /// Copia tudo e vai dizendo quantos bytes já passaram (no máximo 4 vezes por segundo, e no fim).
+        /// Se não chegar nada durante <paramref name="limiteParado"/>, desiste com uma IOException.
+        /// </summary>
+        public static async Task CopiarAsync(Stream origem, Stream destino, Action<long> aoAvancar, TimeSpan limiteParado)
+        {
+            var buffer = new byte[81920];
+            long total = 0;
+            var relogio = System.Diagnostics.Stopwatch.StartNew();
+            while (true)
+            {
+                var ler = origem.ReadAsync(buffer, 0, buffer.Length, System.Threading.CancellationToken.None);
+                int n;
+                using (var cancelar = new System.Threading.CancellationTokenSource())
+                {
+                    if (await Task.WhenAny(ler, Task.Delay(limiteParado, cancelar.Token)).ConfigureAwait(false) != ler)
+                    {
+                        // A leitura abandonada ainda pode falhar quando a ligação se fechar: o erro dela já não interessa.
+                        _ = ler.ContinueWith(t => t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                        throw new IOException("A internet deixou de responder a meio do descarregamento.");
+                    }
+                    cancelar.Cancel();
+                    n = await ler.ConfigureAwait(false);
+                }
+                if (n == 0) break;
+                await destino.WriteAsync(buffer, 0, n).ConfigureAwait(false);
+                total += n;
+                if (relogio.ElapsedMilliseconds >= 250) { aoAvancar?.Invoke(total); relogio.Restart(); }
+            }
+            aoAvancar?.Invoke(total);
+        }
+
         /// <summary>Descarrega o ramo e troca a cópia antiga pela nova. Mudanças feitas na cópia antiga perdem-se.</summary>
         public static async Task DownloadAsync(string repositorio, string ramo, IProgress<string> progress)
         {
@@ -102,8 +134,10 @@ namespace PrimeTechHub.Core
                 using (var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
                 {
                     resp.EnsureSuccessStatusCode();
+                    using (var origem = await resp.Content.ReadAsStreamAsync().ConfigureAwait(false))
                     using (var fs = File.Create(zip))
-                        await resp.Content.CopyToAsync(fs).ConfigureAwait(false);
+                        await CopiarAsync(origem, fs, n => progress?.Report("A descarregar os projetos do GitHub… " +
+                            (n / 1048576.0).ToString("0.0", CultureInfo.GetCultureInfo("pt-PT")) + " MB"), TimeSpan.FromSeconds(60)).ConfigureAwait(false);
                 }
             }
 

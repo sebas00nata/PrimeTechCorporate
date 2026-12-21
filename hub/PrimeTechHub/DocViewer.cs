@@ -20,6 +20,7 @@ namespace PrimeTechHub
         private WebView2 _web;
         private Task _preparing;
         private bool _isMarkdown;
+        private int _pedido; // conta os documentos pedidos: só o mais recente se mostra
 
         /// <summary>O documento mudou por uma ligação (outro .md): título e caminho novos.</summary>
         public event Action<string, string> DocumentoMudou;
@@ -48,16 +49,48 @@ namespace PrimeTechHub
             return _preparing;
         }
 
-        public async Task ShowAsync(string path, double zoomMarkdown)
+        /// <param name="esconder">Só mostrar a página quando estiver pronta (até lá vê-se o que está por trás do leitor).</param>
+        public async Task ShowAsync(string path, double zoomMarkdown, bool esconder = false)
         {
-            await PrepareAsync();
-            _isMarkdown = Path.GetExtension(path).Equals(".md", StringComparison.OrdinalIgnoreCase);
-            _web.ZoomFactor = _isMarkdown ? zoomMarkdown : 1.0;
-            if (_isMarkdown)
-                _web.CoreWebView2.Navigate(new Uri(MarkdownFile(path)).AbsoluteUri);
-            else
-                _web.CoreWebView2.Navigate(new Uri(path).AbsoluteUri);
-            _web.Focus();
+            int vez = ++_pedido;
+            if (esconder) _host.Visibility = System.Windows.Visibility.Hidden;
+            try
+            {
+                await PrepareAsync();
+                if (vez != _pedido) return; // entretanto fechou-se ou abriu-se outro
+                _isMarkdown = Path.GetExtension(path).Equals(".md", StringComparison.OrdinalIgnoreCase);
+                var ficheiro = _isMarkdown ? await Task.Run(() => MarkdownFile(path)) : path;
+                if (vez != _pedido) return;
+                _web.ZoomFactor = _isMarkdown ? zoomMarkdown : 1.0;
+                var pronta = esconder ? PaginaPronta() : null;
+                _web.CoreWebView2.Navigate(new Uri(ficheiro).AbsoluteUri);
+                // Uma página muito pesada mostra-se ao fim de 8 s, mesmo incompleta.
+                if (pronta != null) await Task.WhenAny(pronta, Task.Delay(8000));
+            }
+            finally
+            {
+                if (vez == _pedido) _host.Visibility = System.Windows.Visibility.Visible;
+            }
+            if (vez == _pedido) _web.Focus();
+        }
+
+        /// <summary>Acaba quando a próxima página (sem contar a vazia) tiver o texto no sítio, ou não se conseguir abrir.</summary>
+        private Task PaginaPronta()
+        {
+            var core = _web.CoreWebView2;
+            var fim = new TaskCompletionSource<bool>();
+            void Acabou()
+            {
+                if (core.Source == "about:blank") return;
+                core.DOMContentLoaded -= AoLer;
+                core.NavigationCompleted -= AoCompletar;
+                fim.TrySetResult(true);
+            }
+            void AoLer(object s, CoreWebView2DOMContentLoadedEventArgs e) => Acabou();
+            void AoCompletar(object s, CoreWebView2NavigationCompletedEventArgs e) => Acabou();
+            core.DOMContentLoaded += AoLer;
+            core.NavigationCompleted += AoCompletar; // PDF e imagens
+            return fim.Task;
         }
 
         public void SetZoom(double z)
@@ -86,6 +119,7 @@ namespace PrimeTechHub
         /// <summary>Para vídeos/sons e liberta a página ao voltar à lista.</summary>
         public void Clear()
         {
+            _pedido++;
             if (_web?.CoreWebView2 != null) _web.CoreWebView2.Navigate("about:blank");
         }
 

@@ -12,7 +12,8 @@ namespace PrimeTechHub.Core
     {
         private const string WebView2ClientKey = @"Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
 
-        public static ToolState Detect()
+        /// <param name="comVisualStudio">Procurar também o Visual Studio (abre outro programa, por isso só quando é preciso).</param>
+        public static ToolState Detect(bool comVisualStudio)
         {
             var code = FindVsCode();
             return new ToolState
@@ -21,7 +22,7 @@ namespace PrimeTechHub.Core
                 FiveServer = HasFiveServer(),
                 Git = HasGit(),
                 WebView2 = HasWebView2(),
-                VisualStudio = FindVisualStudio(),
+                VisualStudio = comVisualStudio ? FindVisualStudio() : null,
                 Winget = HasWinget(),
             };
         }
