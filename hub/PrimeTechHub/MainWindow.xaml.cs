@@ -212,16 +212,21 @@ namespace PrimeTechHub
         private void MoverTraco(bool animar)
         {
             var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true);
+            FundoEscolhido.Visibility = Traco.Visibility = rb == null ? Visibility.Collapsed : Visibility.Visible; // na página da conta não há nenhum escolhido
             if (rb == null || rb.ActualHeight <= 0 || !rb.IsVisible) return;
-            double y = rb.TransformToAncestor(Separadores).Transform(new Point(0, 0)).Y + 12;
+            double topo = rb.TransformToAncestor(Separadores).Transform(new Point(0, 0)).Y;
+            double y = topo + 12;
             double h = Math.Max(8, rb.ActualHeight - 24);
             if (animar)
             {
+                Anim.Para(FundoY, TranslateTransform.YProperty, topo, 260);
                 Anim.Para(TracoY, TranslateTransform.YProperty, y, 240);
                 Anim.Para(Traco, HeightProperty, h, 240);
             }
             else
             {
+                FundoY.BeginAnimation(TranslateTransform.YProperty, null);
+                FundoY.Y = topo;
                 TracoY.BeginAnimation(TranslateTransform.YProperty, null);
                 Traco.BeginAnimation(HeightProperty, null);
                 TracoY.Y = y;
@@ -284,7 +289,7 @@ namespace PrimeTechHub
         private void Janela_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
-            if (Sobreposicao.Visibility == Visibility.Visible)
+            if (_painelAberto)
             {
                 if (e.Key == Key.Escape) { if (!_aGuardar) FecharPainel(); e.Handled = true; }
                 return;
@@ -329,18 +334,15 @@ namespace PrimeTechHub
             }
             catch (InvalidOperationException ex)
             {
-                Mensagem(ex.Message, MessageBoxImage.Information);
+                Mensagem(ex.Message);
             }
             catch (Win32Exception ex)
             {
                 Mensagem("Não foi possível abrir \"" + p.Nome + "\":\n" + ex.Message +
                          (a.Kind == ActionKind.Shell ? "\n\nTalvez falte o programa para este tipo de ficheiro (por exemplo, o draw.io)." : ""),
-                         MessageBoxImage.Warning);
+                         TipoNota.Aviso);
             }
         }
-
-        private void Mensagem(string texto, MessageBoxImage icone = MessageBoxImage.Information) =>
-            MessageBox.Show(this, texto, "PrimeTech Hub", MessageBoxButton.OK, icone);
 
         // ---------- Leitor ----------
 
@@ -408,13 +410,13 @@ namespace PrimeTechHub
         private async void Imprimir_Click(object sender, RoutedEventArgs e)
         {
             try { await _viewer.PrintAsync(); }
-            catch (Exception ex) { Mensagem("Não foi possível imprimir: " + ex.Message, MessageBoxImage.Warning); }
+            catch (Exception ex) { Mensagem("Não foi possível imprimir: " + ex.Message, TipoNota.Aviso); }
         }
 
         private void OpenOutside(string path)
         {
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-            catch (Win32Exception ex) { Mensagem(ex.Message, MessageBoxImage.Warning); }
+            catch (Win32Exception ex) { Mensagem(ex.Message, TipoNota.Aviso); }
         }
 
         // ---------- Janela ----------
@@ -452,7 +454,7 @@ namespace PrimeTechHub
                     // Era uma atualização: a cópia antiga continua lá, por isso volta-se à lista.
                     Estado.Visibility = Visibility.Collapsed;
                     Rolagem.Visibility = Visibility.Visible;
-                    Mensagem("Não foi possível atualizar a cópia. " + motivo, MessageBoxImage.Warning);
+                    Mensagem("Não foi possível atualizar a cópia. " + motivo, TipoNota.Aviso);
                     return false;
                 }
 
@@ -475,11 +477,9 @@ namespace PrimeTechHub
 
         private async void Atualizar_Click(object sender, RoutedEventArgs e)
         {
-            var r = MessageBox.Show(this,
+            if (!await Perguntar("Atualizar a cópia?",
                 "Vai descarregar outra vez os projetos do GitHub (ramo " + _catalog.Ramo + ").\n\n" +
-                "O que mudou na cópia local deste PC perde-se. Feche primeiro o VS Code se tiver lá algum projeto aberto.\n\nContinuar?",
-                "Atualizar cópia", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (r != MessageBoxResult.Yes) return;
+                "O que mudou na cópia local deste PC perde-se. Fecha primeiro o VS Code se tiver lá algum projeto aberto.", "Atualizar")) return;
             if (await DownloadAsync()) LoadCatalog();
         }
 
@@ -527,11 +527,9 @@ namespace PrimeTechHub
                 return;
             }
 
-            var r = MessageBox.Show(this,
+            if (!await Perguntar("Instalar o que falta?",
                 "Vai instalar: " + string.Join(", ", falta.Select(m => m.Nome)) + ".\n\n" +
-                "Abre-se uma janela preta com a instalação (pode pedir autorização do Windows). Quando acabar, o Hub verifica outra vez.\n\nContinuar?",
-                "Instalar o que falta", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (r != MessageBoxResult.Yes) return;
+                "Abre-se uma janela preta com a instalação (pode pedir autorização do Windows). Quando acabar, o Hub verifica outra vez.", "Instalar")) return;
 
             var script = Path.Combine(Path.GetTempPath(), "primetech-hub-instalar.cmd");
             File.WriteAllText(script, Setup.BuildScript(falta, _tools.VsCode), new UTF8Encoding(false));
@@ -545,7 +543,7 @@ namespace PrimeTechHub
             }
             catch (Win32Exception ex)
             {
-                Mensagem(ex.Message, MessageBoxImage.Warning);
+                Mensagem(ex.Message, TipoNota.Aviso);
             }
             finally
             {

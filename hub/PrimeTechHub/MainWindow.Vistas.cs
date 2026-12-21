@@ -113,7 +113,7 @@ namespace PrimeTechHub
             }
             var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             if (etiqueta != null) textos.Children.Add(Etiqueta(etiqueta));
-            var t = Texto(titulo, 34, "Texto", FontWeights.SemiBold, true);
+            var t = Texto(titulo, 40, "Texto", FontWeights.SemiBold, true);
             t.Foreground = Brushes.White;
             t.Margin = new Thickness(0, etiqueta != null ? 4 : 0, 0, 0);
             textos.Children.Add(t);
@@ -121,7 +121,7 @@ namespace PrimeTechHub
             sp.Children.Add(linha);
             if (!string.IsNullOrEmpty(frase))
             {
-                var f = Texto(frase, 17, "TextoSuave");
+                var f = Texto(frase, 16, "TextoSuave");
                 f.Margin = new Thickness(0, 12, 0, 0);
                 f.MaxWidth = 820;
                 f.HorizontalAlignment = HorizontalAlignment.Left;
@@ -140,7 +140,7 @@ namespace PrimeTechHub
                 DockPanel.SetDock(d, Dock.Right);
                 dp.Children.Add(d);
             }
-            var tt = Texto(t, 21, "Texto", FontWeights.SemiBold, true);
+            var tt = Texto(t, 22, "Texto", FontWeights.SemiBold, true);
             tt.Foreground = Brushes.White;
             dp.Children.Add(tt);
             return dp;
@@ -181,7 +181,7 @@ namespace PrimeTechHub
                 Background = fundo,
                 BorderBrush = contorno,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(padding),
                 Child = conteudo,
             };
@@ -259,8 +259,8 @@ namespace PrimeTechHub
                 IsEnabled = existe || a.Kind == ActionKind.Browser,
                 ToolTip = DicaDaAcao(a),
             };
-            if (grande) { b.FontSize = 15; b.Padding = new Thickness(22, 12, 22, 12); }
-            else { b.Padding = new Thickness(14, 8, 14, 8); b.FontSize = 13.5; }
+            if (grande) { b.FontSize = 14; b.Padding = new Thickness(22, 12, 22, 12); }
+            else { b.Padding = new Thickness(14, 8, 14, 8); b.FontSize = 13; }
             System.Windows.Automation.AutomationProperties.SetName(b, a.Rotulo + " · " + p.Nome);
             // O botão marca o clique como tratado, por isso não abre também a ficha do cartão por baixo.
             b.Click += async (s, e) => { e.Handled = true; await RunAsync(p, a); };
@@ -297,10 +297,10 @@ namespace PrimeTechHub
             grid.Children.Add(topo);
 
             var meio = new StackPanel();
-            var nome = Texto(p.Nome, 19, "Texto", FontWeights.SemiBold, true);
+            var nome = Texto(p.Nome, 18, "Texto", FontWeights.SemiBold, true);
             nome.Foreground = Brushes.White;
             meio.Children.Add(nome);
-            var desc = Texto(p.Descricao, 14.5, "TextoSuave");
+            var desc = Texto(p.Descricao, 14, "TextoSuave");
             desc.Margin = new Thickness(0, 6, 0, 0);
             meio.Children.Add(desc);
             if (!existe)
@@ -341,7 +341,7 @@ namespace PrimeTechHub
             // Boas-vindas
             var ola = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             ola.Children.Add(Etiqueta("Bem-vindo ao PrimeTech Hub"));
-            var titulo = Texto("O BussTrack, num só sítio", 44, "Texto", FontWeights.SemiBold, true);
+            var titulo = Texto("O BussTrack, num só sítio", 40, "Texto", FontWeights.SemiBold, true);
             titulo.Foreground = Brushes.White;
             titulo.Margin = new Thickness(0, 8, 0, 0);
             ola.Children.Add(titulo);
@@ -415,7 +415,7 @@ namespace PrimeTechHub
             t.Foreground = Brushes.White;
             t.Margin = new Thickness(0, 22, 0, 6);
             sp.Children.Add(t);
-            sp.Children.Add(Texto(texto, 15, "TextoSuave"));
+            sp.Children.Add(Texto(texto, 14, "TextoSuave"));
             var card = CartaoInterativo(sp, acao, titulo, 26);
             card.MinHeight = 200;
             return card;
@@ -428,7 +428,7 @@ namespace PrimeTechHub
                 Background = Res("Cartao"),
                 BorderBrush = Res("Linha"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(26, 24, 26, 18),
             };
             var sp = new StackPanel();
@@ -477,13 +477,13 @@ namespace PrimeTechHub
             var sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 36, 0) };
             var bola = new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = Res(cor), VerticalAlignment = VerticalAlignment.Center };
             sp.Children.Add(bola);
-            var num = Texto(n.ToString(), 26, "Texto", FontWeights.SemiBold, true);
+            var num = Texto(n.ToString(), 28, "Texto", FontWeights.SemiBold, true);
             num.Foreground = Brushes.White;
             if (_animarNumeros) Anim.Contar(num, n);
             num.Margin = new Thickness(10, 0, 8, 0);
             num.VerticalAlignment = VerticalAlignment.Center;
             sp.Children.Add(num);
-            var r = Texto(rotulo, 15, "TextoSuave");
+            var r = Texto(rotulo, 14, "TextoSuave");
             r.VerticalAlignment = VerticalAlignment.Center;
             sp.Children.Add(r);
             return sp;
@@ -502,9 +502,9 @@ namespace PrimeTechHub
             };
             g.Children.Add(bola);
             var sp = new StackPanel();
-            var parte = Texto(l.Parte, 15, "Texto", FontWeights.SemiBold);
+            var parte = Texto(l.Parte, 14, "Texto", FontWeights.SemiBold);
             sp.Children.Add(parte);
-            var sub = Texto(l.Estado + (string.IsNullOrEmpty(l.Notas) ? "" : " · " + l.Notas), 13.5, "TextoSuave");
+            var sub = Texto(l.Estado + (string.IsNullOrEmpty(l.Notas) ? "" : " · " + l.Notas), 13, "TextoSuave");
             sub.Margin = new Thickness(0, 2, 0, 0);
             sp.Children.Add(sub);
             Grid.SetColumn(sp, 1);
@@ -549,7 +549,7 @@ namespace PrimeTechHub
             vic.ClearValue(IconeVetor.ForegroundProperty); // herda a cor do botão
             vic.Margin = new Thickness(0, 0, 10, 0);
             vsp.Children.Add(vic);
-            vsp.Children.Add(new TextBlock { Text = _separador == Conta ? "Voltar à minha conta" : "Voltar a " + onde, FontSize = 14.5 });
+            vsp.Children.Add(new TextBlock { Text = _separador == Conta ? "Voltar à minha conta" : "Voltar a " + onde, FontSize = 14 });
             voltar.Content = vsp;
             voltar.ToolTip = "Voltar (Esc)";
             voltar.Click += (s, e) => FecharFicha();
@@ -642,7 +642,7 @@ namespace PrimeTechHub
                 Background = Res("Cartao"),
                 BorderBrush = Res("Linha"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(26, 22, 26, 10),
                 VerticalAlignment = VerticalAlignment.Top,
             };
@@ -698,10 +698,10 @@ namespace PrimeTechHub
         private FrameworkElement CartaoTermo(GlossaryTerm t)
         {
             var sp = new StackPanel();
-            var nome = Texto(t.Termo, 19, "Texto", FontWeights.SemiBold, true);
+            var nome = Texto(t.Termo, 18, "Texto", FontWeights.SemiBold, true);
             nome.Foreground = Brushes.White;
             sp.Children.Add(nome);
-            var e = Texto(t.Explicacao, 15.5, "Texto");
+            var e = Texto(t.Explicacao, 16, "Texto");
             e.Margin = new Thickness(0, 8, 0, 0);
             e.LineHeight = 24;
             e.Foreground = new SolidColorBrush(Color.FromRgb(0xC9, 0xD4, 0xE6));
@@ -718,7 +718,7 @@ namespace PrimeTechHub
                 Background = Res("Cartao"),
                 BorderBrush = Res("Linha"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(22, 18, 22, 20),
                 Margin = new Thickness(8),
                 Child = sp,
@@ -738,7 +738,7 @@ namespace PrimeTechHub
             if (projetos.Count == 0 && termos.Count == 0)
             {
                 var vazio = new StackPanel { Margin = new Thickness(0, 20, 0, 0) };
-                vazio.Children.Add(Texto("Não encontrei nada.", 20, "Texto", FontWeights.SemiBold));
+                vazio.Children.Add(Texto("Não encontrei nada.", 18, "Texto", FontWeights.SemiBold));
                 var dica = Texto("Experimenta outra palavra, por exemplo «horários», «site» ou «apresentação». Para voltar, carrega em Esc.", 16, "TextoSuave");
                 dica.Margin = new Thickness(0, 8, 0, 0);
                 vazio.Children.Add(dica);

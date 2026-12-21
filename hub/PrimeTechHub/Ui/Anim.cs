@@ -11,20 +11,23 @@ namespace PrimeTechHub.Ui
     /// </summary>
     internal static class Anim
     {
-        public static bool Ligadas => SystemParameters.ClientAreaAnimation;
+        /// <summary>As animações do Windows (Definições > Acessibilidade > Efeitos visuais). A variável serve para testar sem mexer no Windows.</summary>
+        public static bool Ligadas => SystemParameters.ClientAreaAnimation && !SemAnimacoes;
+
+        private static readonly bool SemAnimacoes = Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEM_ANIMACOES") == "1";
 
         private static readonly IEasingFunction Suave = Freeze(new CubicEase { EasingMode = EasingMode.EaseOut });
 
         private static IEasingFunction Freeze(CubicEase e) { e.Freeze(); return e; }
 
-        /// <summary>Aparece a subir um pouco (opacidade 0→1, 10 px→0).</summary>
-        public static void Entrar(UIElement el, int atrasoMs = 0, double dy = 10, int ms = 220)
+        /// <summary>Aparece a deslizar um pouco até ao seu lugar (opacidade 0→1). <paramref name="dx"/> e <paramref name="dy"/>: de onde vem.</summary>
+        public static void Entrar(UIElement el, int atrasoMs = 0, double dy = 10, int ms = 220, double dx = 0)
         {
-            if (!Ligadas) { el.Opacity = 1; return; }
+            if (!Ligadas) { el.BeginAnimation(UIElement.OpacityProperty, null); el.Opacity = 1; return; }
             // Os cartões já têm o seu TranslateTransform (sobem com o rato): usa esse, para não lhes tirar o efeito.
             var proprio = el.RenderTransform as TranslateTransform;
             bool reutiliza = proprio != null && !proprio.IsFrozen;
-            var t = reutiliza ? proprio : new TranslateTransform(0, dy);
+            var t = reutiliza ? proprio : new TranslateTransform(dx, dy);
             if (!reutiliza) el.RenderTransform = t;
             el.Opacity = 0;
             var begin = TimeSpan.FromMilliseconds(atrasoMs);
@@ -38,6 +41,21 @@ namespace PrimeTechHub.Ui
             if (!reutiliza) move.Completed += (s, e) => { el.RenderTransform = Transform.Identity; };
             el.BeginAnimation(UIElement.OpacityProperty, fade);
             t.BeginAnimation(TranslateTransform.YProperty, move);
+            if (dx != 0) t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, 0, dur) { BeginTime = begin, EasingFunction = Suave });
+        }
+
+        /// <summary>Some a deslizar um pouco; no fim corre <paramref name="depois"/>. Sem animações, corre logo.</summary>
+        public static void Sair(UIElement el, double dx, double dy, int ms, Action depois)
+        {
+            if (!Ligadas) { depois(); return; }
+            var t = new TranslateTransform();
+            el.RenderTransform = t;
+            var dur = new Duration(TimeSpan.FromMilliseconds(ms));
+            var fade = new DoubleAnimation(0, dur) { EasingFunction = Suave };
+            fade.Completed += (s, e) => depois();
+            el.BeginAnimation(UIElement.OpacityProperty, fade);
+            if (dx != 0) t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, dur) { EasingFunction = Suave });
+            if (dy != 0) t.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(dy, dur) { EasingFunction = Suave });
         }
 
         /// <summary>Anima uma propriedade double até um valor.</summary>

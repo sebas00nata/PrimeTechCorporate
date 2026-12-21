@@ -115,7 +115,7 @@ namespace PrimeTechHub
                 Background = FaixaMarca(),
                 BorderBrush = Res("LinhaForte"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(18),
+                CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(34, 30, 34, 30),
             };
             var g = new Grid();
@@ -128,7 +128,7 @@ namespace PrimeTechHub
             circulo.Children.Add(new TextBlock
             {
                 Text = new Membro { Nome = nome }.Iniciais,
-                FontSize = 32,
+                FontSize = 28,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = Brushes.White,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -138,13 +138,13 @@ namespace PrimeTechHub
 
             var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             textos.Children.Add(Etiqueta("A minha conta"));
-            var t = Texto(string.IsNullOrEmpty(nome) ? "Conta" : nome, 32, "Texto", FontWeights.SemiBold, true);
+            var t = Texto(string.IsNullOrEmpty(nome) ? "Conta" : nome, 28, "Texto", FontWeights.SemiBold, true);
             t.Foreground = Brushes.White;
             t.Margin = new Thickness(0, 4, 0, 0);
             textos.Children.Add(t);
             if (!string.IsNullOrEmpty(_quem?.Email))
             {
-                var mail = Texto(_quem.Email, 15, "TextoSuave");
+                var mail = Texto(_quem.Email, 14, "TextoSuave");
                 mail.Margin = new Thickness(0, 2, 0, 0);
                 textos.Children.Add(mail);
             }
@@ -194,7 +194,7 @@ namespace PrimeTechHub
             num.Foreground = cor != null ? Res(cor) : Brushes.White;
             num.Margin = new Thickness(0, 14, 0, 0);
             sp.Children.Add(num);
-            var r = Texto(rotulo, 15, "TextoSuave");
+            var r = Texto(rotulo, 14, "TextoSuave");
             sp.Children.Add(r);
             num.Text = n.ToString();
             if (_animarNumeros) Anim.Contar(num, n);
@@ -205,7 +205,7 @@ namespace PrimeTechHub
 
         private TextBlock Vazio(string texto)
         {
-            var t = Texto(texto, 15, "TextoSuave");
+            var t = Texto(texto, 14, "TextoSuave");
             t.Margin = new Thickness(2, 0, 0, 4);
             return t;
         }
@@ -226,7 +226,7 @@ namespace PrimeTechHub
                 Background = Res("Cartao"),
                 BorderBrush = Res("Linha"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(26, 8, 26, 8),
             };
             var sp = new StackPanel();

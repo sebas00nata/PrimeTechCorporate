@@ -103,7 +103,7 @@ namespace PrimeTechHub
             var partes = new StackPanel { Orientation = Orientation.Horizontal };
             foreach (var (id, nome) in new[] { ("calendario", "Calendário"), ("tarefas", "Tarefas" + (porAcabar > 0 ? " · " + porAcabar : "")), ("avisos", "Avisos" + (Dados.Avisos.Count > 0 ? " · " + Dados.Avisos.Count : "")) })
             {
-                var p = new ToggleButton { Style = (Style)FindResource("Pastilha"), Content = nome, IsChecked = _equipaParte == id, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(18, 9, 18, 9) };
+                var p = new ToggleButton { Style = (Style)FindResource("Pastilha"), Tag = "aba", Content = nome, IsChecked = _equipaParte == id, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(18, 9, 18, 9) };
                 // Checked (e não Click): também funciona com leitores de ecrã, que só alternam o botão.
                 p.Checked += (s, e) => { if (_equipaParte == id) return; _equipaParte = id; Dispatcher.BeginInvoke(new Action(() => Mostrar(animar: false))); };
                 p.Unchecked += (s, e) => { if (_equipaParte == id) p.IsChecked = true; };
@@ -143,7 +143,7 @@ namespace PrimeTechHub
                 Background = FaixaMarca(),
                 BorderBrush = Res("LinhaForte"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(18),
+                CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(30, 26, 30, 26),
                 Margin = new Thickness(0, 0, 0, 26),
                 Child = g,
@@ -279,7 +279,7 @@ namespace PrimeTechHub
                 Background = Res(doMes ? "Cartao" : "Fundo"),
                 BorderBrush = contorno,
                 BorderThickness = new Thickness(escolhido ? 2 : 1),
-                CornerRadius = new CornerRadius(10),
+                CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(8, 6, 8, 6),
                 Margin = new Thickness(3),
                 MinHeight = 112,
@@ -348,13 +348,13 @@ namespace PrimeTechHub
             if (_diaEscolhido.HasValue)
             {
                 var dia = _diaEscolhido.Value;
-                var t = Texto(Maiuscula(dia.ToString("dddd, d 'de' MMMM", Pt)), 19, "Texto", FontWeights.SemiBold, true);
+                var t = Texto(Maiuscula(dia.ToString("dddd, d 'de' MMMM", Pt)), 18, "Texto", FontWeights.SemiBold, true);
                 t.Foreground = Brushes.White;
                 sp.Children.Add(t);
                 var eventos = Calendario.DoDia(Dados.Eventos, dia);
                 if (eventos.Count == 0)
                 {
-                    var nada = Texto("Nada marcado neste dia.", 15, "TextoSuave");
+                    var nada = Texto("Nada marcado neste dia.", 14, "TextoSuave");
                     nada.Margin = new Thickness(0, 10, 0, 0);
                     sp.Children.Add(nada);
                 }
@@ -367,13 +367,13 @@ namespace PrimeTechHub
             }
             else
             {
-                var t = Texto("Próximos", 19, "Texto", FontWeights.SemiBold, true);
+                var t = Texto("Próximos", 18, "Texto", FontWeights.SemiBold, true);
                 t.Foreground = Brushes.White;
                 sp.Children.Add(t);
                 var prox = Calendario.Proximos(Dados.Eventos, AgoraUtc, 6);
                 if (prox.Count == 0)
                 {
-                    var nada = Texto("Nada marcado. Carrega num dia para ver ou marcar.", 15, "TextoSuave");
+                    var nada = Texto("Nada marcado. Carrega num dia para ver ou marcar.", 14, "TextoSuave");
                     nada.Margin = new Thickness(0, 10, 0, 0);
                     sp.Children.Add(nada);
                 }
@@ -402,7 +402,7 @@ namespace PrimeTechHub
                 var quem = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
                 foreach (var id in ev.Participantes)
                 {
-                    var i = Iniciais(Dados.NomeDe(id) ?? "?", 24, 10);
+                    var i = Iniciais(Dados.NomeDe(id) ?? "?", 26, 12);
                     ((FrameworkElement)i).Margin = new Thickness(0, 0, 4, 0);
                     quem.Children.Add(i);
                 }
@@ -427,7 +427,7 @@ namespace PrimeTechHub
             var quem = new HashSet<Guid>(novo ? (_quem != null ? new[] { _quem.UserId } : new Guid[0]) : ev.Participantes);
 
             var sp = new StackPanel();
-            var titulo = Texto(novo ? "Marcar" : "Editar", 26, "Texto", FontWeights.SemiBold, true);
+            var titulo = Texto(novo ? "Marcar" : "Editar", 28, "Texto", FontWeights.SemiBold, true);
             titulo.Foreground = Brushes.White;
             sp.Children.Add(titulo);
 
@@ -479,9 +479,8 @@ namespace PrimeTechHub
             var caixaNotas = NotasCaixa(ev?.Notas);
             sp.Children.Add(caixaNotas);
 
-            var erro = Texto("", 14, "Aviso");
+            var erro = new LinhaErro(Res("Erro"));
             erro.Margin = new Thickness(0, 14, 0, 0);
-            erro.Visibility = Visibility.Collapsed;
             sp.Children.Add(erro);
 
             var guardar = new Button { Style = (Style)FindResource("BotaoPrincipal"), Content = novo ? "Marcar" : "Guardar" };
@@ -498,7 +497,7 @@ namespace PrimeTechHub
 
             guardar.Click += async (s, e) =>
             {
-                if (string.IsNullOrWhiteSpace(caixaTitulo.Text)) { MostrarErro(erro, "Escreve o que é (por exemplo, \"Reunião dos slides\")."); caixaTitulo.Focus(); return; }
+                if (string.IsNullOrWhiteSpace(caixaTitulo.Text)) { MostrarErro(erro, "Escreve o que é (por exemplo, \"Reunião dos slides\").", caixaTitulo); caixaTitulo.Focus(); return; }
                 var e2 = new EquipaEvento
                 {
                     Id = ev?.Id ?? 0,
@@ -554,9 +553,9 @@ namespace PrimeTechHub
         }
 
         /// <summary>Botão "Apagar" que pede uma segunda confirmação no próprio botão.</summary>
-        private Button BotaoApagar(TextBlock erro, Func<Task> apagar)
+        private Button BotaoApagar(LinhaErro erro, Func<Task> apagar)
         {
-            var b = new Button { Style = (Style)FindResource("BotaoTexto"), Content = "Apagar", Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71)) };
+            var b = new Button { Style = (Style)FindResource("BotaoTexto"), Content = "Apagar", Foreground = Res("Erro") };
             bool confirmar = false;
             b.Click += async (s, e) =>
             {
@@ -584,7 +583,7 @@ namespace PrimeTechHub
         }
 
         /// <summary>Manda a mudança ao servidor e lê tudo de novo. Mostra os erros no painel.</summary>
-        private async Task<bool> MudarAsync(Func<Task> acao, TextBlock erro)
+        private async Task<bool> MudarAsync(Func<Task> acao, LinhaErro erro)
         {
             if (!PodeMudar)
             {
@@ -615,7 +614,7 @@ namespace PrimeTechHub
                         TratarErroConta(e);
                         break;
                     default:
-                        if (erro != null) MostrarErro(erro, e.Message); else Mensagem(e.Message, MessageBoxImage.Warning);
+                        if (erro != null) MostrarErro(erro, e.Message); else Mensagem(e.Message, TipoNota.Aviso);
                         break;
                 }
                 return false;
@@ -653,7 +652,7 @@ namespace PrimeTechHub
             foreach (var m in membros)
             {
                 var item = new StackPanel { Orientation = Orientation.Horizontal };
-                item.Children.Add(Iniciais(m.Nome, 22, 9));
+                item.Children.Add(Iniciais(m.Nome, 24, 12));
                 item.Children.Add(new TextBlock { Text = m.Nome, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
                 var b = new ToggleButton { Style = (Style)FindResource("Pastilha"), Content = item, IsChecked = escolhidos.Contains(m.Id), Padding = new Thickness(8, 6, 14, 6) };
                 var id = m.Id;
@@ -668,7 +667,7 @@ namespace PrimeTechHub
         private FrameworkElement Passo(Func<string> texto, Action menos, Action mais, string nome)
         {
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
-            var valor = Texto(texto(), 17, "Texto", FontWeights.SemiBold);
+            var valor = Texto(texto(), 16, "Texto", FontWeights.SemiBold);
             valor.MinWidth = 90;
             valor.TextAlignment = TextAlignment.Center;
             valor.VerticalAlignment = VerticalAlignment.Center;
@@ -731,7 +730,7 @@ namespace PrimeTechHub
                     DockPanel.SetDock(nova, Dock.Right);
                     topo.Children.Add(nova);
                 }
-                var t = Texto(nome + "  " + tarefas.Count, 17, "Texto", FontWeights.SemiBold, true);
+                var t = Texto(nome + "  " + tarefas.Count, 16, "Texto", FontWeights.SemiBold, true);
                 t.Foreground = Brushes.White;
                 t.VerticalAlignment = VerticalAlignment.Center;
                 topo.Children.Add(t);
@@ -749,7 +748,7 @@ namespace PrimeTechHub
                     Background = Res("FundoAlto"),
                     BorderBrush = Res("Linha"),
                     BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(14),
+                    CornerRadius = new CornerRadius(12),
                     Padding = new Thickness(12),
                     Margin = new Thickness(8),
                     MinHeight = 320,
@@ -769,7 +768,7 @@ namespace PrimeTechHub
                 Background = FaixaMarca(),
                 BorderBrush = Res("LinhaForte"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(22, 18, 22, 18),
                 Margin = new Thickness(0, 0, 0, 18),
             };
@@ -782,7 +781,7 @@ namespace PrimeTechHub
             g.Children.Add(q);
 
             var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            var t = Texto("O cronograma da PAP ainda não está no quadro", 17, "Texto", FontWeights.SemiBold, true);
+            var t = Texto("O cronograma da PAP ainda não está no quadro", 16, "Texto", FontWeights.SemiBold, true);
             t.Foreground = Brushes.White;
             textos.Children.Add(t);
             textos.Children.Add(Texto(ResumoPlano(plano) + " de janeiro a abril de 2027, com quem faz o quê e os prazos.", 14, "TextoSuave"));
@@ -819,7 +818,7 @@ namespace PrimeTechHub
             sp.Children.Add(titulo);
             var frase = Texto("Vai criar " + ResumoPlano(plano).ToLower(Pt) + ", com a tua conta. Cada tarefa fica com o prazo do cronograma " +
                               "e com quem a faz, quando essa pessoa tem conta CEO; os nomes ficam sempre nas notas. " +
-                              "O que já está no quadro não se repete.", 15, "TextoSuave");
+                              "O que já está no quadro não se repete.", 14, "TextoSuave");
             frase.Margin = new Thickness(0, 10, 0, 0);
             frase.LineHeight = 23;
             sp.Children.Add(frase);
@@ -836,9 +835,8 @@ namespace PrimeTechHub
             progresso.Margin = new Thickness(0, 14, 0, 0);
             progresso.Visibility = Visibility.Collapsed;
             sp.Children.Add(progresso);
-            var erro = Texto("", 14, "Aviso");
+            var erro = new LinhaErro(Res("Erro"));
             erro.Margin = new Thickness(0, 10, 0, 0);
-            erro.Visibility = Visibility.Collapsed;
             sp.Children.Add(erro);
 
             var trazer = new Button { Style = (Style)FindResource("BotaoPrincipal"), Content = "Trazer", IsDefault = true };
@@ -910,7 +908,7 @@ namespace PrimeTechHub
         private FrameworkElement CartaoTarefa(EquipaTarefa t)
         {
             var sp = new StackPanel();
-            var titulo = Texto(t.Titulo, 15, "Texto", FontWeights.SemiBold);
+            var titulo = Texto(t.Titulo, 14, "Texto", FontWeights.SemiBold);
             if (t.Estado == EstadoTarefa.Feito) titulo.Foreground = Res("TextoSuave");
             sp.Children.Add(titulo);
 
@@ -925,7 +923,7 @@ namespace PrimeTechHub
             var info = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             if (t.Responsavel.HasValue)
             {
-                var i = Iniciais(Dados.NomeDe(t.Responsavel) ?? "?", 24, 10);
+                var i = Iniciais(Dados.NomeDe(t.Responsavel) ?? "?", 26, 12);
                 info.Children.Add(i);
             }
             if (t.Prazo.HasValue)
@@ -973,7 +971,7 @@ namespace PrimeTechHub
             var prazo = t?.Prazo ?? HojeLisboa.AddDays(7);
 
             var sp = new StackPanel();
-            var titulo = Texto(nova ? "Nova tarefa" : "Editar tarefa", 26, "Texto", FontWeights.SemiBold, true);
+            var titulo = Texto(nova ? "Nova tarefa" : "Editar tarefa", 28, "Texto", FontWeights.SemiBold, true);
             titulo.Foreground = Brushes.White;
             sp.Children.Add(titulo);
 
@@ -992,7 +990,7 @@ namespace PrimeTechHub
                     if (!r.HasValue) return new TextBlock { Text = "Ninguém" };
                     var item = new StackPanel { Orientation = Orientation.Horizontal };
                     var nome = Dados.NomeDe(r);
-                    item.Children.Add(Iniciais(nome, 22, 9));
+                    item.Children.Add(Iniciais(nome, 24, 12));
                     item.Children.Add(new TextBlock { Text = nome, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
                     return item;
                 }));
@@ -1015,9 +1013,8 @@ namespace PrimeTechHub
             var caixaNotas = NotasCaixa(t?.Notas);
             sp.Children.Add(caixaNotas);
 
-            var erro = Texto("", 14, "Aviso");
+            var erro = new LinhaErro(Res("Erro"));
             erro.Margin = new Thickness(0, 14, 0, 0);
-            erro.Visibility = Visibility.Collapsed;
             sp.Children.Add(erro);
 
             var guardar = new Button { Style = (Style)FindResource("BotaoPrincipal"), Content = nova ? "Criar tarefa" : "Guardar" };
@@ -1034,7 +1031,7 @@ namespace PrimeTechHub
 
             guardar.Click += async (s, e) =>
             {
-                if (string.IsNullOrWhiteSpace(caixaTitulo.Text)) { MostrarErro(erro, "Escreve o que é preciso fazer."); caixaTitulo.Focus(); return; }
+                if (string.IsNullOrWhiteSpace(caixaTitulo.Text)) { MostrarErro(erro, "Escreve o que é preciso fazer.", caixaTitulo); caixaTitulo.Focus(); return; }
                 var t2 = new EquipaTarefa
                 {
                     Id = t?.Id ?? 0,
@@ -1090,12 +1087,12 @@ namespace PrimeTechHub
             root.Children.Add(new Border
             {
                 Background = Res("Cartao"), BorderBrush = Res("Linha"), BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14), Padding = new Thickness(18), Child = escrever,
+                CornerRadius = new CornerRadius(12), Padding = new Thickness(18), Child = escrever,
             });
 
             if (Dados.Avisos.Count == 0)
             {
-                var nada = Texto("Ainda não há avisos. Escreve o primeiro: por exemplo, \"A reunião de quinta passou para as 15h\".", 15, "TextoSuave");
+                var nada = Texto("Ainda não há avisos. Escreve o primeiro: por exemplo, \"A reunião de quinta passou para as 15h\".", 14, "TextoSuave");
                 nada.Margin = new Thickness(4, 20, 0, 0);
                 root.Children.Add(nada);
             }
@@ -1116,7 +1113,7 @@ namespace PrimeTechHub
             apagar.VerticalAlignment = VerticalAlignment.Top;
             DockPanel.SetDock(apagar, Dock.Right);
             dp.Children.Add(apagar);
-            var i = Iniciais(nome, 36, 13);
+            var i = Iniciais(nome, 36, 14);
             ((FrameworkElement)i).VerticalAlignment = VerticalAlignment.Top;
             DockPanel.SetDock(i, Dock.Left);
             dp.Children.Add(i);
@@ -1127,14 +1124,14 @@ namespace PrimeTechHub
             quando.ToolTip = Lisboa.DeUtc(a.CriadoEmUtc).ToString("dd/MM/yyyy HH:mm");
             cab.Children.Add(quando);
             textos.Children.Add(cab);
-            var t = Texto(a.Texto, 15, "Texto");
+            var t = Texto(a.Texto, 14, "Texto");
             t.Margin = new Thickness(0, 4, 0, 0);
             textos.Children.Add(t);
             dp.Children.Add(textos);
             return new Border
             {
                 Background = Res("Cartao"), BorderBrush = Res("Linha"), BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14), Padding = new Thickness(18, 14, 10, 14), Margin = new Thickness(0, 12, 0, 0), Child = dp,
+                CornerRadius = new CornerRadius(12), Padding = new Thickness(18, 14, 10, 14), Margin = new Thickness(0, 12, 0, 0), Child = dp,
             };
         }
 
@@ -1151,13 +1148,13 @@ namespace PrimeTechHub
             var c1 = new StackPanel();
             if (dias.HasValue)
             {
-                var n = Texto(dias.Value == 0 ? "É hoje!" : dias.Value.ToString(), dias.Value == 0 ? 34 : 44, "Verde", FontWeights.SemiBold, true);
+                var n = Texto(dias.Value == 0 ? "É hoje!" : dias.Value.ToString(), dias.Value == 0 ? 28 : 40, "Verde", FontWeights.SemiBold, true);
                 c1.Children.Add(n);
-                c1.Children.Add(Texto(dias.Value == 0 ? "Boa sorte na apresentação da PAP." : dias.Value == 1 ? "dia para a apresentação da PAP" : "dias para a apresentação da PAP", 15, "TextoSuave"));
+                c1.Children.Add(Texto(dias.Value == 0 ? "Boa sorte na apresentação da PAP." : dias.Value == 1 ? "dia para a apresentação da PAP" : "dias para a apresentação da PAP", 14, "TextoSuave"));
             }
             else
             {
-                c1.Children.Add(Texto("Apresentação", 20, "Texto", FontWeights.SemiBold, true));
+                c1.Children.Add(Texto("Apresentação", 18, "Texto", FontWeights.SemiBold, true));
                 var t = Texto("Ainda não está marcada. Marca-a no calendário da Equipa, com o tipo \"Apresentação\".", 14, "TextoSuave");
                 t.Margin = new Thickness(0, 6, 0, 0);
                 c1.Children.Add(t);
@@ -1166,7 +1163,7 @@ namespace PrimeTechHub
 
             // Próximos eventos
             var c2 = new StackPanel();
-            c2.Children.Add(Texto("A seguir", 17, "Texto", FontWeights.SemiBold, true));
+            c2.Children.Add(Texto("A seguir", 16, "Texto", FontWeights.SemiBold, true));
             var prox = Calendario.Proximos(Dados.Eventos, AgoraUtc, 3);
             if (prox.Count == 0) c2.Children.Add(Margem(Texto("Nada marcado para os próximos dias.", 14, "TextoSuave"), 8));
             foreach (var ev in prox)
@@ -1174,7 +1171,7 @@ namespace PrimeTechHub
                 var l = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
                 l.Children.Add(new Border { Width = 10, Height = 10, CornerRadius = new CornerRadius(5), Background = CorTipo(ev.Tipo), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 5, 10, 0) });
                 var tx = new StackPanel();
-                tx.Children.Add(Texto(ev.Titulo, 15, "Texto", FontWeights.SemiBold));
+                tx.Children.Add(Texto(ev.Titulo, 14, "Texto", FontWeights.SemiBold));
                 tx.Children.Add(Texto(Maiuscula(Lisboa.DeUtc(ev.InicioUtc).ToString("ddd, d MMM", Pt)) + " · " + Horas(ev), 13, "TextoSuave"));
                 l.Children.Add(tx);
                 c2.Children.Add(l);
@@ -1183,7 +1180,7 @@ namespace PrimeTechHub
 
             // Tarefas a acabar
             var c3 = new StackPanel();
-            c3.Children.Add(Texto("Tarefas a acabar", 17, "Texto", FontWeights.SemiBold, true));
+            c3.Children.Add(Texto("Tarefas a acabar", 16, "Texto", FontWeights.SemiBold, true));
             var tarefas = Calendario.AAcabar(Dados.Tarefas, AgoraUtc);
             if (tarefas.Count == 0) c3.Children.Add(Margem(Texto("Nenhuma tarefa com prazo perto.", 14, "TextoSuave"), 8));
             foreach (var t in tarefas.Take(4))
@@ -1195,7 +1192,7 @@ namespace PrimeTechHub
                 prazo.VerticalAlignment = VerticalAlignment.Center;
                 DockPanel.SetDock(prazo, Dock.Right);
                 l.Children.Add(prazo);
-                var nome = Texto(t.Titulo, 15, "Texto");
+                var nome = Texto(t.Titulo, 14, "Texto");
                 nome.TextTrimming = TextTrimming.CharacterEllipsis;
                 nome.TextWrapping = TextWrapping.NoWrap;
                 nome.Margin = new Thickness(0, 0, 10, 0);

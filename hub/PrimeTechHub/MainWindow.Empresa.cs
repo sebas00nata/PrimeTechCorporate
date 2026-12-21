@@ -151,13 +151,13 @@ namespace PrimeTechHub
             grid.Children.Add(topo);
 
             var meio = new StackPanel();
-            var nome = Texto(d.Titulo, 19, "Texto", FontWeights.SemiBold, true);
+            var nome = Texto(d.Titulo, 18, "Texto", FontWeights.SemiBold, true);
             nome.Foreground = Brushes.White;
             meio.Children.Add(nome);
-            var desc = Texto(d.Descricao, 14.5, "TextoSuave");
+            var desc = Texto(d.Descricao, 14, "TextoSuave");
             desc.Margin = new Thickness(0, 6, 0, 0);
             meio.Children.Add(desc);
-            var tipo = Texto(TipoLegivel(d), 12.5, "Destaque");
+            var tipo = Texto(TipoLegivel(d), 13, "Destaque");
             tipo.Margin = new Thickness(0, 10, 0, 0);
             meio.Children.Add(tipo);
             Grid.SetRow(meio, 1);
@@ -212,7 +212,7 @@ namespace PrimeTechHub
                 Background = Res("Cartao"),
                 BorderBrush = Res("Linha"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(26, 24, 26, 24),
             };
             var g = new Grid();
@@ -223,10 +223,10 @@ namespace PrimeTechHub
             q.Margin = new Thickness(0, 0, 20, 0);
             g.Children.Add(q);
             var sp = new StackPanel();
-            var t = Texto(titulo, 19, "Texto", FontWeights.SemiBold, true);
+            var t = Texto(titulo, 18, "Texto", FontWeights.SemiBold, true);
             t.Foreground = Brushes.White;
             sp.Children.Add(t);
-            var f = Texto(texto, 15, "TextoSuave");
+            var f = Texto(texto, 14, "TextoSuave");
             f.Margin = new Thickness(0, 8, 0, 0);
             f.MaxWidth = 760;
             f.HorizontalAlignment = HorizontalAlignment.Left;

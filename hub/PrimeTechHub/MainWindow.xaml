@@ -46,6 +46,12 @@
                 <!-- Funcionalidades, de cima para baixo, com a marca azul que desliza -->
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <Grid>
+                        <!-- O fundo e a marca do item escolhido: um só de cada, que deslizam para o novo. -->
+                        <Border x:Name="FundoEscolhido" Height="46" VerticalAlignment="Top" CornerRadius="8" Background="{StaticResource DestaqueFundo}" IsHitTestVisible="False">
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="FundoY" />
+                            </Border.RenderTransform>
+                        </Border>
                         <StackPanel x:Name="Separadores">
                                 <RadioButton Style="{StaticResource Separador}" Tag="inicio" AutomationProperties.Name="Início" Checked="Separador_Checked" IsChecked="True">
                                     <StackPanel Orientation="Horizontal">
@@ -129,7 +135,7 @@
                                         </LinearGradientBrush>
                                     </Ellipse.Fill>
                                 </Ellipse>
-                                <TextBlock x:Name="ContaIniciais" FontSize="11" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ContaIniciais" FontSize="12" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <ui:IconeVetor x:Name="ContaIcone" Nome="user" Tamanho="20" />
                             </Grid>
                             <TextBlock x:Name="ContaTexto" Text="Entrar" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="170" />
@@ -163,11 +169,11 @@
                         <Button Style="{StaticResource BotaoTexto}" Click="Voltar_Click" ToolTip="Voltar (Esc)" AutomationProperties.Name="Voltar" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
                                 <ui:IconeVetor Nome="arrow-left" Tamanho="18" Margin="0,0,10,0" />
-                                <TextBlock Text="Voltar" FontSize="15" />
+                                <TextBlock Text="Voltar" FontSize="14" />
                             </StackPanel>
                         </Button>
                         <Border Width="1" Height="24" Background="{StaticResource Linha}" Margin="14,0,16,0" />
-                        <TextBlock x:Name="DocTitulo" FontFamily="{StaticResource Titulos}" FontSize="17" FontWeight="SemiBold" Foreground="White"
+                        <TextBlock x:Name="DocTitulo" FontFamily="{StaticResource Titulos}" FontSize="16" FontWeight="SemiBold" Foreground="White"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <StackPanel x:Name="LeitorFerramentas" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
@@ -276,9 +282,9 @@
             <Grid x:Name="Estado" Grid.Row="1" Grid.RowSpan="2" Background="{StaticResource Fundo}" Visibility="Collapsed">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
                     <ui:IconeVetor Nome="download" Tamanho="40" Foreground="{StaticResource Destaque}" />
-                    <TextBlock x:Name="EstadoTitulo" FontFamily="{StaticResource Titulos}" FontSize="26" FontWeight="SemiBold" Foreground="White"
+                    <TextBlock x:Name="EstadoTitulo" FontFamily="{StaticResource Titulos}" FontSize="28" FontWeight="SemiBold" Foreground="White"
                                HorizontalAlignment="Center" Margin="0,18,0,8" TextAlignment="Center" TextWrapping="Wrap" />
-                    <TextBlock x:Name="EstadoTexto" FontSize="15" Foreground="{StaticResource TextoSuave}" TextAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock x:Name="EstadoTexto" FontSize="14" Foreground="{StaticResource TextoSuave}" TextAlignment="Center" TextWrapping="Wrap" />
                     <Button x:Name="TentarBotao" Style="{StaticResource BotaoPrincipal}" Content="Tentar outra vez" HorizontalAlignment="Center"
                             Margin="0,24,0,0" Click="Tentar_Click" Visibility="Collapsed" />
                 </StackPanel>
@@ -286,14 +292,19 @@
         </Grid>
 
         <!-- ===== Painéis por cima (entrar, marcar evento, tarefa, confirmar): o conteúdo põe-se no código ===== -->
-        <Grid x:Name="Sobreposicao" Grid.ColumnSpan="2" Background="#B3060A14" Visibility="Collapsed"
+        <Grid x:Name="Sobreposicao" Grid.ColumnSpan="2" Background="#B3060A14" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Contained"
               MouseLeftButtonDown="Sobreposicao_MouseLeftButtonDown">
-            <Border x:Name="PainelCaixa" Background="{StaticResource FundoAlto}" BorderBrush="{StaticResource LinhaForte}" BorderThickness="1"
-                    CornerRadius="16" Padding="32,28" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.5" Color="Black" />
-                </Border.Effect>
-            </Border>
+            <!-- A sombra são três contornos já desenhados: um desfoque a sério custava 134 ms por imagem neste desenho por software. -->
+            <Grid x:Name="PainelGrupo" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40">
+                <Border Margin="-18,-12,-18,-24" CornerRadius="34" Background="#14000000" />
+                <Border Margin="-10,-6,-10,-15" CornerRadius="26" Background="#1C000000" />
+                <Border Margin="-4,-2,-4,-7" CornerRadius="20" Background="#28000000" />
+                <Border x:Name="PainelCaixa" Background="{StaticResource FundoAlto}" BorderBrush="{StaticResource LinhaForte}" BorderThickness="1"
+                        CornerRadius="16" Padding="32,28" Width="520" />
+            </Grid>
         </Grid>
+
+        <!-- ===== Notas (mensagens curtas), no canto de baixo: ver MainWindow.Notas.cs ===== -->
+        <StackPanel x:Name="Notas" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="420" MaxWidth="420" Margin="24" />
     </Grid>
 </Window>
