@@ -120,7 +120,7 @@ namespace PrimeTechHub
                     Mensagem(e.Message);
                     break;
                 default:
-                    Mensagem(e.Message, MessageBoxImage.Warning);
+                    Mensagem(e.Message, TipoNota.Aviso);
                     break;
             }
         }
@@ -148,7 +148,7 @@ namespace PrimeTechHub
         private void SairParaSemConta()
         {
             _aGuardar = false;
-            if (Sobreposicao.Visibility == Visibility.Visible) FecharPainel();
+            if (_painelAberto) FecharPainel();
             _conta = EstadoConta.SemConta;
             _equipa = null;
             _quem = null;
@@ -185,7 +185,7 @@ namespace PrimeTechHub
             AjustarCabecalho();
             MoverTraco(false);
             // Volta a desenhar o Início ("Esta semana") ou a Equipa, sem mexer na procura nem nas fichas.
-            if (!_aProcurar && _ficha == null && (_separador == "inicio" || _separador == "equipa" || _separador == Conta)) RedesenharMantendoPosicao();
+            if (!_aProcurar && _ficha == null && (_separador == "inicio" || _separador == "equipa" || _separador == Conta)) RedesenharComCalma();
         }
 
         private async void SemInternetTentar_Click(object sender, RoutedEventArgs e) => await LigarAsync();
@@ -203,10 +203,10 @@ namespace PrimeTechHub
         private void AbrirPainelEntrar()
         {
             var sp = new StackPanel();
-            var titulo = Texto("Entrar", 26, "Texto", FontWeights.SemiBold, true);
+            var titulo = Texto("Entrar", 28, "Texto", FontWeights.SemiBold, true);
             titulo.Foreground = Brushes.White;
             sp.Children.Add(titulo);
-            var frase = Texto("Usa a conta do site ou da app BussTrack. Só as contas CEO têm a área da equipa.", 15, "TextoSuave");
+            var frase = Texto("Usa a conta do site ou da app BussTrack. Só as contas CEO têm a área da equipa.", 14, "TextoSuave");
             frase.Margin = new Thickness(0, 8, 0, 22);
             sp.Children.Add(frase);
 
@@ -219,9 +219,8 @@ namespace PrimeTechHub
             sp.Children.Add(Rotulo("Palavra-passe", 16));
             sp.Children.Add(pass);
 
-            var erro = Texto("", 14, "Aviso");
+            var erro = new LinhaErro(Res("Erro"));
             erro.Margin = new Thickness(0, 14, 0, 0);
-            erro.Visibility = Visibility.Collapsed;
             sp.Children.Add(erro);
 
             var entrar = new Button { Style = (Style)FindResource("BotaoPrincipal"), Content = "Entrar", IsDefault = true };
@@ -233,7 +232,9 @@ namespace PrimeTechHub
                 erro.Visibility = Visibility.Collapsed;
                 if (string.IsNullOrWhiteSpace(email.Text) || pass.Password.Length == 0)
                 {
-                    MostrarErro(erro, "Escreve o email e a palavra-passe.");
+                    Control falta = string.IsNullOrWhiteSpace(email.Text) ? (Control)email : pass;
+                    MostrarErro(erro, "Escreve o email e a palavra-passe.", falta);
+                    falta.Focus();
                     return;
                 }
                 entrar.IsEnabled = cancelar.IsEnabled = false;
@@ -256,11 +257,22 @@ namespace PrimeTechHub
             if (IsActive) email.Focus(); // (numa janela inativa, pôr o foco trazia-a para a frente)
         }
 
-        private void MostrarErro(TextBlock t, string texto)
+        /// <summary>Mostra o erro no painel; a <paramref name="caixa"/> com o problema fica marcada até se escrever nela.</summary>
+        private void MostrarErro(LinhaErro linha, string texto, Control caixa = null)
         {
-            t.Text = texto;
-            t.Visibility = Visibility.Visible;
-            Anim.Entrar(t, 0, 4, 160);
+            linha.Mostrar(texto);
+            if (caixa == null) return;
+            Reage.SetErro(caixa, true);
+            System.Windows.Automation.AutomationProperties.SetHelpText(caixa, texto);
+            void Limpar()
+            {
+                if (!Reage.GetErro(caixa)) return;
+                Reage.SetErro(caixa, false);
+                caixa.ClearValue(System.Windows.Automation.AutomationProperties.HelpTextProperty);
+                if (linha.Text == texto) linha.Visibility = Visibility.Collapsed;
+            }
+            if (caixa is TextBox tb) tb.TextChanged += (s, e) => Limpar();
+            else if (caixa is PasswordBox pb) pb.PasswordChanged += (s, e) => Limpar();
         }
 
         /// <summary>Entra; recusa (e não guarda nada) se a conta não for CEO.</summary>
@@ -300,8 +312,18 @@ namespace PrimeTechHub
 
         // ---------- Painel por cima ----------
 
-        private void AbrirPainel(UIElement conteudo, double largura = 520, bool fechaFora = false)
+        private bool _painelAberto;
+        private Action _aoFecharPainel;
+        private IInputElement _focoAntesDoPainel;
+
+        /// <summary>Abre o painel. Corre <paramref name="aoFechar"/> quando fechar, seja como for; <paramref name="primeiro"/> recebe o teclado.</summary>
+        private void AbrirPainel(UIElement conteudo, double largura = 520, bool fechaFora = false, Action aoFechar = null, UIElement primeiro = null)
         {
+            var anterior = _aoFecharPainel;
+            _aoFecharPainel = aoFechar;
+            anterior?.Invoke(); // um painel por cima de outro: o de trás conta como fechado
+            if (!_painelAberto) _focoAntesDoPainel = Keyboard.FocusedElement;
+            _painelAberto = true;
             _painelFechaFora = fechaFora;
             PainelCaixa.Width = Math.Min(largura, Math.Max(320, ActualWidth - 80));
             PainelCaixa.Child = new ScrollViewer
@@ -315,15 +337,35 @@ namespace PrimeTechHub
             // O leitor (WebView2) desenha-se por cima de tudo o que é WPF: esconde-se enquanto o painel está aberto.
             if (LeitorAberto) DocHost.Visibility = Visibility.Hidden;
             Sobreposicao.Visibility = Visibility.Visible;
-            Anim.Entrar(PainelCaixa, 0, 12, 200);
+            Sobreposicao.IsHitTestVisible = true;
+            Anim.Entrar(PainelGrupo, 0, 16, 220);
+            // O teclado passa para dentro do painel (o Tab não sai de lá: ver TabNavigation em MainWindow.xaml).
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!_painelAberto || !IsActive || PainelCaixa.IsKeyboardFocusWithin) return;
+                if (primeiro == null || !primeiro.Focus()) PainelCaixa.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+            }), System.Windows.Threading.DispatcherPriority.Input);
         }
 
         private void FecharPainel()
         {
-            Sobreposicao.Visibility = Visibility.Collapsed;
-            PainelCaixa.Child = null;
-            DocHost.Visibility = Visibility.Visible;
-            Focus();
+            if (!_painelAberto) return;
+            _painelAberto = false;
+            var aoFechar = _aoFecharPainel;
+            _aoFecharPainel = null;
+            Sobreposicao.IsHitTestVisible = false;
+            // O teclado volta ao que estava escolhido antes, se ainda existir na página.
+            if (_focoAntesDoPainel is UIElement antes && antes.IsVisible && PresentationSource.FromVisual(antes) != null) antes.Focus();
+            else Focus();
+            _focoAntesDoPainel = null;
+            Anim.Sair(PainelGrupo, 0, 8, 110, () =>
+            {
+                if (_painelAberto) return; // entretanto abriu-se outro
+                Sobreposicao.Visibility = Visibility.Collapsed;
+                PainelCaixa.Child = null;
+                DocHost.Visibility = Visibility.Visible;
+            });
+            aoFechar?.Invoke();
         }
 
         private void Sobreposicao_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -335,12 +377,12 @@ namespace PrimeTechHub
         private void Confirmar(string pergunta, string textoSim, Func<Task> sim)
         {
             var sp = new StackPanel();
-            var t = Texto(pergunta, 19, "Texto", FontWeights.SemiBold, true);
+            var t = Texto(pergunta, 18, "Texto", FontWeights.SemiBold, true);
             t.Foreground = Brushes.White;
             sp.Children.Add(t);
             sp.Children.Add(Texto("Não dá para desfazer.", 14, "TextoSuave"));
             var ok = new Button { Style = (Style)FindResource("BotaoPrincipal"), Content = textoSim };
-            var nao = new Button { Style = (Style)FindResource("BotaoSecundario"), Content = "Cancelar", IsCancel = true };
+            var nao = new Button { Style = (Style)FindResource("BotaoSecundario"), Content = "Cancelar" };
             ok.Click += async (s, e) =>
             {
                 ok.IsEnabled = nao.IsEnabled = false;
@@ -349,7 +391,7 @@ namespace PrimeTechHub
             };
             nao.Click += (s, e) => FecharPainel();
             sp.Children.Add(Botoes(ok, nao));
-            AbrirPainel(sp, 440, fechaFora: true);
+            AbrirPainel(sp, 440, fechaFora: true, primeiro: nao);
         }
 
         // ---------- Peças dos painéis ----------
@@ -395,7 +437,7 @@ namespace PrimeTechHub
         {
             // Larguras em unidades do WPF (um ecrã de 1920 a 125 % dá 1536).
             double w = ActualWidth;
-            double lateral = _ecraInteiro ? 0 : w >= 1300 ? 264 : 224;
+            double lateral = _ecraInteiro ? 0 : w >= 1300 ? 264 : 232;
             ColunaLateral.Width = new GridLength(lateral);
             // Na barra do leitor, com pouco espaço ficam só os ícones (o nome aparece ao passar o rato).
             var textos = w - lateral >= 1060 ? Visibility.Visible : Visibility.Collapsed;

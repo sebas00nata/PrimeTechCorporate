@@ -40,6 +40,7 @@ namespace PrimeTechHub
         private Project _ficha;
         private bool _aProcurar;
         private bool _tracoPendente;
+        private double _tracoEm = -1;
         private bool _ecraInteiro;
 
         /// <param name="leitura">A leitura dos ficheiros que a App já começou.</param>
@@ -78,6 +79,7 @@ namespace PrimeTechHub
                 Width = SystemParameters.PrimaryScreenWidth; Height = SystemParameters.PrimaryScreenHeight;
                 SourceInitialized += (s, e) => SetWindowPos(new System.Windows.Interop.WindowInteropHelper(this).Handle,
                     new IntPtr(1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); // HWND_BOTTOM, sem mexer, sem ativar
+                LigarMedidor();
                 return;
             }
             // Ecrã inteiro sempre: se o Windows tentar pôr a janela "normal", volta a maximizar.
@@ -105,12 +107,19 @@ namespace PrimeTechHub
                 dados = await Task.Run(() => DadosHub.Ler(_repo.Root));
             }
 
-            MostrarDados(dados);
-            Medidor.Marca("inicio_construido");
-            // Primeiro o ecrã, depois o resto: só se continua com o Início já desenhado.
-            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
-            Medidor.Marca("inicio_visivel");
-            Arranque.Fechar();
+            try
+            {
+                MostrarDados(dados);
+                Medidor.Marca("inicio_construido");
+                // Primeiro o ecrã, depois o resto: só se continua com o Início já desenhado.
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+                Medidor.Marca("inicio_visivel");
+            }
+            finally
+            {
+                Arranque.Fechar();
+                ComecarEntrada(); // senão a camada do arranque ficava por cima do Hub
+            }
 
             // A conta (se havia sessão guardada) liga-se em paralelo; até lá o Hub funciona como sem conta.
             _ = RestaurarSessaoAsync();
@@ -186,9 +195,17 @@ namespace PrimeTechHub
         // ---------- Navegação ----------
 
         /// <summary>Mostra a vista certa para o estado atual (procura, ficha ou separador), com uma entrada suave.</summary>
-        private void Mostrar(bool animar = true)
+        private void Mostrar(bool animar = true, int sentido = 1)
         {
             if (_catalog == null) return;
+            // O que estava a meio (um cartão a crescer, um redesenho à espera) acaba aqui: conta sempre a última vista pedida.
+            _acabarVoo?.Invoke();
+            _redesenhoPendente?.Stop();
+            _redesenhoPendente = null;
+            _cartoes.Clear();
+            _faixaFicha = null;
+            _linha = null;
+            _entradaAte = DateTime.MinValue;
             _animarNumeros = animar; // ao redesenhar (por exemplo, quando a equipa acaba de ler) os números não voltam a contar
             FrameworkElement vista;
             if (_aProcurar) vista = VistaProcura(Procura.Text);
@@ -202,13 +219,16 @@ namespace PrimeTechHub
             Vista.Child = vista;
             Migalhas.Text = OndeEstou();
             Rolagem.ScrollToTop();
-            if (animar) Anim.Entrar(vista, 0, 12, 240);
+            if (EntradaPorCima) return; // no arranque, a vista entra quando o «P» acabar (ver MainWindow.Entrada.cs)
+            if (animar) EntrarPagina(vista, sentido);
+            AndarLinha(animar, 300);
         }
 
         private void Separador_Checked(object sender, RoutedEventArgs e)
         {
             if (!(sender is RadioButton rb) || !IsLoaded) return;
             if (LeitorAberto) CloseDoc(); // a barra lateral está sempre à vista: mudar de funcionalidade fecha o documento
+            int sentido = Navegacao.Sentido(Separadores.Children.OfType<RadioButton>().Select(r => (string)r.Tag).ToList(), _separador, (string)rb.Tag);
             _separador = (string)rb.Tag;
             _ficha = null;
             MarcarConta();
@@ -218,7 +238,7 @@ namespace PrimeTechHub
             _tracoPendente = true;
             Dispatcher.BeginInvoke(new Action(() => { _tracoPendente = false; MoverTraco(true); }),
                 System.Windows.Threading.DispatcherPriority.Loaded);
-            Mostrar();
+            Mostrar(sentido: sentido);
             // A Equipa lê-se sempre que se abre (mostra logo o que já havia e atualiza a seguir).
             if (_separador == "equipa" && _conta == EstadoConta.ComConta) _ = LerEquipaAsync();
         }
@@ -236,16 +256,23 @@ namespace PrimeTechHub
         private void MoverTraco(bool animar)
         {
             var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true);
+            FundoEscolhido.Visibility = Traco.Visibility = rb == null ? Visibility.Collapsed : Visibility.Visible; // na página da conta não há nenhum escolhido
             if (rb == null || rb.ActualHeight <= 0 || !rb.IsVisible) return;
-            double y = rb.TransformToAncestor(Separadores).Transform(new Point(0, 0)).Y + 12;
+            double topo = rb.TransformToAncestor(Separadores).Transform(new Point(0, 0)).Y;
+            if (!animar && topo == _tracoEm) return; // já lá está, ou vai a caminho: não corta a animação
+            _tracoEm = topo;
+            double y = topo + 12;
             double h = Math.Max(8, rb.ActualHeight - 24);
             if (animar)
             {
+                Anim.Para(FundoY, TranslateTransform.YProperty, topo, 260);
                 Anim.Para(TracoY, TranslateTransform.YProperty, y, 240);
                 Anim.Para(Traco, HeightProperty, h, 240);
             }
             else
             {
+                FundoY.BeginAnimation(TranslateTransform.YProperty, null);
+                FundoY.Y = topo;
                 TracoY.BeginAnimation(TranslateTransform.YProperty, null);
                 Traco.BeginAnimation(HeightProperty, null);
                 TracoY.Y = y;
@@ -266,20 +293,6 @@ namespace PrimeTechHub
             if (tag == Conta) return "A minha conta";
             var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => (string)r.Tag == tag);
             return rb != null ? System.Windows.Automation.AutomationProperties.GetName(rb) : tag;
-        }
-
-        private void AbrirFicha(Project p)
-        {
-            _ficha = p;
-            _aProcurar = false;
-            if (Procura.Text.Length > 0) Procura.Text = "";
-            Mostrar();
-        }
-
-        private void FecharFicha()
-        {
-            _ficha = null;
-            Mostrar();
         }
 
         private void Marca_Click(object sender, RoutedEventArgs e) => IrPara("inicio");
@@ -307,8 +320,9 @@ namespace PrimeTechHub
 
         private void Janela_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (EntradaPorCima) { SaltarEntrada(); e.Handled = true; return; }
             bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
-            if (Sobreposicao.Visibility == Visibility.Visible)
+            if (_painelAberto)
             {
                 if (e.Key == Key.Escape) { if (!_aGuardar) FecharPainel(); e.Handled = true; }
                 return;
@@ -357,18 +371,15 @@ namespace PrimeTechHub
             }
             catch (InvalidOperationException ex)
             {
-                Mensagem(ex.Message, MessageBoxImage.Information);
+                Mensagem(ex.Message);
             }
             catch (Win32Exception ex)
             {
                 Mensagem("Não foi possível abrir \"" + p.Nome + "\":\n" + ex.Message +
                          (a.Kind == ActionKind.Shell ? "\n\nTalvez falte o programa para este tipo de ficheiro (por exemplo, o draw.io)." : ""),
-                         MessageBoxImage.Warning);
+                         TipoNota.Aviso);
             }
         }
-
-        private void Mensagem(string texto, MessageBoxImage icone = MessageBoxImage.Information) =>
-            MessageBox.Show(this, texto, "PrimeTech Hub", MessageBoxButton.OK, icone);
 
         // ---------- Leitor ----------
 
@@ -463,13 +474,13 @@ namespace PrimeTechHub
         private async void Imprimir_Click(object sender, RoutedEventArgs e)
         {
             try { await _viewer.PrintAsync(); }
-            catch (Exception ex) { Mensagem("Não foi possível imprimir: " + ex.Message, MessageBoxImage.Warning); }
+            catch (Exception ex) { Mensagem("Não foi possível imprimir: " + ex.Message, TipoNota.Aviso); }
         }
 
         private void OpenOutside(string path)
         {
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-            catch (Win32Exception ex) { Mensagem(ex.Message, MessageBoxImage.Warning); }
+            catch (Win32Exception ex) { Mensagem(ex.Message, TipoNota.Aviso); }
         }
 
         // ---------- Janela ----------
@@ -481,6 +492,7 @@ namespace PrimeTechHub
 
         private async Task<bool> DownloadAsync()
         {
+            AcabarEntrada();
             var def = Catalog.LoadDefault();
             Rolagem.Visibility = Visibility.Collapsed;
             Estado.Visibility = Visibility.Visible;
@@ -507,7 +519,7 @@ namespace PrimeTechHub
                     // Era uma atualização: a cópia antiga continua lá, por isso volta-se à lista.
                     Estado.Visibility = Visibility.Collapsed;
                     Rolagem.Visibility = Visibility.Visible;
-                    Mensagem("Não foi possível atualizar a cópia. " + motivo, MessageBoxImage.Warning);
+                    Mensagem("Não foi possível atualizar a cópia. " + motivo, TipoNota.Aviso);
                     return false;
                 }
 
@@ -530,11 +542,9 @@ namespace PrimeTechHub
 
         private async void Atualizar_Click(object sender, RoutedEventArgs e)
         {
-            var r = MessageBox.Show(this,
+            if (!await Perguntar("Atualizar a cópia?",
                 "Vai descarregar outra vez os projetos do GitHub (ramo " + _catalog.Ramo + ").\n\n" +
-                "O que mudou na cópia local deste PC perde-se. Feche primeiro o VS Code se tiver lá algum projeto aberto.\n\nContinuar?",
-                "Atualizar cópia", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (r != MessageBoxResult.Yes) return;
+                "O que mudou na cópia local deste PC perde-se. Fecha primeiro o VS Code se tiver lá algum projeto aberto.", "Atualizar")) return;
             if (await DownloadAsync()) await LoadCatalogAsync();
         }
 
@@ -558,7 +568,7 @@ namespace PrimeTechHub
             _vsProcurado = comVs;
             UpdateFalta();
             // Do que se procura, só o Visual Studio muda os botões dos cartões, e só no modo programador.
-            if (_catalog != null && _settings.Programador && TemVs != tinhaVs) RedesenharMantendoPosicao();
+            if (_catalog != null && _settings.Programador && TemVs != tinhaVs) RedesenharComCalma();
         }
 
         private List<Missing> Falta() => Setup.Check(_tools, _repo?.Mode ?? HubMode.CopiaLocal, _settings.Programador);
@@ -591,11 +601,9 @@ namespace PrimeTechHub
                 return;
             }
 
-            var r = MessageBox.Show(this,
+            if (!await Perguntar("Instalar o que falta?",
                 "Vai instalar: " + string.Join(", ", falta.Select(m => m.Nome)) + ".\n\n" +
-                "Abre-se uma janela preta com a instalação (pode pedir autorização do Windows). Quando acabar, o Hub verifica outra vez.\n\nContinuar?",
-                "Instalar o que falta", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (r != MessageBoxResult.Yes) return;
+                "Abre-se uma janela preta com a instalação (pode pedir autorização do Windows). Quando acabar, o Hub verifica outra vez.", "Instalar")) return;
 
             var script = Path.Combine(Path.GetTempPath(), "primetech-hub-instalar.cmd");
             File.WriteAllText(script, Setup.BuildScript(falta, _tools.VsCode), new UTF8Encoding(false));
@@ -609,7 +617,7 @@ namespace PrimeTechHub
             }
             catch (Win32Exception ex)
             {
-                Mensagem(ex.Message, MessageBoxImage.Warning);
+                Mensagem(ex.Message, TipoNota.Aviso);
             }
             finally
             {

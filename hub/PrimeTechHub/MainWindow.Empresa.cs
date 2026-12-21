@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using PrimeTechHub.Core;
+using PrimeTechHub.Ui;
 
 namespace PrimeTechHub
 {
@@ -104,7 +105,6 @@ namespace PrimeTechHub
             var g = Grelha(Colunas(380));
             foreach (var d in docs) g.Children.Add(CartaoPrivado(d));
             sp.Children.Add(g);
-            Escalonar(g, 120);
 
             var rodape = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
             var mudar = new Button { Style = (Style)FindResource("BotaoTexto"), Content = "Mudar a pasta", Padding = new Thickness(8, 4, 8, 4) };
@@ -141,22 +141,22 @@ namespace PrimeTechHub
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             var topo = new DockPanel { Margin = new Thickness(0, 0, 0, 16) };
-            var cadeado = Icone("", 13, "TextoSuave");
+            var cadeado = Icone("lock", 18, "TextoSuave");
             cadeado.ToolTip = "Privado: só existe neste PC";
             DockPanel.SetDock(cadeado, Dock.Right);
             topo.Children.Add(cadeado);
             var folha = d.Extensao.StartsWith(".xl") || d.Extensao == ".ods";
-            topo.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { QuadradoIcone(folha ? "" : "") } });
+            topo.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { QuadradoIcone(folha ? "table" : "file-text") } });
             grid.Children.Add(topo);
 
             var meio = new StackPanel();
-            var nome = Texto(d.Titulo, 19, "Texto", FontWeights.SemiBold, true);
+            var nome = Texto(d.Titulo, 18, "Texto", FontWeights.SemiBold, true);
             nome.Foreground = Brushes.White;
             meio.Children.Add(nome);
-            var desc = Texto(d.Descricao, 14.5, "TextoSuave");
+            var desc = Texto(d.Descricao, 14, "TextoSuave");
             desc.Margin = new Thickness(0, 6, 0, 0);
             meio.Children.Add(desc);
-            var tipo = Texto(TipoLegivel(d), 12.5, "Destaque");
+            var tipo = Texto(TipoLegivel(d), 13, "Destaque");
             tipo.Margin = new Thickness(0, 10, 0, 0);
             meio.Children.Add(tipo);
             Grid.SetRow(meio, 1);
@@ -211,21 +211,21 @@ namespace PrimeTechHub
                 Background = Res("Cartao"),
                 BorderBrush = Res("Linha"),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(12),
                 Padding = new Thickness(26, 24, 26, 24),
             };
             var g = new Grid();
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var q = QuadradoIcone("", 48, 22);
+            var q = QuadradoIcone("lock", 48, 24);
             q.VerticalAlignment = VerticalAlignment.Top;
             q.Margin = new Thickness(0, 0, 20, 0);
             g.Children.Add(q);
             var sp = new StackPanel();
-            var t = Texto(titulo, 19, "Texto", FontWeights.SemiBold, true);
+            var t = Texto(titulo, 18, "Texto", FontWeights.SemiBold, true);
             t.Foreground = Brushes.White;
             sp.Children.Add(t);
-            var f = Texto(texto, 15, "TextoSuave");
+            var f = Texto(texto, 14, "TextoSuave");
             f.Margin = new Thickness(0, 8, 0, 0);
             f.MaxWidth = 760;
             f.HorizontalAlignment = HorizontalAlignment.Left;

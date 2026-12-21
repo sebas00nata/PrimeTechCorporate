@@ -11,20 +11,23 @@ namespace PrimeTechHub.Ui
     /// </summary>
     internal static class Anim
     {
-        public static bool Ligadas => SystemParameters.ClientAreaAnimation;
+        /// <summary>As animações do Windows (Definições > Acessibilidade > Efeitos visuais). A variável serve para testar sem mexer no Windows.</summary>
+        public static bool Ligadas => SystemParameters.ClientAreaAnimation && !SemAnimacoes;
+
+        private static readonly bool SemAnimacoes = Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEM_ANIMACOES") == "1";
 
         private static readonly IEasingFunction Suave = Freeze(new CubicEase { EasingMode = EasingMode.EaseOut });
 
         private static IEasingFunction Freeze(CubicEase e) { e.Freeze(); return e; }
 
-        /// <summary>Aparece a subir um pouco (opacidade 0→1, 10 px→0).</summary>
-        public static void Entrar(UIElement el, int atrasoMs = 0, double dy = 10, int ms = 220)
+        /// <summary>Aparece a deslizar um pouco até ao seu lugar (opacidade 0→1). <paramref name="dx"/> e <paramref name="dy"/>: de onde vem.</summary>
+        public static void Entrar(UIElement el, int atrasoMs = 0, double dy = 10, int ms = 220, double dx = 0)
         {
-            if (!Ligadas) { el.Opacity = 1; return; }
+            if (!Ligadas) { el.BeginAnimation(UIElement.OpacityProperty, null); el.Opacity = 1; return; }
             // Os cartões já têm o seu TranslateTransform (sobem com o rato): usa esse, para não lhes tirar o efeito.
             var proprio = el.RenderTransform as TranslateTransform;
             bool reutiliza = proprio != null && !proprio.IsFrozen;
-            var t = reutiliza ? proprio : new TranslateTransform(0, dy);
+            var t = reutiliza ? proprio : new TranslateTransform(dx, dy);
             if (!reutiliza) el.RenderTransform = t;
             el.Opacity = 0;
             var begin = TimeSpan.FromMilliseconds(atrasoMs);
@@ -38,19 +41,69 @@ namespace PrimeTechHub.Ui
             if (!reutiliza) move.Completed += (s, e) => { el.RenderTransform = Transform.Identity; };
             el.BeginAnimation(UIElement.OpacityProperty, fade);
             t.BeginAnimation(TranslateTransform.YProperty, move);
+            if (dx != 0) t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, 0, dur) { BeginTime = begin, EasingFunction = Suave });
         }
 
-        /// <summary>Anima uma propriedade double até um valor.</summary>
-        public static void Para(Animatable alvo, DependencyProperty prop, double valor, int ms = 220)
+        /// <summary>Já está no lugar novo, mas vê-se a vir do antigo, a (<paramref name="dx"/>, <paramref name="dy"/>) dali.</summary>
+        public static void Viajar(UIElement el, double dx, double dy, int ms)
         {
-            if (!Ligadas) { alvo.BeginAnimation(prop, null); alvo.SetValue(prop, valor); return; }
-            alvo.BeginAnimation(prop, new DoubleAnimation(valor, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave });
+            if (!Ligadas) return;
+            var t = new TranslateTransform();
+            el.RenderTransform = t;
+            var dur = new Duration(TimeSpan.FromMilliseconds(ms));
+            var y = new DoubleAnimation(dy, 0, dur) { EasingFunction = Suave };
+            y.Completed += (s, e) => { if (el.RenderTransform == t) el.RenderTransform = Transform.Identity; };
+            t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, 0, dur) { EasingFunction = Suave });
+            t.BeginAnimation(TranslateTransform.YProperty, y);
         }
 
-        public static void Para(UIElement alvo, DependencyProperty prop, double valor, int ms = 220)
+        /// <summary>Some a deslizar um pouco; no fim corre <paramref name="depois"/>. Sem animações, corre logo.</summary>
+        public static void Sair(UIElement el, double dx, double dy, int ms, Action depois)
         {
-            if (!Ligadas) { alvo.BeginAnimation(prop, null); alvo.SetValue(prop, valor); return; }
-            alvo.BeginAnimation(prop, new DoubleAnimation(valor, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave });
+            if (!Ligadas) { depois(); return; }
+            var t = new TranslateTransform();
+            el.RenderTransform = t;
+            var dur = new Duration(TimeSpan.FromMilliseconds(ms));
+            var fade = new DoubleAnimation(0, dur) { EasingFunction = Suave };
+            fade.Completed += (s, e) => depois();
+            el.BeginAnimation(UIElement.OpacityProperty, fade);
+            if (dx != 0) t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, dur) { EasingFunction = Suave });
+            if (dy != 0) t.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(dy, dur) { EasingFunction = Suave });
+        }
+
+        /// <summary>Anima uma propriedade double até um valor; no fim corre <paramref name="depois"/>. Sem animações, fica logo com o valor.</summary>
+        public static void Para(IAnimatable alvo, DependencyProperty prop, double valor, int ms = 220, int atrasoMs = 0, Action depois = null)
+        {
+            if (!Ligadas)
+            {
+                alvo.BeginAnimation(prop, null);
+                ((DependencyObject)alvo).SetValue(prop, valor);
+                depois?.Invoke();
+                return;
+            }
+            var a = new DoubleAnimation(valor, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave, BeginTime = TimeSpan.FromMilliseconds(atrasoMs) };
+            if (depois != null) a.Completed += (s, e) => depois();
+            alvo.BeginAnimation(prop, a);
+        }
+
+        private static readonly DependencyProperty RolarProperty = DependencyProperty.RegisterAttached("Rolar", typeof(double), typeof(Anim),
+            new PropertyMetadata(0.0, (o, e) => ((System.Windows.Controls.ScrollViewer)o).ScrollToVerticalOffset((double)e.NewValue)));
+
+        /// <summary>Desliza a página até uma altura. Se a pessoa mexer na roda entretanto, larga-a.</summary>
+        public static void Rolar(System.Windows.Controls.ScrollViewer s, double ate, int ms = 320)
+        {
+            if (!Ligadas) { s.ScrollToVerticalOffset(ate); return; }
+            System.Windows.Input.MouseWheelEventHandler largar = null;
+            void Fim()
+            {
+                s.PreviewMouseWheel -= largar;
+                s.BeginAnimation(RolarProperty, null);
+            }
+            largar = (o, e) => Fim();
+            s.PreviewMouseWheel += largar;
+            var a = new DoubleAnimation(s.VerticalOffset, ate, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave };
+            a.Completed += (o, e) => { s.SetValue(RolarProperty, ate); Fim(); };
+            s.BeginAnimation(RolarProperty, a);
         }
 
         /// <summary>Um número que sobe de 0 até ao valor, uma só vez (abranda no fim). Sem animações, aparece logo.</summary>
