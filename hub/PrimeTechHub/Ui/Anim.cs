@@ -44,6 +44,19 @@ namespace PrimeTechHub.Ui
             if (dx != 0) t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, 0, dur) { BeginTime = begin, EasingFunction = Suave });
         }
 
+        /// <summary>Já está no lugar novo, mas vê-se a vir do antigo, a (<paramref name="dx"/>, <paramref name="dy"/>) dali.</summary>
+        public static void Viajar(UIElement el, double dx, double dy, int ms)
+        {
+            if (!Ligadas) return;
+            var t = new TranslateTransform();
+            el.RenderTransform = t;
+            var dur = new Duration(TimeSpan.FromMilliseconds(ms));
+            var y = new DoubleAnimation(dy, 0, dur) { EasingFunction = Suave };
+            y.Completed += (s, e) => { if (el.RenderTransform == t) el.RenderTransform = Transform.Identity; };
+            t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, 0, dur) { EasingFunction = Suave });
+            t.BeginAnimation(TranslateTransform.YProperty, y);
+        }
+
         /// <summary>Some a deslizar um pouco; no fim corre <paramref name="depois"/>. Sem animações, corre logo.</summary>
         public static void Sair(UIElement el, double dx, double dy, int ms, Action depois)
         {

@@ -176,16 +176,16 @@ namespace PrimeTechHub
             DockPanel.SetDock(marcar, Dock.Right);
             topo.Children.Add(marcar);
             var nav = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            nav.Children.Add(BotaoSeta("chevron-left", "Mês anterior", () => { _mesVisto = _mesVisto.AddMonths(-1); RedesenharMantendoPosicao(); }));
+            nav.Children.Add(BotaoSeta("chevron-left", "Mês anterior", () => MudarMes(_mesVisto.AddMonths(-1))));
             var mes = Texto(Maiuscula(_mesVisto.ToString("MMMM 'de' yyyy", Pt)), 22, "Texto", FontWeights.SemiBold, true);
             mes.Foreground = Brushes.White;
             mes.MinWidth = 220;
             mes.TextAlignment = TextAlignment.Center;
             mes.VerticalAlignment = VerticalAlignment.Center;
             nav.Children.Add(mes);
-            nav.Children.Add(BotaoSeta("chevron-right", "Mês seguinte", () => { _mesVisto = _mesVisto.AddMonths(1); RedesenharMantendoPosicao(); }));
+            nav.Children.Add(BotaoSeta("chevron-right", "Mês seguinte", () => MudarMes(_mesVisto.AddMonths(1))));
             var hoje = new Button { Style = (Style)FindResource("BotaoSecundario"), Content = "Hoje", Margin = new Thickness(12, 0, 0, 0), Padding = new Thickness(16, 7, 16, 7) };
-            hoje.Click += (s, e) => { _mesVisto = new DateTime(HojeLisboa.Year, HojeLisboa.Month, 1); _diaEscolhido = HojeLisboa; RedesenharMantendoPosicao(); };
+            hoje.Click += (s, e) => { _diaEscolhido = HojeLisboa; MudarMes(HojeLisboa); };
             nav.Children.Add(hoje);
             topo.Children.Add(nav);
             esquerda.Children.Add(topo);
@@ -203,7 +203,13 @@ namespace PrimeTechHub
             var dias = new UniformGrid { Columns = 7, Rows = 6 };
             foreach (var dia in Calendario.Grelha(_mesVisto.Year, _mesVisto.Month))
                 dias.Children.Add(CelulaDia(dia));
-            esquerda.Children.Add(dias);
+            esquerda.Children.Add(new Border { ClipToBounds = true, Child = dias });
+            if (_sentidoMes != 0)
+            {
+                Anim.Entrar(dias, 0, 0, 240, _sentidoMes * 48);
+                Anim.Entrar(mes, 0, 0, 240, _sentidoMes * 16);
+                _sentidoMes = 0;
+            }
 
             // Legenda das cores
             var legenda = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
@@ -223,6 +229,18 @@ namespace PrimeTechHub
             Grid.SetColumn(lado, 2);
             grid.Children.Add(lado);
             return grid;
+        }
+
+        /// <summary>Para que lado entra o mês que se vai desenhar: 1 = seguinte (da direita), -1 = anterior, 0 = é o mesmo.</summary>
+        private int _sentidoMes;
+
+        private void MudarMes(DateTime dia)
+        {
+            var mes = new DateTime(dia.Year, dia.Month, 1);
+            _sentidoMes = mes.CompareTo(_mesVisto);
+            _mesVisto = mes;
+            RedesenharMantendoPosicao();
+            _sentidoMes = 0;
         }
 
         private Button BotaoSeta(string glifo, string nome, Action acao)
@@ -268,11 +286,11 @@ namespace PrimeTechHub
             var contorno = new SolidColorBrush(escolhido ? ((SolidColorBrush)Res("Destaque")).Color : ((SolidColorBrush)Res("Linha")).Color);
             var borda = new Border
             {
-                Background = Res(doMes ? "Cartao" : "Fundo"),
+                Background = Res(escolhido ? "CartaoHover" : doMes ? "Cartao" : "Fundo"),
                 BorderBrush = contorno,
                 BorderThickness = new Thickness(escolhido ? 2 : 1),
                 CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(8, 6, 8, 6),
+                Padding = escolhido ? new Thickness(7, 5, 7, 5) : new Thickness(8, 6, 8, 6), // o contorno mais grosso não empurra o que está dentro
                 Margin = new Thickness(3),
                 MinHeight = 112,
                 Child = sp,
@@ -284,15 +302,15 @@ namespace PrimeTechHub
                 Content = borda,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 VerticalContentAlignment = VerticalAlignment.Stretch,
-                FocusVisualStyle = null,
+                FocusVisualStyle = (Style)FindResource("AnelFocoDentro"),
             };
-            System.Windows.Automation.AutomationProperties.SetName(b, dia.ToString("d 'de' MMMM", Pt) + (eventos.Count > 0 ? ", " + eventos.Count + " marcações" : ""));
+            System.Windows.Automation.AutomationProperties.SetName(b, (eHoje ? "Hoje, " : "") + dia.ToString("d 'de' MMMM", Pt) + (escolhido ? ", escolhido" : "") + (eventos.Count > 0 ? ", " + eventos.Count + (eventos.Count == 1 ? " marcação" : " marcações") : ""));
             if (!escolhido)
             {
                 var normal = contorno.Color;
                 var azul = ((SolidColorBrush)Res("LinhaForte")).Color;
-                b.MouseEnter += (s, e) => contorno.Color = azul;
-                b.MouseLeave += (s, e) => contorno.Color = normal;
+                b.MouseEnter += (s, e) => Anim.Cor(contorno, azul);
+                b.MouseLeave += (s, e) => Anim.Cor(contorno, normal);
             }
             b.Click += (s, e) =>
             {
@@ -300,8 +318,7 @@ namespace PrimeTechHub
                 // Primeiro clique escolhe o dia; outro clique no dia já escolhido abre "Marcar".
                 if (escolhido) { if (PodeMudar) AbrirEditorEvento(null, dia); return; }
                 _diaEscolhido = dia;
-                if (!doMes) _mesVisto = new DateTime(dia.Year, dia.Month, 1);
-                RedesenharMantendoPosicao();
+                MudarMes(dia);
             };
             return b;
         }
@@ -325,7 +342,7 @@ namespace PrimeTechHub
                 Template = (ControlTemplate)FindResource("ModeloSimples"),
                 Content = new Border { Background = new SolidColorBrush(Color.FromArgb(0x22, cor.Color.R, cor.Color.G, cor.Color.B)), CornerRadius = new CornerRadius(5), Padding = new Thickness(4, 2, 6, 2), Margin = new Thickness(0, 0, 0, 3), Child = linha },
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                FocusVisualStyle = null,
+                FocusVisualStyle = (Style)FindResource("AnelFocoDentro"),
                 ToolTip = Horas(ev) + " · " + ev.Titulo,
             };
             System.Windows.Automation.AutomationProperties.SetName(b, ev.Titulo);
@@ -346,9 +363,7 @@ namespace PrimeTechHub
                 var eventos = Calendario.DoDia(Dados.Eventos, dia);
                 if (eventos.Count == 0)
                 {
-                    var nada = Texto("Nada marcado neste dia.", 14, "TextoSuave");
-                    nada.Margin = new Thickness(0, 10, 0, 0);
-                    sp.Children.Add(nada);
+                    sp.Children.Add(EstadoVazio("calendar-off", "Nada marcado neste dia."));
                 }
                 foreach (var ev in eventos) sp.Children.Add(CartaoEvento(ev, false));
                 var marcar = BotaoIconeTexto("plus", "Marcar neste dia", () => { AbrirEditorEvento(null, dia); return Task.CompletedTask; }, "BotaoSecundario");
@@ -365,9 +380,7 @@ namespace PrimeTechHub
                 var prox = Calendario.Proximos(Dados.Eventos, AgoraUtc, 6);
                 if (prox.Count == 0)
                 {
-                    var nada = Texto("Nada marcado. Carrega num dia para ver ou marcar.", 14, "TextoSuave");
-                    nada.Margin = new Thickness(0, 10, 0, 0);
-                    sp.Children.Add(nada);
+                    sp.Children.Add(EstadoVazio("calendar-off", "Nada marcado. Carrega num dia para ver ou marcar."));
                 }
                 foreach (var ev in prox) sp.Children.Add(CartaoEvento(ev, true));
                 var dica = Texto("Dica: carrega num dia para o ver; carrega outra vez para marcar.", 13, "TextoSuave");
@@ -701,8 +714,30 @@ namespace PrimeTechHub
             (EstadoTarefa.PorFazer, "Por fazer"), (EstadoTarefa.EmCurso, "Em curso"), (EstadoTarefa.Feito, "Feito"),
         };
 
+        private readonly Dictionary<long, FrameworkElement> _cartoesTarefa = new Dictionary<long, FrameworkElement>();
+
+        /// <summary>Redesenha o quadro e leva cada cartão, a deslizar, de onde estava até onde ficou: vê-se a tarefa mudar de coluna.</summary>
+        private void RedesenharTarefas()
+        {
+            var antes = _cartoesTarefa.Where(c => Vista.IsAncestorOf(c.Value)).ToDictionary(c => c.Key, c => c.Value.TransformToAncestor(Vista).Transform(new Point(0, 0)));
+            RedesenharMantendoPosicao();
+            if (!Anim.Ligadas || antes.Count == 0) return;
+            Vista.UpdateLayout();
+            foreach (var c in _cartoesTarefa)
+            {
+                if (!Vista.IsAncestorOf(c.Value) || !antes.TryGetValue(c.Key, out var de)) continue;
+                var d = de - c.Value.TransformToAncestor(Vista).Transform(new Point(0, 0));
+                if (d.Length < 1) continue;
+                // A coluna de chegada fica por cima das outras enquanto o cartão as atravessa.
+                if (Math.Abs(d.X) > 1 && c.Value.Parent is FrameworkElement col && col.Parent is Border coluna) Panel.SetZIndex(coluna, 1);
+                Anim.Viajar(c.Value, d.X, d.Y, 360);
+            }
+            _entradaAte = DateTime.UtcNow.AddMilliseconds(400);
+        }
+
         private FrameworkElement VistaTarefas()
         {
+            _cartoesTarefa.Clear();
             var root = new StackPanel();
             var plano = _cronograma.Plano(Dados);
             // Só com a equipa já lida (logo depois de entrar ainda está vazia) e enquanto nada do cronograma foi trazido.
@@ -714,7 +749,7 @@ namespace PrimeTechHub
             {
                 var tarefas = Dados.Tarefas.Where(t => t.Estado == estado).ToList();
                 var col = new StackPanel();
-                var topo = new DockPanel { Margin = new Thickness(4, 0, 4, 10), LastChildFill = false };
+                var topo = new DockPanel { Margin = new Thickness(4, 0, 4, 10), LastChildFill = false, MinHeight = 40 }; // a mesma altura com e sem botão
                 if (estado == EstadoTarefa.PorFazer)
                 {
                     var nova = BotaoIconeTexto("plus", "Nova tarefa", () => { AbrirEditorTarefa(null); return Task.CompletedTask; });
@@ -729,11 +764,16 @@ namespace PrimeTechHub
                 col.Children.Add(topo);
                 if (tarefas.Count == 0)
                 {
-                    var vazio = Texto(estado == EstadoTarefa.Feito ? "Ainda nada acabado." : "Nada aqui.", 14, "TextoSuave");
-                    vazio.Margin = new Thickness(6, 4, 0, 0);
-                    col.Children.Add(vazio);
+                    col.Children.Add(estado == EstadoTarefa.Feito ? EstadoVazio("circle-check", "As tarefas acabadas ficam aqui.")
+                        : estado == EstadoTarefa.EmCurso ? EstadoVazio("clock", "Nada em curso. Usa a seta de uma tarefa para a começar.")
+                        : EstadoVazio("checklist", "Nada por fazer. Cria uma em «Nova tarefa»."));
                 }
-                foreach (var tarefa in tarefas) col.Children.Add(CartaoTarefa(tarefa));
+                foreach (var tarefa in tarefas)
+                {
+                    var cartao = CartaoTarefa(tarefa);
+                    _cartoesTarefa[tarefa.Id] = cartao;
+                    col.Children.Add(cartao);
+                }
 
                 g.Children.Add(new Border
                 {
@@ -922,9 +962,7 @@ namespace PrimeTechHub
             {
                 bool atrasada = Calendario.Atrasada(t, AgoraUtc);
                 bool hoje = t.Prazo.Value.Date == HojeLisboa && t.Estado != EstadoTarefa.Feito;
-                var p = Texto((atrasada ? "Atrasada · " : hoje ? "Hoje · " : "Até ") + t.Prazo.Value.ToString("d MMM", Pt), 13,
-                    atrasada ? "Aviso" : hoje ? "Amarelo" : "TextoSuave");
-                if (atrasada) p.Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
+                var p = atrasada ? EtiquetaAtrasada(t) : Texto((hoje ? "Hoje · " : "Até ") + t.Prazo.Value.ToString("d MMM", Pt), 13, hoje ? "Amarelo" : "TextoSuave");
                 p.Margin = new Thickness(t.Responsavel.HasValue ? 8 : 0, 0, 0, 0);
                 p.VerticalAlignment = VerticalAlignment.Center;
                 info.Children.Add(p);
@@ -937,6 +975,26 @@ namespace PrimeTechHub
             return c;
         }
 
+        /// <summary>O prazo de uma tarefa atrasada: com ícone e palavra, para não depender só da cor.</summary>
+        private FrameworkElement EtiquetaAtrasada(EquipaTarefa t)
+        {
+            var sp = new StackPanel { Orientation = Orientation.Horizontal };
+            sp.Children.Add(new IconeVetor { Nome = "alert-circle", Tamanho = 14, Foreground = Res("AtrasadaTexto"), Margin = new Thickness(0, 0, 5, 0) });
+            sp.Children.Add(Texto("Atrasada · " + t.Prazo.Value.ToString("d MMM", Pt), 13, "AtrasadaTexto"));
+            return new Border { Background = Res("AtrasadaFundo"), CornerRadius = new CornerRadius(8), Padding = new Thickness(7, 2, 9, 3), Child = sp };
+        }
+
+        /// <summary>Uma lista sem nada: diz o que ali aparece e, se der, o que fazer.</summary>
+        private FrameworkElement EstadoVazio(string icone, string texto)
+        {
+            var dp = new DockPanel { Margin = new Thickness(2, 12, 0, 8) };
+            var i = new IconeVetor { Nome = icone, Foreground = Res("Cinza"), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Top };
+            DockPanel.SetDock(i, Dock.Left);
+            dp.Children.Add(i);
+            dp.Children.Add(Texto(texto, 14, "TextoSuave"));
+            return dp;
+        }
+
         private Button BotaoMover(EquipaTarefa t, int passo)
         {
             var destino = (EstadoTarefa)((int)t.Estado + passo);
@@ -945,7 +1003,7 @@ namespace PrimeTechHub
             {
                 b.IsEnabled = false; // um duplo clique não manda o pedido duas vezes
                 var copia = new EquipaTarefa { Id = t.Id, Titulo = t.Titulo, Estado = destino, Responsavel = t.Responsavel, Prazo = t.Prazo, Notas = t.Notas };
-                if (await MudarAsync(() => _equipa.GuardarTarefaAsync(copia), null)) RedesenharMantendoPosicao();
+                if (await MudarAsync(() => _equipa.GuardarTarefaAsync(copia), null)) RedesenharTarefas();
                 else b.IsEnabled = PodeMudar;
             });
             b.Padding = new Thickness(9, 6, 9, 6);
@@ -1084,9 +1142,7 @@ namespace PrimeTechHub
 
             if (Dados.Avisos.Count == 0)
             {
-                var nada = Texto("Ainda não há avisos. Escreve o primeiro: por exemplo, \"A reunião de quinta passou para as 15h\".", 14, "TextoSuave");
-                nada.Margin = new Thickness(4, 20, 0, 0);
-                root.Children.Add(nada);
+                root.Children.Add(EstadoVazio("message-circle", "Ainda não há avisos. Escreve o primeiro: por exemplo, «A reunião de quinta passou para as 15h»."));
             }
             foreach (var a in Dados.Avisos) root.Children.Add(CartaoAviso(a));
             return root;
@@ -1157,7 +1213,7 @@ namespace PrimeTechHub
             var c2 = new StackPanel();
             c2.Children.Add(Texto("A seguir", 16, "Texto", FontWeights.SemiBold, true));
             var prox = Calendario.Proximos(Dados.Eventos, AgoraUtc, 3);
-            if (prox.Count == 0) c2.Children.Add(Margem(Texto("Nada marcado para os próximos dias.", 14, "TextoSuave"), 8));
+            if (prox.Count == 0) c2.Children.Add(EstadoVazio("calendar-off", "Nada marcado para os próximos dias."));
             foreach (var ev in prox)
             {
                 var l = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
@@ -1174,13 +1230,12 @@ namespace PrimeTechHub
             var c3 = new StackPanel();
             c3.Children.Add(Texto("Tarefas a acabar", 16, "Texto", FontWeights.SemiBold, true));
             var tarefas = Calendario.AAcabar(Dados.Tarefas, AgoraUtc);
-            if (tarefas.Count == 0) c3.Children.Add(Margem(Texto("Nenhuma tarefa com prazo perto.", 14, "TextoSuave"), 8));
+            if (tarefas.Count == 0) c3.Children.Add(EstadoVazio("circle-check", "Nenhuma tarefa com prazo perto."));
             foreach (var t in tarefas.Take(4))
             {
                 bool atrasada = Calendario.Atrasada(t, AgoraUtc);
                 var l = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
-                var prazo = Texto((atrasada ? "Atrasada · " : "Até ") + t.Prazo.Value.ToString("d MMM", Pt), 13, "TextoSuave");
-                if (atrasada) prazo.Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
+                var prazo = atrasada ? EtiquetaAtrasada(t) : Texto("Até " + t.Prazo.Value.ToString("d MMM", Pt), 13, "TextoSuave");
                 prazo.VerticalAlignment = VerticalAlignment.Center;
                 DockPanel.SetDock(prazo, Dock.Right);
                 l.Children.Add(prazo);

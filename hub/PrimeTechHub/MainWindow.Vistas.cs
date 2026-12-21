@@ -523,7 +523,7 @@ namespace PrimeTechHub
             var projetos = _catalog.Projetos.Where(p => p.Grupo == grupo).ToList();
             if (projetos.Count == 0)
             {
-                root.Children.Add(Texto("Ainda não há nada aqui.", 16, "TextoSuave"));
+                root.Children.Add(EstadoVazio("mood-empty", "Ainda não há nada aqui."));
                 return root;
             }
             var g = GrelhaDeProjetos(projetos);

@@ -68,7 +68,6 @@ namespace PrimeTechHub
             numeros.Children.Add(Numero(atrasadas, atrasadas == 1 ? "atrasada" : "atrasadas", "alert-triangle", atrasadas > 0 ? "Aviso" : null, () => IrParaEquipa("tarefas")));
             numeros.Children.Add(Numero(semana.Count, semana.Count == 1 ? "marcação minha esta semana" : "marcações minhas esta semana", "calendar", null, () => IrParaEquipa("calendario")));
             root.Children.Add(numeros);
-            if (_animarNumeros) for (int i = 0; i < numeros.Children.Count; i++) Anim.Entrar(numeros.Children[i], 60 + i * 50, 8, 220);
 
             // As minhas tarefas · A minha semana
             var duas = new Grid { Margin = new Thickness(0, 0, 0, 0) };
@@ -87,14 +86,14 @@ namespace PrimeTechHub
 
             var colTarefas = new StackPanel();
             colTarefas.Children.Add(TituloSecao("As minhas tarefas", minhas.Count > 6 ? "as 6 mais urgentes" : null));
-            if (minhas.Count == 0) colTarefas.Children.Add(Vazio("Nada por acabar em teu nome. Bom trabalho!"));
+            if (minhas.Count == 0) colTarefas.Children.Add(EstadoVazio("circle-check", "Nada por acabar em teu nome. Bom trabalho!"));
             foreach (var t in minhas.Take(6)) colTarefas.Children.Add(CartaoTarefa(t));
             colTarefas.Children.Add(Ligacao("Ver o quadro das tarefas", () => IrParaEquipa("tarefas")));
             duas.Children.Add(colTarefas);
 
             var colSemana = new StackPanel();
             colSemana.Children.Add(TituloSecao("A minha semana", "onde estou ou que marquei"));
-            if (semana.Count == 0) colSemana.Children.Add(Vazio("Nada marcado para ti nos próximos 7 dias."));
+            if (semana.Count == 0) colSemana.Children.Add(EstadoVazio("calendar-off", "Nada marcado para ti nos próximos 7 dias."));
             foreach (var ev in semana.Take(6)) colSemana.Children.Add(CartaoEvento(ev, comDia: true));
             colSemana.Children.Add(Ligacao("Abrir o calendário", () => IrParaEquipa("calendario")));
             if (lado) Grid.SetColumn(colSemana, 2); else Grid.SetRow(colSemana, 1);
@@ -201,13 +200,6 @@ namespace PrimeTechHub
             var c = CartaoInterativo(sp, abrir, n + " " + rotulo, 20);
             c.Margin = new Thickness(8);
             return c;
-        }
-
-        private TextBlock Vazio(string texto)
-        {
-            var t = Texto(texto, 14, "TextoSuave");
-            t.Margin = new Thickness(2, 0, 0, 4);
-            return t;
         }
 
         private FrameworkElement Ligacao(string texto, Action acao)
