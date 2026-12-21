@@ -46,7 +46,7 @@ namespace PrimeTechHub.Tests
         public void LoadDefault_tem_os_grupos_todos()
         {
             var grupos = Catalog.LoadDefault().Projetos.Select(p => p.Grupo).Distinct().ToList();
-            foreach (var g in new[] { "Sites", "App", "Base de dados", "Apresentação e guiões", "Documentação" })
+            foreach (var g in new[] { "Sites", "App", "Base de dados", "Apresentação e guiões", "Documentação", "Empresa" })
                 Assert.Contains(g, grupos);
         }
     }

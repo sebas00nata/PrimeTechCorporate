@@ -70,16 +70,16 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
-| 20/12/2026 | Site BussTrack | [Início: voltar ao topo salta logo para o começo, sem a montra andar para trás](https://github.com/sebas00nata/PrimeTechCorporate/commit/e0cec0e52251ee3f086ac82c06f9a6651dd1f661) |
-| 18/12/2026 | Site BussTrack | [Logótipo: a viagem dos "ss" repete-se a cada passagem do rato e vai até ao fim](https://github.com/sebas00nata/PrimeTechCorporate/commit/338f1494f1d7c8c4d63a804034b80393e3dfd9ca) |
-| 17/12/2026 | PrimeTech Hub | [Passa o PrimeTech Hub.exe e o projetos.json para a pasta hub/](https://github.com/sebas00nata/PrimeTechCorporate/commit/a8099a39b147a01d93da5c53a5f57a02a6df24de) |
-| 17/12/2026 | Repositório | [Novidades do README: mostra também os commits "Junta o…" que não são junções](https://github.com/sebas00nata/PrimeTechCorporate/commit/9ba25cfd155cd997f5491174fe1f8fe56a78096f) |
-| 17/12/2026 | Repositório | [Corrige o comando dos testes do automatismo das novidades](https://github.com/sebas00nata/PrimeTechCorporate/commit/6ae20a43cd79c1b8edac9ba6d882461082f54ac5) |
-| 17/12/2026 | Repositório | [README sempre atualizado: estado do projeto e novidades automáticas](https://github.com/sebas00nata/PrimeTechCorporate/commit/91cd90fa668a14b02976b926f9cad5910fddd5f0) |
-| 17/12/2026 | PrimeTech Hub | [Junta o PrimeTech Hub: um programa que abre todos os projetos](https://github.com/sebas00nata/PrimeTechCorporate/commit/0b487ed37812e5ca519dfb9e76fbbaa8357bd414) |
-| 17/12/2026 | Vários | [Organiza o repositório para a apresentação da PAP](https://github.com/sebas00nata/PrimeTechCorporate/commit/0d71f00c58af97ecf59afcaf9b0af9d838f97e77) |
-| 17/12/2026 | Site BussTrack | [Logótipo com os "ss" em rota, adaptado ao telemóvel, e cursor em pontinho](https://github.com/sebas00nata/PrimeTechCorporate/commit/b7b072636c4d9d6f1e9f3fdee95943495a804cd4) |
-| 15/12/2026 | Repositório | [Tira a pasta PAP do repositório (fica só no PC)](https://github.com/sebas00nata/PrimeTechCorporate/commit/201088ce407db6580ad6dbe3c132f6fc99436542) |
+| 20/12/2026 | PrimeTech Hub | [Hub: correções da revisão (cronograma relido antes de criar, faixa só até ser trazido, botão da conta, testes sem gravar definições)](https://github.com/sebas00nata/PrimeTechCorporate/commit/938f14bdb5b3e386a8c464e0c490d8fb3144183b) |
+| 20/12/2026 | PrimeTech Hub | [Hub: README com a Empresa, A minha conta e o cronograma; exe novo](https://github.com/sebas00nata/PrimeTechCorporate/commit/e2560822dd2033eff7f5707d1072e03985ea59cb) |
+| 20/12/2026 | PrimeTech Hub | [Hub: retoques visuais (rato suave na barra lateral, gradiente da marca na conta e na área CEO, números a contar)](https://github.com/sebas00nata/PrimeTechCorporate/commit/75b36702b01337e50181f7bc2db565ff41e709c0) |
+| 20/12/2026 | PrimeTech Hub | [Hub: página «A minha conta» com as minhas tarefas, a minha semana e o que fica neste PC](https://github.com/sebas00nata/PrimeTechCorporate/commit/0473d589f35fab57eff41cf6b21c2e49ffd2bbdf) |
+| 20/12/2026 | PrimeTech Hub | [Hub: botão para trazer o cronograma da PAP para as tarefas e o calendário](https://github.com/sebas00nata/PrimeTechCorporate/commit/817b22ce1332ce36f7914c29371455ba288337ed) |
+| 20/12/2026 | PrimeTech Hub | [Hub: documentos privados na página Empresa, lidos de uma pasta do PC](https://github.com/sebas00nata/PrimeTechCorporate/commit/fddd87b93066cab76a78027f0f62e2dd16097427) |
+| 20/12/2026 | PrimeTech Hub, Documentação | [Hub: secção Empresa com o flyer, o cartão, os fluxogramas e o guia da marca](https://github.com/sebas00nata/PrimeTechCorporate/commit/79d63bef81e87601f4d4ce0bce73934d35dd587d) |
+| 20/12/2026 | PrimeTech Hub | [Hub: cronograma da PAP (jan-abr 2027) pronto a passar para a Equipa](https://github.com/sebas00nata/PrimeTechCorporate/commit/7f30355f8d61fb9b5272d96760f16e806e612d3c) |
+| 20/12/2026 | PrimeTech Hub | [Hub: procurar os documentos de negócio numa pasta privada do PC](https://github.com/sebas00nata/PrimeTechCorporate/commit/9d68d9f03eea4d21ffe9fa213542ae65c24281ff) |
+| 20/12/2026 | Vários | [PrimeTech Hub para a gestão: barra lateral, leitor e área da equipa](https://github.com/sebas00nata/PrimeTechCorporate/commit/9023baebbd3be1ba4c3fae171743ed3595dac863) |
 <!-- novidades:fim -->
 
 ## Como funciona

@@ -171,5 +171,61 @@ namespace PrimeTechHub.Tests
             // 23:30 UTC de 30 de junho já é 1 de julho em Lisboa (hora de verão).
             Assert.Equal(new DateTime(2026, 7, 1), Lisboa.Hoje(new DateTime(2026, 6, 30, 23, 30, 0, DateTimeKind.Utc)));
         }
+        [Fact]
+        public void FimDiaTodo_mantem_os_dias_ao_mudar_a_data()
+        {
+            // A Páscoa (22/03 a 02/04, fim exclusivo a 03/04), com a mudança de hora a 28/03 pelo meio.
+            var pascoa = new EquipaEvento { DiaTodo = true, InicioUtc = Lisboa.ParaUtc(new DateTime(2027, 3, 22)), FimUtc = Lisboa.ParaUtc(new DateTime(2027, 4, 3)) };
+            Assert.Equal(Lisboa.ParaUtc(new DateTime(2027, 4, 3)), Calendario.FimDiaTodo(pascoa, Lisboa.ParaUtc(new DateTime(2027, 3, 22))));
+            Assert.Equal(Lisboa.ParaUtc(new DateTime(2027, 4, 4)), Calendario.FimDiaTodo(pascoa, Lisboa.ParaUtc(new DateTime(2027, 3, 23))));
+            // Um dia só, ou um evento com horas: sem fim.
+            Assert.Null(Calendario.FimDiaTodo(new EquipaEvento { DiaTodo = true, InicioUtc = pascoa.InicioUtc }, pascoa.InicioUtc));
+            Assert.Null(Calendario.FimDiaTodo(new EquipaEvento { DiaTodo = false, InicioUtc = pascoa.InicioUtc, FimUtc = pascoa.FimUtc }, pascoa.InicioUtc));
+            Assert.Null(Calendario.FimDiaTodo(null, pascoa.InicioUtc));
+        }
+        [Fact]
+        public void MinhasTarefas_so_as_minhas_por_acabar()
+        {
+            var eu = Guid.NewGuid(); var outro = Guid.NewGuid();
+            var hoje = new DateTime(2027, 1, 10);
+            var lista = new[]
+            {
+                new EquipaTarefa { Id = 1, Titulo = "sem prazo", Responsavel = eu },
+                new EquipaTarefa { Id = 2, Titulo = "feita", Responsavel = eu, Estado = EstadoTarefa.Feito, Prazo = hoje },
+                new EquipaTarefa { Id = 3, Titulo = "de outro", Responsavel = outro, Prazo = hoje },
+                new EquipaTarefa { Id = 4, Titulo = "mais tarde", Responsavel = eu, Prazo = hoje.AddDays(9), Estado = EstadoTarefa.EmCurso },
+                new EquipaTarefa { Id = 5, Titulo = "primeiro", Responsavel = eu, Prazo = hoje.AddDays(-2) },
+                new EquipaTarefa { Id = 6, Titulo = "de ninguém", Prazo = hoje },
+            };
+
+            var minhas = Calendario.MinhasTarefas(lista, eu);
+
+            Assert.Equal(new long[] { 5, 4, 1 }, minhas.Select(x => x.Id).ToArray());
+        }
+
+        [Fact]
+        public void MinhaSemana_participo_ou_criei_nos_proximos_7_dias()
+        {
+            var eu = Guid.NewGuid(); var outro = Guid.NewGuid();
+            var agora = Lisboa.ParaUtc(new DateTime(2027, 1, 10, 12, 0, 0));
+            var hoje = new DateTime(2027, 1, 10);
+            EquipaEvento Ev(long id, DateTime inicioLisboa, Guid? criou, params Guid[] quem) => new EquipaEvento
+            {
+                Id = id, Titulo = "e" + id, InicioUtc = Lisboa.ParaUtc(inicioLisboa), CriadoPor = criou, Participantes = quem.ToList(),
+            };
+            var lista = new[]
+            {
+                Ev(1, hoje.AddDays(1).AddHours(10), outro, eu),        // vou
+                Ev(2, hoje.AddDays(2).AddHours(9), eu),                // criei
+                Ev(3, hoje.AddDays(1).AddHours(9), outro, outro),      // não é meu
+                Ev(4, hoje.AddDays(8).AddHours(9), outro, eu),         // depois da semana
+                Ev(5, hoje.AddHours(8), outro, eu),                    // já passou hoje
+                Ev(6, hoje.AddDays(6).AddHours(23), outro, eu),        // último dia da semana
+            };
+
+            var semana = Calendario.MinhaSemana(lista, eu, agora);
+
+            Assert.Equal(new long[] { 1, 2, 6 }, semana.Select(x => x.Id).ToArray());
+        }
     }
 }

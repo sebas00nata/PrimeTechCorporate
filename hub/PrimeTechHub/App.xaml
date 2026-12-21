@@ -233,14 +233,31 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="b" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="10"
-                                BorderBrush="Transparent" BorderThickness="1">
-                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
-                        </Border>
+                        <Grid>
+                            <!-- Realce do rato: aparece e some em 150-200 ms (por baixo do fundo do item escolhido). -->
+                            <Border x:Name="realce" Background="#12FFFFFF" CornerRadius="10" Opacity="0" />
+                            <Border x:Name="b" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="10"
+                                    BorderBrush="Transparent" BorderThickness="1">
+                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Foreground" Value="{StaticResource Texto}" />
-                                <Setter TargetName="b" Property="Background" Value="#0FFFFFFF" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="realce" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="realce" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter Property="Foreground" Value="White" />

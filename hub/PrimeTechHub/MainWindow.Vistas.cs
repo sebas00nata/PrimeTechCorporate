@@ -15,7 +15,7 @@ namespace PrimeTechHub
     /// <summary>O que se vê: Início, separadores, fichas, glossário e procura. Tudo feito em código, sem nada a correr em ciclo.</summary>
     public partial class MainWindow
     {
-        private static readonly string[] GroupOrder = { "Sites", "App", "Base de dados", "Apresentação e guiões", "Documentação" };
+        private static readonly string[] GroupOrder = { "Sites", "App", "Base de dados", "Apresentação e guiões", "Documentação", "Empresa" };
 
         private static readonly Dictionary<string, (string Icone, string Frase)> Grupos = new Dictionary<string, (string, string)>
         {
@@ -23,12 +23,44 @@ namespace PrimeTechHub
             ["App"] = ("", "A aplicação de telemóvel do BussTrack."),
             ["Base de dados"] = ("", "Onde ficam guardados os horários, as paragens e as contas."),
             ["Apresentação e guiões"] = ("", "O que mostramos e o que dizemos no dia da prova."),
+            ["Empresa"] = ("", "O material da PrimeTech para mostrar e imprimir, e os documentos de negócio guardados neste PC."),
             ["Documentação"] = ("", "Guias e notas para perceber o projeto."),
         };
 
         // ---------- Peças pequenas ----------
 
         private Brush Res(string key) => (Brush)FindResource(key);
+
+        // Cores da marca PrimeTech (guia do logótipo): azul-rota e azul-céu.
+        private static readonly Color AzulRota = Color.FromRgb(0x00, 0x96, 0xC7);
+        private static readonly Color AzulCeu = Color.FromRgb(0x38, 0xBD, 0xF8);
+
+        /// <summary>Fundo das faixas da área do CEO: um gradiente parado do azul da marca para a cor dos cartões.</summary>
+        private Brush FaixaMarca()
+        {
+            var cartao = ((SolidColorBrush)Res("Cartao")).Color;
+            var b = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0),
+                EndPoint = new Point(1, 1),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromRgb(0x0C, 0x3A, 0x58), 0),
+                    new GradientStop(Color.FromRgb(0x10, 0x26, 0x40), 0.45),
+                    new GradientStop(cartao, 1),
+                },
+            };
+            b.Freeze();
+            return b;
+        }
+
+        /// <summary>O gradiente da marca (azul-rota → azul-céu), para o círculo das iniciais e realces pequenos.</summary>
+        private static Brush GradienteMarca()
+        {
+            var b = new LinearGradientBrush(AzulRota, AzulCeu, new Point(0, 1), new Point(1, 0));
+            b.Freeze();
+            return b;
+        }
 
         private TextBlock Texto(string t, double size = 14, string cor = "Texto", FontWeight? peso = null, bool titulo = false)
         {
@@ -450,6 +482,7 @@ namespace PrimeTechHub
             sp.Children.Add(bola);
             var num = Texto(n.ToString(), 26, "Texto", FontWeights.SemiBold, true);
             num.Foreground = Brushes.White;
+            if (_animarNumeros) Anim.Contar(num, n);
             num.Margin = new Thickness(10, 0, 8, 0);
             num.VerticalAlignment = VerticalAlignment.Center;
             sp.Children.Add(num);
@@ -498,6 +531,8 @@ namespace PrimeTechHub
             var g = GrelhaDeProjetos(projetos);
             root.Children.Add(g);
             Escalonar(g);
+            // Na Empresa, por baixo do material público, os documentos privados deste PC.
+            if (grupo == "Empresa") root.Children.Add(BlocoPrivados());
             return root;
         }
 
@@ -517,7 +552,7 @@ namespace PrimeTechHub
             vic.ClearValue(TextBlock.ForegroundProperty); // herda a cor do botão
             vic.Margin = new Thickness(0, 0, 10, 0);
             vsp.Children.Add(vic);
-            vsp.Children.Add(new TextBlock { Text = "Voltar a " + onde, FontSize = 14.5 });
+            vsp.Children.Add(new TextBlock { Text = _separador == Conta ? "Voltar à minha conta" : "Voltar a " + onde, FontSize = 14.5 });
             voltar.Content = vsp;
             voltar.ToolTip = "Voltar (Esc)";
             voltar.Click += (s, e) => FecharFicha();

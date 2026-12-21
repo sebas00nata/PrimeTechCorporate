@@ -81,8 +81,8 @@ namespace PrimeTechHub
         {
             if (_mesVisto == DateTime.MinValue) _mesVisto = new DateTime(HojeLisboa.Year, HojeLisboa.Month, 1);
             var root = new StackPanel();
-            root.Children.Add(CabecalhoVista("Equipa", "A equipa, organizada",
-                "Reuniões, entregas e tarefas dos CEOs. O que marcas aqui, os outros veem quando abrirem o Hub.", "\uE716"));
+            root.Children.Add(FaixaCeo(CabecalhoVista("Equipa", "A equipa, organizada",
+                "Reuniões, entregas e tarefas dos CEOs. O que marcas aqui, os outros veem quando abrirem o Hub.", "\uE716")));
 
             // Calendário · Tarefas · Avisos, e Atualizar
             var barra = new DockPanel { Margin = new Thickness(0, 0, 0, 22), LastChildFill = false };
@@ -118,6 +118,36 @@ namespace PrimeTechHub
             if (_parteDesenhada != _equipaParte) Anim.Entrar(corpo, 0, 8, 200);
             _parteDesenhada = _equipaParte;
             return root;
+        }
+
+        /// <summary>O cabeçalho da área CEO numa faixa com o gradiente da marca e a etiqueta "Só contas CEO".</summary>
+        private FrameworkElement FaixaCeo(FrameworkElement cabecalho)
+        {
+            cabecalho.Margin = new Thickness(0);
+            var g = new Grid();
+            g.Children.Add(cabecalho);
+            var linha = new StackPanel { Orientation = Orientation.Horizontal };
+            linha.Children.Add(new TextBlock { Text = "", FontFamily = (FontFamily)FindResource("Icones"), FontSize = 12, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            linha.Children.Add(new TextBlock { Text = "Só contas CEO", FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
+            g.Children.Add(new Border
+            {
+                Background = GradienteMarca(),
+                CornerRadius = new CornerRadius(13),
+                Padding = new Thickness(12, 5, 14, 5),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top,
+                Child = linha,
+            });
+            return new Border
+            {
+                Background = FaixaMarca(),
+                BorderBrush = Res("LinhaForte"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(18),
+                Padding = new Thickness(30, 26, 30, 26),
+                Margin = new Thickness(0, 0, 0, 26),
+                Child = g,
+            };
         }
 
         private Button BotaoIconeTexto(string glifo, string texto, Func<Task> acao, string estilo = "BotaoTexto")
@@ -480,7 +510,9 @@ namespace PrimeTechHub
                     Participantes = quem.ToList(),
                 };
                 e2.InicioUtc = Lisboa.ParaUtc(diaTodo ? data : data + hora);
-                e2.FimUtc = !diaTodo && duracao.HasValue ? e2.InicioUtc + duracao.Value : (DateTime?)null;
+                e2.FimUtc = !diaTodo && duracao.HasValue ? e2.InicioUtc + duracao.Value
+                    : diaTodo ? Calendario.FimDiaTodo(ev, e2.InicioUtc) // vários dias (ex.: férias): mantém quantos eram
+                    : (DateTime?)null;
                 guardar.IsEnabled = false;
                 if (await MudarAsync(() => _equipa.GuardarEventoAsync(e2), erro))
                 {
@@ -680,7 +712,13 @@ namespace PrimeTechHub
 
         private FrameworkElement VistaTarefas()
         {
+            var root = new StackPanel();
+            var plano = _cronograma.Plano(Dados);
+            // Só com a equipa já lida (logo depois de entrar ainda está vazia) e enquanto nada do cronograma foi trazido.
+            if (plano.Total > 0 && _conta != EstadoConta.SemConta && Dados.LidoEmUtc > DateTime.MinValue && !_cronograma.JaImportado(Dados))
+                root.Children.Add(FaixaCronograma(plano));
             var g = new UniformGrid { Columns = 3, Margin = new Thickness(-8, 0, -8, 0) };
+            root.Children.Add(g);
             foreach (var (estado, nome) in Colunas3)
             {
                 var tarefas = Dados.Tarefas.Where(t => t.Estado == estado).ToList();
@@ -718,7 +756,155 @@ namespace PrimeTechHub
                     Child = col,
                 });
             }
-            return g;
+            return root;
+        }
+
+        // ---------- Cronograma da PAP ----------
+
+        /// <summary>Faixa por cima do quadro: o que do cronograma ainda não está na Equipa, com o botão para o trazer.</summary>
+        private FrameworkElement FaixaCronograma(ImportPlano plano)
+        {
+            var caixa = new Border
+            {
+                Background = FaixaMarca(),
+                BorderBrush = Res("LinhaForte"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(22, 18, 22, 18),
+                Margin = new Thickness(0, 0, 0, 18),
+            };
+            var g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var q = QuadradoIcone("", 46, 21);
+            q.Margin = new Thickness(0, 0, 18, 0);
+            g.Children.Add(q);
+
+            var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var t = Texto("O cronograma da PAP ainda não está no quadro", 17, "Texto", FontWeights.SemiBold, true);
+            t.Foreground = Brushes.White;
+            textos.Children.Add(t);
+            textos.Children.Add(Texto(ResumoPlano(plano) + " de janeiro a abril de 2027, com quem faz o quê e os prazos.", 14, "TextoSuave"));
+            Grid.SetColumn(textos, 1);
+            g.Children.Add(textos);
+
+            var trazer = BotaoIconeTexto("", "Trazer o cronograma", () => { AbrirImportarCronograma(); return Task.CompletedTask; }, "BotaoPrincipal");
+            trazer.IsEnabled = PodeMudar;
+            trazer.ToolTip = PodeMudar ? "Cria as tarefas e as marcações que faltam" : "Liga a internet para trazer o cronograma";
+            trazer.VerticalAlignment = VerticalAlignment.Center;
+            trazer.Margin = new Thickness(18, 0, 0, 0);
+            Grid.SetColumn(trazer, 2);
+            g.Children.Add(trazer);
+            caixa.Child = g;
+            return caixa;
+        }
+
+        private static string ResumoPlano(ImportPlano p)
+        {
+            var partes = new List<string>();
+            if (p.Tarefas.Count > 0) partes.Add(p.Tarefas.Count + (p.Tarefas.Count == 1 ? " tarefa" : " tarefas"));
+            if (p.Eventos.Count > 0) partes.Add(p.Eventos.Count + (p.Eventos.Count == 1 ? " marcação" : " marcações"));
+            return Maiuscula(string.Join(" e ", partes));
+        }
+
+        private void AbrirImportarCronograma()
+        {
+            var plano = _cronograma.Plano(Dados);
+            if (plano.Total == 0) return;
+
+            var sp = new StackPanel();
+            var titulo = Texto("Trazer o cronograma da PAP?", 22, "Texto", FontWeights.SemiBold, true);
+            titulo.Foreground = Brushes.White;
+            sp.Children.Add(titulo);
+            var frase = Texto("Vai criar " + ResumoPlano(plano).ToLower(Pt) + ", com a tua conta. Cada tarefa fica com o prazo do cronograma " +
+                              "e com quem a faz, quando essa pessoa tem conta CEO; os nomes ficam sempre nas notas. " +
+                              "O que já está no quadro não se repete.", 15, "TextoSuave");
+            frase.Margin = new Thickness(0, 10, 0, 0);
+            frase.LineHeight = 23;
+            sp.Children.Add(frase);
+
+            // As primeiras tarefas, para se ver o que vem.
+            var lista = new StackPanel { Margin = new Thickness(0, 16, 0, 0) };
+            foreach (var tf in plano.Tarefas.Take(5))
+                lista.Children.Add(Texto("•  " + tf.Titulo + " · até " + tf.Prazo.Value.ToString("d 'de' MMM", Pt), 14, "Texto"));
+            int resto = plano.Tarefas.Count - 5 + plano.Eventos.Count;
+            if (resto > 0) lista.Children.Add(Texto("…e mais " + resto + ".", 14, "TextoSuave"));
+            sp.Children.Add(lista);
+
+            var progresso = Texto("", 14, "Destaque");
+            progresso.Margin = new Thickness(0, 14, 0, 0);
+            progresso.Visibility = Visibility.Collapsed;
+            sp.Children.Add(progresso);
+            var erro = Texto("", 14, "Aviso");
+            erro.Margin = new Thickness(0, 10, 0, 0);
+            erro.Visibility = Visibility.Collapsed;
+            sp.Children.Add(erro);
+
+            var trazer = new Button { Style = (Style)FindResource("BotaoPrincipal"), Content = "Trazer", IsDefault = true };
+            var cancelar = new Button { Style = (Style)FindResource("BotaoSecundario"), Content = "Cancelar" };
+            sp.Children.Add(Botoes(trazer, cancelar));
+
+            trazer.Click += async (s, e) =>
+            {
+                trazer.IsEnabled = cancelar.IsEnabled = false;
+                erro.Visibility = Visibility.Collapsed;
+                progresso.Text = "A ver o que já está no quadro…";
+                progresso.Visibility = Visibility.Visible;
+                int feitos = 0, total = 0;
+                var api = _equipa;
+                bool ok = false;
+                try
+                {
+                    ok = await MudarAsync(async () =>
+                    {
+                        // Relê a equipa antes de criar: o que se via podia estar desatualizado (acabou de se entrar,
+                        // ou outro CEO já trouxe o cronograma noutro PC). Assim nunca se cria o que já lá está.
+                        plano = _cronograma.Plano(await api.LerTudoAsync());
+                        total = plano.Total;
+                        // Uma coisa de cada vez; cada coisa criada sai do plano: "Tentar outra vez" cria só o que falta.
+                        foreach (var tf in plano.Tarefas.ToList())
+                        {
+                            progresso.Text = "A criar " + (feitos + 1) + " de " + total + "…";
+                            await api.GuardarTarefaAsync(tf);
+                            plano.Tarefas.Remove(tf);
+                            feitos++;
+                        }
+                        foreach (var ev in plano.Eventos.ToList())
+                        {
+                            progresso.Text = "A criar " + (feitos + 1) + " de " + total + "…";
+                            await api.GuardarEventoAsync(ev);
+                            plano.Eventos.Remove(ev);
+                            feitos++;
+                        }
+                        progresso.Text = "A atualizar o quadro…";
+                    }, erro);
+                }
+                catch (Exception ex) when (!(ex is SupabaseErro))
+                {
+                    // Resposta inesperada do servidor: não deixa o painel preso nem esconde o que já foi criado.
+                    MostrarErro(erro, "Algo correu mal (" + ex.Message + ").");
+                    await LerEquipaAsync();
+                }
+                if (ok)
+                {
+                    FecharPainel();
+                    if (total == 0) Mensagem("O cronograma já estava no quadro: não foi preciso criar nada.");
+                    RedesenharMantendoPosicao();
+                    return;
+                }
+                if (feitos > 0)
+                {
+                    erro.Text = "Ficaram criadas " + feitos + " de " + total + ". " + erro.Text + " Carrega em «Tentar outra vez» para criar só o que falta.";
+                    erro.Visibility = Visibility.Visible;
+                    await LerEquipaAsync();
+                }
+                progresso.Visibility = Visibility.Collapsed;
+                trazer.IsEnabled = cancelar.IsEnabled = true;
+                trazer.Content = "Tentar outra vez";
+            };
+            cancelar.Click += (s, e) => { if (!_aGuardar) FecharPainel(); };
+            AbrirPainel(sp, 560, fechaFora: true);
         }
 
         private FrameworkElement CartaoTarefa(EquipaTarefa t)

@@ -19,14 +19,21 @@ O [`PrimeTech Hub.exe`](PrimeTech%20Hub.exe) está nesta pasta (`hub/`), ao lado
 
 Para organizar o trabalho dos CEOs da PrimeTech: reuniões, entregas, tarefas e avisos, iguais para todos.
 
-- **Entrar** (canto de cima): com o email e a palavra-passe da conta do site ou da app BussTrack. Só as contas com o cargo **CEO** passam. As outras recebem uma mensagem e não entram.
+- **Entrar** (no fundo da barra lateral): com o email e a palavra-passe da conta do site ou da app BussTrack. Só as contas com o cargo **CEO** passam. As outras recebem uma mensagem e não entram.
 - Depois de entrar aparece o separador **Equipa**, com três partes:
   - **Calendário:** o mês com as marcações coloridas por tipo (reunião, entrega, apresentação, outro). Carrega num dia para o ver; carrega outra vez para marcar. A hora e a duração escolhem-se com setas e botões, sem escrever.
-  - **Tarefas:** três colunas (Por fazer, Em curso, Feito). As setas ‹ › passam uma tarefa para a coluna ao lado. O prazo passado fica a vermelho.
+  - **Tarefas:** três colunas (Por fazer, Em curso, Feito). As setas ‹ › passam uma tarefa para a coluna ao lado. O prazo passado fica a vermelho. Enquanto faltar alguma coisa do cronograma da PAP, aparece em cima **Trazer o cronograma**: cria as tarefas (com prazo, quem as faz e os nomes nas notas) e as marcações (avaliação intermédia, entrega do relatório, defesa, interrupções letivas). O que já existe não se repete. O cronograma está em [`cronograma.json`](cronograma.json).
   - **Avisos:** frases curtas (até 280 letras) para a equipa, com quem escreveu e há quanto tempo.
 - No **Início** aparece **Esta semana**: quantos dias faltam para a apresentação da PAP (a marcação do tipo Apresentação), o que vem a seguir e as tarefas com prazo perto.
+- **A minha conta** (carregar no nome, no fundo da barra lateral): o nome, o email e o cargo; quantas tarefas tens por acabar, quantas estão atrasadas e o que tens marcado nos próximos 7 dias; as tuas tarefas e a tua semana; e **Neste PC**: a pasta dos documentos privados, a ligação à equipa (**Atualizar**) e **Sair da conta**.
 - **Sem internet**, o Hub mostra o que estava guardado, só para ver, e uma barra com **Tentar outra vez**.
 - A sessão fica guardada neste PC (cifrada pelo Windows, em `%LOCALAPPDATA%\PrimeTech Hub`). A palavra-passe nunca é guardada. **Sair da conta** apaga a sessão e a cópia dos dados.
+
+## Empresa
+
+A funcionalidade **Empresa** junta o material da PrimeTech que se pode mostrar a toda a gente: o flyer, o cartão de visita, os fluxogramas dos sites e o guia da marca (em [`documentacao/empresa/`](../documentacao/empresa/)).
+
+Por baixo estão os **Documentos privados**: o plano de negócios, as projeções financeiras, a componente de gestão, o relatório, a orçamentação, o cronograma e o anteprojeto. **Não estão no GitHub** (o repositório é público). Cada PC escolhe uma vez a pasta onde eles estão (por exemplo, a pasta partilhada da equipa no OneDrive), com **Escolher a pasta**. O Hub procura lá os ficheiros pelo nome e mostra a versão mais recente de cada um (PDF primeiro). Os PDF abrem dentro do Hub, os outros no programa do Windows. Os documentos pessoais (pastas `individual`, mapas de férias e afins) nunca aparecem.
 
 Os dados vivem no Supabase, nas tabelas da migração [`005_equipa.sql`](../base-dados/migracoes/005_equipa.sql). As regras de acesso (RLS) só deixam ler e mudar a quem é CEO, por isso o Hub só leva a chave pública.
 
@@ -57,7 +64,7 @@ Acrescentar uma entrada ao [`projetos.json`](projetos.json), nesta pasta:
 {
   "nome": "Nome no cartão",
   "descricao": "Uma frase curta.",
-  "grupo": "Sites | App | Base de dados | Apresentação e guiões | Documentação (ou outro)",
+  "grupo": "Sites | App | Base de dados | Apresentação e guiões | Documentação | Empresa (ou outro)",
   "tipo": "site | app | codigo | documento",
   "caminho": "pasta/ou/ficheiro (relativo à raiz, com /)",
   "abrir": "só na app: o .slnx a abrir no Visual Studio",
@@ -86,14 +93,15 @@ Em Release, o `.exe` é copiado para esta pasta (`hub/PrimeTech Hub.exe`). Teste
 dotnet test hub\PrimeTechHub.Tests
 ```
 
-Para testes automáticos com a janela atrás das outras e sem roubar o foco, abrir com a variável `PRIMETECH_HUB_SEGUNDO_PLANO=1`. Com `PRIMETECH_HUB_EQUIPA_EXEMPLO=1` também, a área da equipa abre com dados de exemplo, só para ver (sem conta e sem mudar nada).
+Para testes automáticos com a janela atrás das outras e sem roubar o foco, abrir com a variável `PRIMETECH_HUB_SEGUNDO_PLANO=1`. Com `PRIMETECH_HUB_EQUIPA_EXEMPLO=1` também, a área da equipa abre com dados de exemplo, só para ver (sem conta e sem mudar nada). Em modo de teste, a sessão fica numa pasta à parte (`%TEMP%\PrimeTech Hub (testes)`): nunca mexe na de quem usa o Hub. `PRIMETECH_HUB_PASTA_PRIVADA=<pasta>` escolhe a pasta dos documentos privados só nessa vez (não se grava).
 
 ## Como está feito
 
 - `PrimeTechHub/Core/`: a lógica sem interface (lista, área da equipa, localizar o repositório, botões de cada tipo, Markdown, estado do README, procura sem acentos, glossário, definições, ferramentas, cópia local). Os testes usam estes mesmos ficheiros.
 - `MainWindow.xaml(.cs)`: a janela, a navegação e o leitor. `MainWindow.Vistas.cs`: as páginas (Início, separadores, ficha, glossário, procura).
-- Área da equipa: `Core/Supabase.cs` (entrar, renovar a sessão, pedidos), `Core/EquipaApi.cs` (ler e gravar), `Core/Calendario.cs` (datas em hora de Lisboa), `Core/Cofre.cs` (sessão e cópia cifradas). Os ecrãs estão em `MainWindow.Conta.cs` (entrar e sair) e `MainWindow.Equipa.cs` (calendário, tarefas, avisos, Esta semana).
+- Área da equipa: `Core/Supabase.cs` (entrar, renovar a sessão, pedidos), `Core/EquipaApi.cs` (ler e gravar), `Core/Calendario.cs` (datas em hora de Lisboa), `Core/Cofre.cs` (sessão e cópia cifradas). Os ecrãs estão em `MainWindow.Conta.cs` (entrar e sair), `MainWindow.ContaPagina.cs` (A minha conta) e `MainWindow.Equipa.cs` (calendário, tarefas, avisos, Esta semana, trazer o cronograma, com `Core/Cronograma.cs`).
+- Empresa: `MainWindow.Empresa.cs` (documentos privados) e `Core/DocumentosPrivados.cs` (procurar na pasta escolhida, por nome, sem os documentos pessoais).
 - `Ui/`: o cursor em pontinho (cursor verdadeiro do Windows, sem atraso) e as animações. As animações são curtas (150–250 ms) e só de entrada, nada em ciclo. Desligam-se se o Windows tiver as animações desligadas.
-- `DocViewer.cs`: o leitor (WebView2). As ligações dos documentos só abrem ficheiros do repositório. Nunca abrem pastas de rede nem programas. As páginas da internet abrem no browser.
+- `DocViewer.cs`: o leitor (WebView2). As ligações dos documentos só abrem ficheiros do repositório (e os PDF da pasta privada escolhida). Nunca abrem pastas de rede nem programas. As páginas da internet abrem no browser.
 - `EmbeddedAssemblies.cs`: as DLLs do WebView2 vão dentro do `.exe`. O `WebView2Loader.dll` e os dados do visualizador ficam em `%LOCALAPPDATA%\PrimeTech Hub`, nunca na pasta do repositório.
 - A janela é desenhada por software (`App.xaml.cs`): nalguns PCs o WPF acelerado mostrava-a em branco.

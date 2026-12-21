@@ -82,6 +82,31 @@ namespace PrimeTechHub.Core
                 .OrderBy(t => t.Prazo.Value).ToList();
         }
 
+        /// <summary>As minhas tarefas por acabar: primeiro as que têm prazo (a mais urgente primeiro), depois as sem prazo.</summary>
+        public static List<EquipaTarefa> MinhasTarefas(IEnumerable<EquipaTarefa> tarefas, Guid eu) =>
+            tarefas.Where(t => t.Estado != EstadoTarefa.Feito && t.Responsavel == eu)
+                .OrderBy(t => t.Prazo.HasValue ? 0 : 1).ThenBy(t => t.Prazo ?? DateTime.MaxValue).ToList();
+
+        /// <summary>Os eventos em que participo ou que marquei, de agora até ao fim do 7.º dia (hoje conta como o 1.º).</summary>
+        public static List<EquipaEvento> MinhaSemana(IEnumerable<EquipaEvento> eventos, Guid eu, DateTime agoraUtc)
+        {
+            var limite = Lisboa.ParaUtc(Lisboa.Hoje(agoraUtc).AddDays(7));
+            return eventos.Where(e => (e.CriadoPor == eu || e.Participantes.Contains(eu)) && FimUtc(e) >= agoraUtc && e.InicioUtc < limite)
+                .OrderBy(e => e.InicioUtc).ToList();
+        }
+
+        /// <summary>
+        /// Ao guardar um evento de dia inteiro que durava vários dias (por exemplo, as férias da Páscoa),
+        /// o fim acompanha a data nova e mantém o número de dias. Um só dia, ou um evento com horas: null.
+        /// </summary>
+        public static DateTime? FimDiaTodo(EquipaEvento original, DateTime novoInicioUtc)
+        {
+            if (original == null || !original.DiaTodo || !original.FimUtc.HasValue || original.FimUtc.Value <= original.InicioUtc) return null;
+            int dias = (Lisboa.DeUtc(original.FimUtc.Value).Date - DiaInicio(original)).Days;
+            if (dias <= 1) return null;
+            return Lisboa.ParaUtc(Lisboa.DeUtc(novoInicioUtc).Date.AddDays(dias));
+        }
+
         public static bool Atrasada(EquipaTarefa t, DateTime agoraUtc) =>
             t.Estado != EstadoTarefa.Feito && t.Prazo.HasValue && t.Prazo.Value.Date < Lisboa.Hoje(agoraUtc);
 

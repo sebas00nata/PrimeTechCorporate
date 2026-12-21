@@ -25,6 +25,7 @@ namespace PrimeTechHub
         private RepoInfo _repo;
         private Catalog _catalog;
         private List<GlossaryTerm> _glossario = new List<GlossaryTerm>();
+        private Cronograma _cronograma = new Cronograma();
         private StatusInfo _estado = new StatusInfo();
         private ToolState _tools = new ToolState();
         private readonly Settings _settings = Settings.Load(Settings.DefaultPath);
@@ -33,6 +34,7 @@ namespace PrimeTechHub
 
         // O que se está a ver
         private string _separador = "inicio";
+        private bool _animarNumeros = true;
         private Project _ficha;
         private bool _aProcurar;
         private bool _tracoPendente;
@@ -113,6 +115,7 @@ namespace PrimeTechHub
         {
             _catalog = Catalog.LoadFrom(_repo.Root, out var aviso);
             _glossario = Glossary.LoadFrom(_repo.Root);
+            _cronograma = Cronograma.LoadFrom(_repo.Root);
             _viewer.Raiz = _repo.Root;
             try
             {
@@ -162,12 +165,14 @@ namespace PrimeTechHub
         private void Mostrar(bool animar = true)
         {
             if (_catalog == null) return;
+            _animarNumeros = animar; // ao redesenhar (por exemplo, quando a equipa acaba de ler) os números não voltam a contar
             FrameworkElement vista;
             if (_aProcurar) vista = VistaProcura(Procura.Text);
             else if (_ficha != null) vista = VistaFicha(_ficha);
             else if (_separador == "inicio") vista = VistaInicio();
             else if (_separador == "glossario") vista = VistaGlossario();
             else if (_separador == "equipa") vista = VistaEquipa();
+            else if (_separador == Conta) vista = VistaConta();
             else vista = VistaGrupo(_separador);
 
             Vista.Child = vista;
@@ -182,6 +187,7 @@ namespace PrimeTechHub
             if (LeitorAberto) CloseDoc(); // a barra lateral está sempre à vista: mudar de funcionalidade fecha o documento
             _separador = (string)rb.Tag;
             _ficha = null;
+            MarcarConta();
             if (_aProcurar || Procura.Text.Length > 0) { _aProcurar = false; Procura.Text = ""; }
             // O separador escolhido fica a negrito e muda de largura: o traço só desliza depois de as medidas
             // novas estarem feitas (senão o SizeChanged cortava a animação e o traço saltava).
@@ -233,6 +239,7 @@ namespace PrimeTechHub
 
         private string NomeSeparador(string tag)
         {
+            if (tag == Conta) return "A minha conta";
             var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => (string)r.Tag == tag);
             return rb != null ? System.Windows.Automation.AutomationProperties.GetName(rb) : tag;
         }

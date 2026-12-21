@@ -31,6 +31,9 @@ namespace PrimeTechHub
         /// <summary>A pasta do repositório: as ligações dos documentos só abrem ficheiros cá de dentro.</summary>
         public string Raiz { get; set; }
 
+        /// <summary>A pasta dos documentos privados deste PC (ou null): os PDF de lá também abrem no leitor.</summary>
+        public string PastaExtra { get; set; }
+
         public DocViewer(Border host) => _host = host;
 
         public double Zoom => _web?.ZoomFactor ?? 1.0;
@@ -170,8 +173,9 @@ namespace PrimeTechHub
             catch (UriFormatException) { e.Cancel = true; return; }
             if (!e.IsUserInitiated) return;
 
-            // Só ficheiros do repositório (ou a página do próprio leitor, para as âncoras).
-            if (!ProjectActions.IsInside(Raiz, path) && !ProjectActions.IsInside(LeitorFolder, path)) { e.Cancel = true; return; }
+            // Só ficheiros do repositório, da pasta privada escolhida neste PC, ou a página do próprio leitor (para as âncoras).
+            // (O WebView2 conta como "iniciadas pelo utilizador" também as navegações pedidas pelo Hub.)
+            if (!ProjectActions.IsInside(Raiz, path) && !ProjectActions.IsInside(LeitorFolder, path) && !ProjectActions.IsInside(PastaExtra, path)) { e.Cancel = true; return; }
 
             if (Directory.Exists(path))
             {

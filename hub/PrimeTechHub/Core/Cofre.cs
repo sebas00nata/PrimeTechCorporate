@@ -17,7 +17,11 @@ namespace PrimeTechHub.Core
     {
         private static readonly byte[] Entropia = Encoding.UTF8.GetBytes("PrimeTechHub");
 
-        private static string Pasta => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PrimeTech Hub");
+        // Os testes automáticos (PRIMETECH_HUB_SEGUNDO_PLANO=1) usam uma pasta à parte: nunca leem, gravam
+        // nem apagam a sessão verdadeira de quem está a usar o Hub neste PC.
+        private static string Pasta => Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEGUNDO_PLANO") == "1"
+            ? Path.Combine(Path.GetTempPath(), "PrimeTech Hub (testes)")
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PrimeTech Hub");
 
         public static string SessaoPath => Path.Combine(Pasta, "sessao.dat");
 

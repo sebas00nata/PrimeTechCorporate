@@ -61,6 +61,9 @@ namespace PrimeTechHub
         /// <summary>No arranque: se havia sessão guardada, renova-a e confirma que ainda é CEO.</summary>
         private async Task RestaurarSessaoAsync()
         {
+            // Os testes automáticos (segundo plano) nunca usam a sessão guardada: renová-la gastava o token
+            // da janela verdadeira que a pessoa tem aberta (o servidor recusa tokens reutilizados).
+            if (Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEGUNDO_PLANO") == "1") return;
             var g = SessaoGuardada.Ler(Cofre.SessaoPath);
             if (g == null) return;
             _quem = g;
@@ -152,7 +155,7 @@ namespace PrimeTechHub
             _dadosEquipa = null;
             Cofre.Apagar(Cofre.SessaoPath);
             Cofre.Apagar(Cofre.EquipaPath);
-            if (_separador == "equipa") IrPara("inicio");
+            if (_separador == "equipa" || _separador == Conta) IrPara("inicio");
             AtualizarConta();
         }
 
@@ -182,7 +185,7 @@ namespace PrimeTechHub
             AjustarCabecalho();
             MoverTraco(false);
             // Volta a desenhar o Início ("Esta semana") ou a Equipa, sem mexer na procura nem nas fichas.
-            if (!_aProcurar && _ficha == null && (_separador == "inicio" || _separador == "equipa")) RedesenharMantendoPosicao();
+            if (!_aProcurar && _ficha == null && (_separador == "inicio" || _separador == "equipa" || _separador == Conta)) RedesenharMantendoPosicao();
         }
 
         private async void SemInternetTentar_Click(object sender, RoutedEventArgs e) => await LigarAsync();
@@ -194,7 +197,7 @@ namespace PrimeTechHub
             // No arranque, a conta guardada ainda se está a ligar (o servidor gratuito pode demorar a acordar).
             if (_conta == EstadoConta.SemConta && _equipa != null) Mensagem("Ainda a ligar à conta guardada neste PC. Espera uns segundos.");
             else if (_conta == EstadoConta.SemConta) AbrirPainelEntrar();
-            else AbrirPainelConta();
+            else AbrirMinhaConta();
         }
 
         private void AbrirPainelEntrar()
@@ -293,40 +296,6 @@ namespace PrimeTechHub
             FecharPainel();
             AtualizarConta();
             await LerEquipaAsync();
-        }
-
-        private void AbrirPainelConta()
-        {
-            var sp = new StackPanel();
-            var linha = new StackPanel { Orientation = Orientation.Horizontal };
-            linha.Children.Add(Iniciais(_quem?.Nome, 52, 18));
-            var textos = new StackPanel { Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            var nome = Texto(_quem?.Nome ?? "", 22, "Texto", FontWeights.SemiBold, true);
-            nome.Foreground = Brushes.White;
-            textos.Children.Add(nome);
-            textos.Children.Add(Texto(_quem?.Email ?? "", 14, "TextoSuave"));
-            linha.Children.Add(textos);
-            sp.Children.Add(linha);
-
-            var estado = Texto(_conta == EstadoConta.SemInternet
-                ? "Sem internet: só podes ver o que estava guardado."
-                : "Tens acesso à área da equipa (conta CEO).", 15, "TextoSuave");
-            estado.Margin = new Thickness(0, 20, 0, 0);
-            sp.Children.Add(estado);
-
-            var sair = new Button { Style = (Style)FindResource("BotaoSecundario"), Content = "Sair da conta" };
-            var fechar = new Button { Style = (Style)FindResource("BotaoPrincipal"), Content = "Fechar", IsDefault = true };
-            sair.Click += (s, e) =>
-            {
-                // Sai logo neste PC; o aviso ao servidor (só desta sessão) segue em segundo plano, mesmo sem internet.
-                var cliente = _equipa?.Cliente;
-                FecharPainel();
-                SairParaSemConta();
-                if (cliente != null) _ = cliente.SairAsync();
-            };
-            fechar.Click += (s, e) => FecharPainel();
-            sp.Children.Add(Botoes(fechar, sair));
-            AbrirPainel(sp, 460, fechaFora: true);
         }
 
         // ---------- Painel por cima ----------
