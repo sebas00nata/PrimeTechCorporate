@@ -97,13 +97,14 @@ namespace PrimeTechHub
             foreach (var (id, nome) in new[] { ("calendario", "Calendário"), ("tarefas", "Tarefas" + (porAcabar > 0 ? " · " + porAcabar : "")), ("avisos", "Avisos" + (Dados.Avisos.Count > 0 ? " · " + Dados.Avisos.Count : "")) })
             {
                 var p = new ToggleButton { Style = (Style)FindResource("Pastilha"), Tag = "aba", Content = nome, IsChecked = _equipaParte == id, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(18, 9, 18, 9) };
+                ComChave(p, "parte-" + id);
                 // Checked (e não Click): também funciona com leitores de ecrã, que só alternam o botão.
                 p.Checked += (s, e) =>
                 {
                     if (_equipaParte == id) return;
                     _sentidoParte = Navegacao.Sentido(new[] { "calendario", "tarefas", "avisos" }, _equipaParte, id);
                     _equipaParte = id;
-                    Dispatcher.BeginInvoke(new Action(() => Mostrar(animar: false)));
+                    Dispatcher.BeginInvoke(new Action(() => RedesenharMantendoPosicao(paraOTopo: true)));
                 };
                 p.Unchecked += (s, e) => { if (_equipaParte == id) p.IsChecked = true; };
                 partes.Children.Add(p);
@@ -114,7 +115,11 @@ namespace PrimeTechHub
             FrameworkElement corpo = _equipaParte == "tarefas" ? VistaTarefas() : _equipaParte == "avisos" ? VistaAvisos() : VistaCalendario();
             root.Children.Add(corpo);
             // Ao mudar de parte, só ela entra, do lado da pastilha escolhida; o resto da página não se mexe.
-            if (_sentidoParte != 0) Anim.Entrar(corpo, 0, 0, 220, _sentidoParte * 32);
+            if (_sentidoParte != 0)
+            {
+                Anim.Entrar(corpo, 0, 0, 220, _sentidoParte * 32);
+                _entradaAte = DateTime.UtcNow.AddMilliseconds(260);
+            }
             _sentidoParte = 0;
             return root;
         }
@@ -201,6 +206,7 @@ namespace PrimeTechHub
             nav.Children.Add(mes);
             nav.Children.Add(BotaoSeta("chevron-right", "Mês seguinte", () => MudarMes(_mesVisto.AddMonths(1))));
             var hoje = new Button { Style = (Style)FindResource("BotaoSecundario"), Content = "Hoje", Margin = new Thickness(12, 0, 0, 0), Padding = new Thickness(16, 7, 16, 7) };
+            ComChave(hoje, "hoje");
             hoje.Click += (s, e) => { _diaEscolhido = HojeLisboa; MudarMes(HojeLisboa); };
             nav.Children.Add(hoje);
             topo.Children.Add(nav);
@@ -224,6 +230,7 @@ namespace PrimeTechHub
             {
                 Anim.Entrar(dias, 0, 0, 240, _sentidoMes * 48);
                 Anim.Entrar(mes, 0, 0, 240, _sentidoMes * 16);
+                _entradaAte = DateTime.UtcNow.AddMilliseconds(280);
                 _sentidoMes = 0;
             }
 
@@ -322,6 +329,7 @@ namespace PrimeTechHub
                 FocusVisualStyle = (Style)FindResource("AnelFocoDentro"),
             };
             System.Windows.Automation.AutomationProperties.SetName(b, (eHoje ? "Hoje, " : "") + dia.ToString("d 'de' MMMM", Pt) + (escolhido ? ", escolhido" : "") + (eventos.Count > 0 ? ", " + eventos.Count + (eventos.Count == 1 ? " marcação" : " marcações") : ""));
+            ComChave(b, "dia-" + dia.ToString("yyyy-MM-dd"));
             if (!escolhido)
             {
                 var normal = contorno.Color;
@@ -588,7 +596,7 @@ namespace PrimeTechHub
                     return;
                 }
                 b.IsEnabled = false;
-                if (await MudarAsync(apagar, erro)) { FecharPainel(); RedesenharMantendoPosicao(); }
+                if (await MudarAsync(apagar, erro)) FecharPainel();
                 b.IsEnabled = true;
             };
             return b;
@@ -610,7 +618,7 @@ namespace PrimeTechHub
             if (!PodeMudar)
             {
                 var porque = _conta == EstadoConta.SemConta ? "A sessão terminou. Entra outra vez para mudar." : "Sem internet. Para mudar, liga a internet.";
-                if (erro != null) MostrarErro(erro, porque); else Mensagem(porque);
+                if (erro != null) MostrarErro(erro, porque); else Mensagem(porque, TipoNota.Aviso);
                 return false;
             }
             // Enquanto o pedido está a meio, o painel não se fecha (senão o resultado ou o erro perdiam-se).
@@ -627,7 +635,7 @@ namespace PrimeTechHub
                 {
                     case ErroTipo.JaApagado:
                         FecharPainel();
-                        Mensagem(e.Message);
+                        Mensagem(e.Message, TipoNota.Aviso);
                         await LerEquipaAsync();
                         break;
                     case ErroTipo.SessaoRecusada:
@@ -733,23 +741,26 @@ namespace PrimeTechHub
 
         private readonly Dictionary<long, FrameworkElement> _cartoesTarefa = new Dictionary<long, FrameworkElement>();
 
-        /// <summary>Redesenha o quadro e leva cada cartão, a deslizar, de onde estava até onde ficou: vê-se a tarefa mudar de coluna.</summary>
-        private void RedesenharTarefas()
+        /// <summary>Onde está cada cartão do quadro, se ele estiver à vista.</summary>
+        private Dictionary<long, Point> LugaresDasTarefas() => _cartoesTarefa
+            .Where(c => c.Value.IsArrangeValid && c.Value.ActualWidth > 0 && Vista.IsAncestorOf(c.Value))
+            .ToDictionary(c => c.Key, c => c.Value.TransformToAncestor(Vista).Transform(new Point(0, 0)));
+
+        /// <summary>Leva cada cartão, a deslizar, de onde estava até onde ficou: vê-se a tarefa mudar de coluna.</summary>
+        private void LevarTarefas(Dictionary<long, Point> antes)
         {
-            var antes = _cartoesTarefa.Where(c => Vista.IsAncestorOf(c.Value)).ToDictionary(c => c.Key, c => c.Value.TransformToAncestor(Vista).Transform(new Point(0, 0)));
-            RedesenharMantendoPosicao();
-            if (!Anim.Ligadas || antes.Count == 0) return;
+            if (!Anim.Ligadas || antes.Count == 0 || _cartoesTarefa.Count == 0 || !Vista.IsAncestorOf(_cartoesTarefa.Values.First())) return;
             Vista.UpdateLayout();
             foreach (var c in _cartoesTarefa)
             {
-                if (!Vista.IsAncestorOf(c.Value) || !antes.TryGetValue(c.Key, out var de)) continue;
+                if (!antes.TryGetValue(c.Key, out var de)) continue;
                 var d = de - c.Value.TransformToAncestor(Vista).Transform(new Point(0, 0));
                 if (d.Length < 1) continue;
                 // A coluna de chegada fica por cima das outras enquanto o cartão as atravessa.
                 if (Math.Abs(d.X) > 1 && c.Value.Parent is FrameworkElement col && col.Parent is Border coluna) Panel.SetZIndex(coluna, 1);
                 Anim.Viajar(c.Value, d.X, d.Y, 360);
+                _entradaAte = DateTime.UtcNow.AddMilliseconds(400);
             }
-            _entradaAte = DateTime.UtcNow.AddMilliseconds(400);
         }
 
         private FrameworkElement VistaTarefas()
@@ -987,7 +998,7 @@ namespace PrimeTechHub
             baixo.Children.Add(info);
             sp.Children.Add(baixo);
 
-            var c = CartaoInterativo(sp, () => AbrirEditorTarefa(t), t.Titulo, 14);
+            var c = ComChave(CartaoInterativo(sp, () => AbrirEditorTarefa(t), t.Titulo, 14), "tarefa-" + t.Id);
             c.Margin = new Thickness(0, 0, 0, 10);
             return c;
         }
@@ -1016,13 +1027,15 @@ namespace PrimeTechHub
         {
             var destino = (EstadoTarefa)((int)t.Estado + passo);
             Button b = null;
-            b = BotaoSeta(passo < 0 ? "chevron-left" : "chevron-right", "Passar para " + Colunas3[(int)destino].Nome, async () =>
+            b = BotaoSeta(passo < 0 ? "chevron-left" : "chevron-right", "Passar «" + t.Titulo + "» para " + Colunas3[(int)destino].Nome, async () =>
             {
+                LembrarFoco(b);
                 b.IsEnabled = false; // um duplo clique não manda o pedido duas vezes
                 var copia = new EquipaTarefa { Id = t.Id, Titulo = t.Titulo, Estado = destino, Responsavel = t.Responsavel, Prazo = t.Prazo, Notas = t.Notas };
-                if (await MudarAsync(() => _equipa.GuardarTarefaAsync(copia), null)) RedesenharTarefas();
-                else b.IsEnabled = PodeMudar;
+                // (Se correr bem, a leitura que vem a seguir já redesenha o quadro e leva o cartão.)
+                if (!await MudarAsync(() => _equipa.GuardarTarefaAsync(copia), null)) b.IsEnabled = PodeMudar;
             });
+            ComChave(b, "tarefa-" + t.Id + "/mover" + passo);
             b.Padding = new Thickness(9, 6, 9, 6);
             b.ToolTip = "Passar para \"" + Colunas3[(int)destino].Nome + "\"";
             b.IsEnabled = PodeMudar;
@@ -1109,7 +1122,7 @@ namespace PrimeTechHub
                     Notas = caixaNotas.Text,
                 };
                 guardar.IsEnabled = false;
-                if (await MudarAsync(() => _equipa.GuardarTarefaAsync(t2), erro)) { FecharPainel(); RedesenharMantendoPosicao(); }
+                if (await MudarAsync(() => _equipa.GuardarTarefaAsync(t2), erro)) FecharPainel();
                 guardar.IsEnabled = true;
             };
             cancelar.Click += (s, e) => { if (!_aGuardar) FecharPainel(); };
@@ -1149,9 +1162,9 @@ namespace PrimeTechHub
             {
                 var texto = caixa.Text.Trim();
                 if (texto.Length == 0) return;
+                LembrarFoco(caixa);
                 publicar.IsEnabled = caixa.IsEnabled = false;
-                if (await MudarAsync(() => _equipa.PublicarAvisoAsync(texto), null)) RedesenharMantendoPosicao();
-                else { publicar.IsEnabled = caixa.IsEnabled = true; }
+                if (!await MudarAsync(() => _equipa.PublicarAvisoAsync(texto), null)) publicar.IsEnabled = caixa.IsEnabled = true;
             }
             publicar.Click += async (s, e) => await Publicar();
             caixa.KeyDown += async (s, e) => { if (e.Key == Key.Enter) { e.Handled = true; await Publicar(); } };
@@ -1173,10 +1186,8 @@ namespace PrimeTechHub
         {
             var nome = Dados.NomeDe(a.CriadoPor) ?? "Alguém";
             var dp = new DockPanel { LastChildFill = true };
-            var apagar = BotaoSeta("trash", "Apagar aviso", () => Confirmar("Apagar este aviso?", "Apagar", async () =>
-            {
-                if (await MudarAsync(() => _equipa.ApagarAvisoAsync(a.Id), null)) RedesenharMantendoPosicao();
-            }));
+            var apagar = BotaoSeta("trash", "Apagar o aviso de " + nome + ": " + a.Texto, () => Confirmar("Apagar o aviso «" + (a.Texto.Length > 90 ? a.Texto.Substring(0, 90).TrimEnd() + "…" : a.Texto) + "»?", "Apagar", () => MudarAsync(() => _equipa.ApagarAvisoAsync(a.Id), null)));
+            ComChave(apagar, "aviso-" + a.Id);
             apagar.ToolTip = "Apagar aviso";
             apagar.IsEnabled = PodeMudar;
             apagar.VerticalAlignment = VerticalAlignment.Top;

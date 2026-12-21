@@ -138,7 +138,7 @@ namespace PrimeTechHub
                 await Medir("mes seguinte", () => MudarMes(_mesVisto.AddMonths(1)));
                 await Medir("tarefas", () => IrParaEquipa("tarefas"));
                 var tarefa = Dados.Tarefas.FirstOrDefault(t => t.Estado != EstadoTarefa.Feito);
-                if (tarefa != null) await Medir("tarefa muda de coluna", () => { tarefa.Estado++; RedesenharTarefas(); });
+                if (tarefa != null) await Medir("tarefa muda de coluna", () => { tarefa.Estado++; AtualizarConta(); });
                 await Medir("calendario", () => IrParaEquipa("calendario"));
                 await Medir("painel abre", () => AbrirEditorEvento(null, HojeLisboa));
                 await Medir("painel fecha", () => FecharPainel());

@@ -259,7 +259,7 @@
                                 <Setter TargetName="rato" Property="Background" Value="{StaticResource DestaqueFundo}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="#6F7F9C" />
+                                <Setter Property="Foreground" Value="{StaticResource DesligadoTexto}" />
                                 <Setter TargetName="rato" Property="Visibility" Value="Collapsed" />
                             </Trigger>
                         </ControlTemplate.Triggers>

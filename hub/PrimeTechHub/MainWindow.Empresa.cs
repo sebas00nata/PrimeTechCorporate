@@ -178,7 +178,7 @@ namespace PrimeTechHub
         {
             if (!File.Exists(d.Caminho))
             {
-                Mensagem("O ficheiro já não está na pasta:\n" + d.Caminho);
+                Mensagem("O ficheiro já não está na pasta:\n" + d.Caminho, TipoNota.Aviso);
                 RedesenharMantendoPosicao();
                 return;
             }

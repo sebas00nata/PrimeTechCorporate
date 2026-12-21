@@ -93,6 +93,8 @@ namespace PrimeTechHub.Tests
         [InlineData("TextoSuave", "CartaoHover", 4.5)]
         [InlineData("Ajuda", "CaixaFundo", 4.5)]
         [InlineData("DesligadoTexto", "DesligadoFundo", 4.5)]
+        [InlineData("DesligadoTexto", "Cartao", 4.5)]
+        [InlineData("DesligadoTexto", "FundoAlto", 4.5)]
         [InlineData("SobreDestaque", "Destaque", 4.5)]
         [InlineData("SobreDestaque", "DestaquePremido", 4.5)]
         [InlineData("Erro", "FundoAlto", 4.5)]
@@ -111,6 +113,17 @@ namespace PrimeTechHub.Tests
             double c = Contraste(CorDe(app, cor), CorDe(app, fundo));
             Assert.True(c >= minimo, $"{cor} sobre {fundo}: {c:0.00}");
         }
+
+        /// <summary>Uma cor escrita à mão num estilo escapava ao teste dos contrastes.</summary>
+        [Fact]
+        public void TextoDosEstilosUsaCoresComNome() =>
+            Assert.Empty(Regex.Matches(File.ReadAllText(Path.Combine(Pasta(), "App.xaml")), "Property=\"Foreground\" Value=\"#[0-9A-Fa-f]+\"").Cast<Match>().Select(m => m.Value));
+
+        /// <summary>Um erro não pode sair sozinho do ecrã: só as informações é que saem.</summary>
+        [Fact]
+        public void ErrosFicamAteSeremFechados() =>
+            Assert.Empty(Directory.GetFiles(Pasta(), "MainWindow*.cs").SelectMany(f => File.ReadAllLines(f))
+                .Where(l => Regex.IsMatch(l, @"\bMensagem\((e|ex)\.Message\)|\bMensagem\(porque\)|\bMensagem\(SupabaseErro(?!.*TipoNota)")).Select(l => l.Trim()));
 
         private static string CorDe(string app, string chave)
         {

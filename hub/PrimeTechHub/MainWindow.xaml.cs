@@ -170,6 +170,7 @@ namespace PrimeTechHub
             if (_catalog == null) return;
             // O que estava a meio (um cartão a crescer, um redesenho à espera) acaba aqui: conta sempre a última vista pedida.
             _acabarVoo?.Invoke();
+            Anim.PararRolar(Rolagem);
             _redesenhoPendente?.Stop();
             _redesenhoPendente = null;
             _cartoes.Clear();
@@ -337,7 +338,7 @@ namespace PrimeTechHub
             }
             catch (InvalidOperationException ex)
             {
-                Mensagem(ex.Message);
+                Mensagem(ex.Message, TipoNota.Aviso);
             }
             catch (Win32Exception ex)
             {
@@ -354,6 +355,7 @@ namespace PrimeTechHub
             _docPath = path;
             DocTitulo.Text = Path.GetExtension(path).Equals(".md", StringComparison.OrdinalIgnoreCase) ? DocViewer.Titulo(path) : titulo;
             Visualizador.Visibility = Visibility.Visible;
+            DarLugarAsNotas(); // uma nota que já cá estava ficava tapada pelo documento
             Migalhas.Visibility = Visibility.Collapsed;
             LeitorEsquerda.Visibility = LeitorFerramentas.Visibility = Visibility.Visible;
             Anim.Entrar(LeitorEsquerda, 0, -6, 200);
@@ -367,7 +369,7 @@ namespace PrimeTechHub
             {
                 CloseDoc();
                 Mensagem("Não foi possível mostrar o documento dentro do Hub" +
-                         (_tools.WebView2 ? "" : " (falta o WebView2)") + ". Vai abrir fora.\n\n" + ex.Message);
+                         (_tools.WebView2 ? "" : " (falta o WebView2)") + ". Vai abrir fora.\n\n" + ex.Message, TipoNota.Aviso);
                 OpenOutside(path);
             }
         }
