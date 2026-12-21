@@ -30,6 +30,7 @@
     <Compile Include="..\BussTrack\Models\FavoritesMerge.cs" Link="Models\FavoritesMerge.cs" />
     <Compile Include="..\BussTrack\Models\AppLink.cs" Link="Models\AppLink.cs" />
     <Compile Include="..\BussTrack\Models\AccountMessages.cs" Link="Models\AccountMessages.cs" />
+    <Compile Include="..\BussTrack\Models\WelcomeGate.cs" Link="Models\WelcomeGate.cs" />
   </ItemGroup>
 
   <ItemGroup>

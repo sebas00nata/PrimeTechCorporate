@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Boas-vindas: a primeira página da janela na primeira abertura e depois de sair da conta.
+    Entrar e Criar conta abrem a AccountPage (as mesmas contas do site); Continuar sem conta segue
+    para a app. Quem escolhe aqui decide-o o WelcomeGate (Models/WelcomeGate.cs).
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BussTrack.Views.WelcomePage"
+             Background="{StaticResource BtPageBackground}"
+             Shell.NavBarIsVisible="False">
+
+    <Grid x:Name="Root" RowDefinitions="*,Auto" Padding="24,32,24,28">
+
+        <!-- Logótipo, nome e o que a app faz: ao centro do espaço de cima -->
+        <VerticalStackLayout VerticalOptions="Center" Spacing="10">
+            <Image Source="logo_boas_vindas.png" WidthRequest="80" HeightRequest="80"
+                   HorizontalOptions="Start"
+                   SemanticProperties.Description="Logótipo do BussTrack" />
+            <Label Text="BussTrack" Style="{StaticResource BtHeadline}" FontSize="34" />
+            <Label Text="Os autocarros da tua zona, sempre à mão."
+                   FontFamily="OpenSansSemibold" FontSize="20" LineBreakMode="WordWrap"
+                   TextColor="{StaticResource BtTextPrimary}" />
+            <Label Text="Com conta, as tuas linhas favoritas seguem-te no site e noutro telemóvel."
+                   Style="{StaticResource BtBody}" LineBreakMode="WordWrap" Margin="0,6,0,0" />
+        </VerticalStackLayout>
+
+        <!-- Botões em baixo, onde chega o polegar -->
+        <VerticalStackLayout Grid.Row="1" Spacing="12">
+            <Border x:Name="SignInButton" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                    BackgroundColor="{StaticResource BtAccent}" MinimumHeightRequest="52" Padding="16,14"
+                    SemanticProperties.Description="Entrar com uma conta que já existe">
+                <Label Text="Entrar" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="16"
+                       TextColor="{StaticResource BtOnAccent}" HorizontalOptions="Center" VerticalOptions="Center" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSignInTapped" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <Border x:Name="SignUpButton" Style="{StaticResource BtToggle}" Stroke="{StaticResource BtAccent}"
+                    MinimumHeightRequest="52" StrokeShape="RoundRectangle 14"
+                    SemanticProperties.Description="Criar uma conta nova">
+                <Label Text="Criar conta" Style="{StaticResource BtToggleText}"
+                       TextColor="{StaticResource BtAccent}" FontSize="16" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSignUpTapped" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <Label x:Name="GuestButton" Text="Continuar sem conta" FontFamily="OpenSansSemibold" FontSize="15"
+                   TextColor="{StaticResource BtTextLight}" HorizontalOptions="Center"
+                   VerticalTextAlignment="Center" MinimumHeightRequest="48" Padding="16,0"
+                   SemanticProperties.Description="Continuar sem conta"
+                   SemanticProperties.Hint="Podes criar conta mais tarde no Perfil">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnGuestTapped" />
+                </Label.GestureRecognizers>
+            </Label>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

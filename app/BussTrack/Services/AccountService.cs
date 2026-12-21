@@ -27,7 +27,7 @@ public record AccountProfile(string Name, string Plan, DateTimeOffset? TrialUnti
 /// devolvem null quando correm bem, ou o texto do erro para mostrar.
 /// Terminar a sessão termina só a desta app (o site e outros telemóveis continuam com a deles).
 /// </summary>
-public sealed class AccountService(SupabaseConnection connection)
+public sealed class AccountService(SupabaseConnection connection, WelcomeGate welcome)
 {
 	Supabase.Client Client => connection.Client;
 
@@ -44,6 +44,7 @@ public sealed class AccountService(SupabaseConnection connection)
 		await connection.ReadyAsync();
 		if (IsSignedIn)
 			await LoadProfileAsync();
+		welcome.SessionChanged(IsSignedIn);
 		Changed?.Invoke();
 	}
 
@@ -103,6 +104,8 @@ public sealed class AccountService(SupabaseConnection connection)
 			Debug.WriteLine($"[Conta] Sair sem avisar o servidor: {e.Message}");
 		}
 		Profile = null;
+		// As boas-vindas voltam na próxima vez que se abrir a app (não agora, a meio do Perfil).
+		welcome.Reset();
 		Changed?.Invoke();
 	}
 
@@ -161,6 +164,7 @@ public sealed class AccountService(SupabaseConnection connection)
 		if (error is null)
 		{
 			await LoadProfileAsync();
+			welcome.SessionChanged(IsSignedIn);
 			Changed?.Invoke();
 		}
 		return error;

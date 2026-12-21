@@ -5,8 +5,15 @@ namespace BussTrack;
 public partial class App : Application
 {
 	// FavoritesSync só precisa de existir: escuta a conta e as favoritas a partir do construtor.
-	public App(Services.AccountService account, Services.FavoritesSync favoritesSync)
+	readonly Models.WelcomeGate _welcome;
+	readonly IServiceProvider _services;
+
+	public App(Services.AccountService account, Services.FavoritesSync favoritesSync,
+		Models.WelcomeGate welcome, IServiceProvider services)
 	{
+		_welcome = welcome;
+		_services = services;
+
 		InitializeComponent();
 
 		// O BussTrack usa sempre o tema escuro, seja qual for o tema do telemóvel.
@@ -21,6 +28,9 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppShell());
+		// Primeira abertura ou depois de sair da conta: começa nas boas-vindas, que trocam a página
+		// da janela para o AppShell quando a pessoa escolhe. Assim o Início não pisca por trás.
+		Page first = _welcome.ShouldShow ? _services.GetRequiredService<Views.WelcomePage>() : new AppShell();
+		return new Window(first);
 	}
 }

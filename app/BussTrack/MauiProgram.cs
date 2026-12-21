@@ -31,6 +31,10 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IBusDataService, SupabaseBusDataService>();
 		builder.Services.AddSingleton<AccountService>();
 		builder.Services.AddSingleton<FavoritesSync>();
+		// Boas-vindas no arranque (Entrar, Criar conta, Continuar sem conta): ver Models/WelcomeGate.cs.
+		builder.Services.AddSingleton<Models.IFlagStore, PreferencesFlagStore>();
+		builder.Services.AddSingleton<Models.WelcomeGate>();
+		builder.Services.AddTransient<WelcomePage>();
 
 		builder.Services.AddTransient<HomeViewModel>();
 		builder.Services.AddTransient<HomePage>();
