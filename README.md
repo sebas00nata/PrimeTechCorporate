@@ -70,16 +70,16 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
+| 21/12/2026 | PrimeTech Hub | [Hub: correções da revisão (autocarro no arranque, tarefas que viajam, teclado no sítio certo, notas à vista, erros que ficam)](https://github.com/sebas00nata/PrimeTechCorporate/commit/248413e96d1d56c4463bea5ad23193e790e3600d) |
+| 21/12/2026 | PrimeTech Hub | [Hub: vídeos da abertura e do BussTrack, feitos com o Remotion](https://github.com/sebas00nata/PrimeTechCorporate/commit/135e7650b4862271748ebdcdedff467eb4d85ecf) |
+| 21/12/2026 | PrimeTech Hub | [Hub: medidor de animações, ecrãs pequenos, guia e PrimeTech Hub.exe novo](https://github.com/sebas00nata/PrimeTechCorporate/commit/9744a6768896caf6336c3b1521a9fb90df26210a) |
+| 21/12/2026 | PrimeTech Hub | [Hub: mês que desliza, tarefas que mudam de coluna, listas vazias com sentido e ícone em todos os tamanhos](https://github.com/sebas00nata/PrimeTechCorporate/commit/c5411c749dd0e3a979f3e9e022b51edf00d90f0c) |
+| 21/12/2026 | PrimeTech Hub | [Hub: arranque, linha do projeto no Início, páginas com direção e cartões que crescem até à ficha](https://github.com/sebas00nata/PrimeTechCorporate/commit/94a922c042a493d9c82408477bd8952bc2090ee5) |
+| 21/12/2026 | PrimeTech Hub | [Hub: botões, caixas, escolhas, notas e perguntas com um só estilo](https://github.com/sebas00nata/PrimeTechCorporate/commit/bb0bc3dfa253dec5582bc60b2c9ccbbd09db17c9) |
+| 21/12/2026 | PrimeTech Hub | [Hub: abre mais depressa, com ecrã de carregamento](https://github.com/sebas00nata/PrimeTechCorporate/commit/f4b264550a899ea18dedbec464af72488e27c7ee) |
+| 21/12/2026 | PrimeTech Hub, Documentação | [Apresentação: botões que abrem os documentos citados por cima do slide](https://github.com/sebas00nata/PrimeTechCorporate/commit/77ae45a3731b7b2c6e4a4c40ce99d62e8e311dbc) |
+| 21/12/2026 | PrimeTech Hub | [Hub: ícones Tabler em vetor, iguais no Windows 10 e 11](https://github.com/sebas00nata/PrimeTechCorporate/commit/f427b0d110b492d3981b54158aa4400636f3702c) |
 | 21/12/2026 | App | [App: boas-vindas no arranque com Entrar, Criar conta e Continuar sem conta](https://github.com/sebas00nata/PrimeTechCorporate/commit/5c2587e35ff74d84a51cfc6304cd5fdd35b8478b) |
-| 20/12/2026 | PrimeTech Hub | [Hub: correções da revisão (cronograma relido antes de criar, faixa só até ser trazido, botão da conta, testes sem gravar definições)](https://github.com/sebas00nata/PrimeTechCorporate/commit/938f14bdb5b3e386a8c464e0c490d8fb3144183b) |
-| 20/12/2026 | PrimeTech Hub | [Hub: README com a Empresa, A minha conta e o cronograma; exe novo](https://github.com/sebas00nata/PrimeTechCorporate/commit/e2560822dd2033eff7f5707d1072e03985ea59cb) |
-| 20/12/2026 | PrimeTech Hub | [Hub: retoques visuais (rato suave na barra lateral, gradiente da marca na conta e na área CEO, números a contar)](https://github.com/sebas00nata/PrimeTechCorporate/commit/75b36702b01337e50181f7bc2db565ff41e709c0) |
-| 20/12/2026 | PrimeTech Hub | [Hub: página «A minha conta» com as minhas tarefas, a minha semana e o que fica neste PC](https://github.com/sebas00nata/PrimeTechCorporate/commit/0473d589f35fab57eff41cf6b21c2e49ffd2bbdf) |
-| 20/12/2026 | PrimeTech Hub | [Hub: botão para trazer o cronograma da PAP para as tarefas e o calendário](https://github.com/sebas00nata/PrimeTechCorporate/commit/817b22ce1332ce36f7914c29371455ba288337ed) |
-| 20/12/2026 | PrimeTech Hub | [Hub: documentos privados na página Empresa, lidos de uma pasta do PC](https://github.com/sebas00nata/PrimeTechCorporate/commit/fddd87b93066cab76a78027f0f62e2dd16097427) |
-| 20/12/2026 | PrimeTech Hub, Documentação | [Hub: secção Empresa com o flyer, o cartão, os fluxogramas e o guia da marca](https://github.com/sebas00nata/PrimeTechCorporate/commit/79d63bef81e87601f4d4ce0bce73934d35dd587d) |
-| 20/12/2026 | PrimeTech Hub | [Hub: cronograma da PAP (jan-abr 2027) pronto a passar para a Equipa](https://github.com/sebas00nata/PrimeTechCorporate/commit/7f30355f8d61fb9b5272d96760f16e806e612d3c) |
-| 20/12/2026 | PrimeTech Hub | [Hub: procurar os documentos de negócio numa pasta privada do PC](https://github.com/sebas00nata/PrimeTechCorporate/commit/9d68d9f03eea4d21ffe9fa213542ae65c24281ff) |
 <!-- novidades:fim -->
 
 ## Como funciona
