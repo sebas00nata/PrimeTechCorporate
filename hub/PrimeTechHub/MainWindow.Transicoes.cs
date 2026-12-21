@@ -73,31 +73,59 @@ namespace PrimeTechHub
             t.Start();
         }
 
-        /// <summary>Volta a desenhar a vista atual sem a fazer saltar para o topo e sem tirar o teclado de onde estava.</summary>
-        private void RedesenharMantendoPosicao()
+        /// <summary>
+        /// Volta a desenhar a vista atual sem a fazer saltar para o topo e sem tirar o teclado de onde estava.
+        /// No quadro das tarefas, cada cartão desliza de onde estava até onde ficou.
+        /// </summary>
+        private void RedesenharMantendoPosicao(bool paraOTopo = false)
         {
-            double y = Rolagem.VerticalOffset;
+            double y = paraOTopo ? 0 : Rolagem.VerticalOffset;
             var foco = Keyboard.FocusedElement as FrameworkElement;
-            string nome = foco != null && Vista.IsAncestorOf(foco) ? AutomationProperties.GetName(foco) : null;
+            bool haviaFoco = foco != null && Vista.IsAncestorOf(foco);
+            string chave = haviaFoco ? Chave(foco) : _focoLembrado.Chave, nome = haviaFoco ? AutomationProperties.GetName(foco) : _focoLembrado.Nome;
+            _focoLembrado = default;
+            var antes = LugaresDasTarefas();
             Mostrar(animar: false);
+            LevarTarefas(antes);
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 Rolagem.ScrollToVerticalOffset(y);
-                if (string.IsNullOrEmpty(nome) || _painelAberto || !IsActive || Vista.IsKeyboardFocusWithin) return;
-                Procurar(Vista, nome)?.Focus();
+                if ((chave == null && nome == null) || _painelAberto || !IsActive || Vista.IsKeyboardFocusWithin) return;
+                Procurar(chave, nome)?.Focus();
             }), DispatcherPriority.Loaded);
         }
 
-        private static FrameworkElement Procurar(DependencyObject raiz, string nome)
+        private (string Chave, string Nome) _focoLembrado;
+
+        /// <summary>Antes de desligar um botão enquanto o servidor responde: desligado, perde o teclado, e o redesenho seguinte já não sabia onde ele estava.</summary>
+        private void LembrarFoco(FrameworkElement el) =>
+            _focoLembrado = el.IsKeyboardFocusWithin ? (Chave(el), AutomationProperties.GetName(el)) : default;
+
+        /// <summary>Marca um elemento que se repete na página (uma tarefa, um dia), para o teclado voltar ao mesmo depois de um redesenho.</summary>
+        private static T ComChave<T>(T el, string chave) where T : FrameworkElement
         {
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(raiz); i++)
+            AutomationProperties.SetAutomationId(el, chave);
+            return el;
+        }
+
+        private static string Chave(FrameworkElement el) => AutomationProperties.GetAutomationId(el);
+
+        /// <summary>O elemento da vista atual que corresponde a outro que lá esteve (ver Navegacao.Foco).</summary>
+        private FrameworkElement Procurar(string chave, string nome)
+        {
+            var todos = new List<FrameworkElement>();
+            void Juntar(DependencyObject o)
             {
-                var f = VisualTreeHelper.GetChild(raiz, i);
-                if (f is FrameworkElement el && el.Focusable && el.IsEnabled && AutomationProperties.GetName(el) == nome) return el;
-                var dentro = Procurar(f, nome);
-                if (dentro != null) return dentro;
+                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++)
+                {
+                    var f = VisualTreeHelper.GetChild(o, i);
+                    if (f is FrameworkElement el && el.Focusable && el.IsEnabled && el.IsVisible) todos.Add(el);
+                    Juntar(f);
+                }
             }
-            return null;
+            Juntar(Vista);
+            int qual = Navegacao.Foco(todos.Select(el => (Chave(el), AutomationProperties.GetName(el))).ToList(), chave, nome);
+            return qual < 0 ? null : todos[qual];
         }
 
         // ---------- Do cartão para a ficha, e de volta ----------
@@ -107,7 +135,7 @@ namespace PrimeTechHub
         private void AbrirFicha(Project p, FrameworkElement origem = null)
         {
             var de = origem != null ? LugarDe(origem) : Rect.Empty;
-            _voltarA = Rolagem.VerticalOffset;
+            _voltarA = _aProcurar ? 0 : Rolagem.VerticalOffset; // da procura volta-se à lista, do princípio
             _ficha = p;
             _aProcurar = false;
             if (Procura.Text.Length > 0) Procura.Text = "";

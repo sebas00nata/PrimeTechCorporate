@@ -406,6 +406,7 @@ namespace PrimeTechHub
         private void IrParaEstado()
         {
             if (_seccaoEstado == null || !Rolagem.IsAncestorOf(_seccaoEstado)) return;
+            _entradaAte = DateTime.UtcNow.AddMilliseconds(360);
             Anim.Rolar(Rolagem, Math.Max(0, _seccaoEstado.TransformToAncestor(Vista).Transform(new Point(0, 0)).Y - 8));
         }
 
@@ -415,7 +416,7 @@ namespace PrimeTechHub
             var a = p == null ? null : ProjectActions.For(p, _repo.Root, TemVs, false).FirstOrDefault();
             if (a == null || !ProjectActions.Exists(p, _repo.Root))
             {
-                Mensagem("Não encontrei " + oQue + " nesta cópia do projeto.");
+                Mensagem("Não encontrei " + oQue + " nesta cópia do projeto.", TipoNota.Aviso);
                 return;
             }
             _ = RunAsync(p, a);

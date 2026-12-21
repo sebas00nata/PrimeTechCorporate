@@ -20,6 +20,9 @@ namespace PrimeTechHub.Ui
 
         private static IEasingFunction Freeze(CubicEase e) { e.Freeze(); return e; }
 
+        /// <summary>A entrada que está a decorrer num elemento.</summary>
+        private static readonly DependencyProperty AtualProperty = DependencyProperty.RegisterAttached("Atual", typeof(object), typeof(Anim));
+
         /// <summary>Aparece a deslizar um pouco até ao seu lugar (opacidade 0→1). <paramref name="dx"/> e <paramref name="dy"/>: de onde vem.</summary>
         public static void Entrar(UIElement el, int atrasoMs = 0, double dy = 10, int ms = 220, double dx = 0)
         {
@@ -33,12 +36,20 @@ namespace PrimeTechHub.Ui
             var begin = TimeSpan.FromMilliseconds(atrasoMs);
             var dur = new Duration(TimeSpan.FromMilliseconds(ms));
 
+            // O fim de uma animação chega mesmo que outra (a de sair) já a tenha substituído: só conta se ainda for esta.
+            var esta = new object();
+            el.SetValue(AtualProperty, esta);
             var fade = new DoubleAnimation(0, 1, dur) { BeginTime = begin, EasingFunction = Suave };
             var move = new DoubleAnimation(dy, 0, dur) { BeginTime = begin, EasingFunction = Suave };
             // No fim, larga as animações (o elemento fica com os valores finais e deixa de pesar no desenho).
-            fade.Completed += (s, e) => { el.BeginAnimation(UIElement.OpacityProperty, null); el.Opacity = 1; };
+            fade.Completed += (s, e) =>
+            {
+                if (el.GetValue(AtualProperty) != esta) return;
+                el.BeginAnimation(UIElement.OpacityProperty, null);
+                el.Opacity = 1;
+            };
             // (O transform do cartão fica: a animação acabada segura o 0 até o rato a trocar.)
-            if (!reutiliza) move.Completed += (s, e) => { el.RenderTransform = Transform.Identity; };
+            if (!reutiliza) move.Completed += (s, e) => { if (el.RenderTransform == t) el.RenderTransform = Transform.Identity; };
             el.BeginAnimation(UIElement.OpacityProperty, fade);
             t.BeginAnimation(TranslateTransform.YProperty, move);
             if (dx != 0) t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, 0, dur) { BeginTime = begin, EasingFunction = Suave });
@@ -63,6 +74,7 @@ namespace PrimeTechHub.Ui
             if (!Ligadas) { depois(); return; }
             var t = new TranslateTransform();
             el.RenderTransform = t;
+            el.ClearValue(AtualProperty);
             var dur = new Duration(TimeSpan.FromMilliseconds(ms));
             var fade = new DoubleAnimation(0, dur) { EasingFunction = Suave };
             fade.Completed += (s, e) => depois();
@@ -89,22 +101,32 @@ namespace PrimeTechHub.Ui
         private static readonly DependencyProperty RolarProperty = DependencyProperty.RegisterAttached("Rolar", typeof(double), typeof(Anim),
             new PropertyMetadata(0.0, (o, e) => ((System.Windows.Controls.ScrollViewer)o).ScrollToVerticalOffset((double)e.NewValue)));
 
-        /// <summary>Desliza a página até uma altura. Se a pessoa mexer na roda entretanto, larga-a.</summary>
+        private static readonly DependencyProperty LargarProperty = DependencyProperty.RegisterAttached("Largar", typeof(Action), typeof(Anim));
+
+        /// <summary>Desliza a página até uma altura. Se a pessoa mexer na roda entretanto, larga-a onde estiver.</summary>
         public static void Rolar(System.Windows.Controls.ScrollViewer s, double ate, int ms = 320)
         {
+            PararRolar(s);
             if (!Ligadas) { s.ScrollToVerticalOffset(ate); return; }
-            System.Windows.Input.MouseWheelEventHandler largar = null;
-            void Fim()
+            System.Windows.Input.MouseWheelEventHandler roda = (o, e) => PararRolar(s);
+            void Largar()
             {
-                s.PreviewMouseWheel -= largar;
+                s.PreviewMouseWheel -= roda;
+                s.ClearValue(LargarProperty);
+                // Fixa primeiro a altura atual: sem isto, largar a animação voltava ao valor de antes dela (o topo).
+                s.SetValue(RolarProperty, s.GetValue(RolarProperty));
                 s.BeginAnimation(RolarProperty, null);
             }
-            largar = (o, e) => Fim();
-            s.PreviewMouseWheel += largar;
+            Action largar = Largar;
+            s.SetValue(LargarProperty, largar);
+            s.PreviewMouseWheel += roda;
             var a = new DoubleAnimation(s.VerticalOffset, ate, new Duration(TimeSpan.FromMilliseconds(ms))) { EasingFunction = Suave };
-            a.Completed += (o, e) => { s.SetValue(RolarProperty, ate); Fim(); };
+            a.Completed += (o, e) => { if (ReferenceEquals(s.GetValue(LargarProperty), largar)) Largar(); };
             s.BeginAnimation(RolarProperty, a);
         }
+
+        /// <summary>Se a página estiver a deslizar, pára onde está.</summary>
+        public static void PararRolar(System.Windows.Controls.ScrollViewer s) => (s.GetValue(LargarProperty) as Action)?.Invoke();
 
         /// <summary>Um número que sobe de 0 até ao valor, uma só vez (abranda no fim). Sem animações, aparece logo.</summary>
         public static void Contar(System.Windows.Controls.TextBlock t, int ate, int ms = 400)

@@ -88,7 +88,7 @@ namespace PrimeTechHub
                 {
                     SairParaSemConta();
                     _ = api.Cliente.SairAsync();
-                    Mensagem(SupabaseErro.Texto(ErroTipo.SemPermissao));
+                    Mensagem(SupabaseErro.Texto(ErroTipo.SemPermissao), TipoNota.Aviso);
                     return;
                 }
                 _conta = EstadoConta.ComConta;
@@ -117,7 +117,7 @@ namespace PrimeTechHub
                 case ErroTipo.SessaoRecusada:
                 case ErroTipo.SemPermissao:
                     SairParaSemConta();
-                    Mensagem(e.Message);
+                    Mensagem(e.Message, TipoNota.Aviso);
                     break;
                 default:
                     Mensagem(e.Message, TipoNota.Aviso);
@@ -356,6 +356,8 @@ namespace PrimeTechHub
             Sobreposicao.IsHitTestVisible = false;
             // O teclado volta ao que estava escolhido antes, se ainda existir na página.
             if (_focoAntesDoPainel is UIElement antes && antes.IsVisible && PresentationSource.FromVisual(antes) != null) antes.Focus();
+            // A página pode ter sido redesenhada por baixo do painel: procura o mesmo botão na página nova.
+            else if (_focoAntesDoPainel is FrameworkElement velho && Procurar(Chave(velho), System.Windows.Automation.AutomationProperties.GetName(velho)) is FrameworkElement novo) novo.Focus();
             else Focus();
             _focoAntesDoPainel = null;
             Anim.Sair(PainelGrupo, 0, 8, 110, () =>

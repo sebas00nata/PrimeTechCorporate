@@ -51,5 +51,29 @@ namespace PrimeTechHub.Tests
             Assert.Equal(1, Navegacao.Sentido(Barra, "conta", "Sites"));
             Assert.Equal(1, Navegacao.Sentido(Barra, "Sites", "Sites"));
         }
+
+        // ---------- Para onde volta o teclado depois de um redesenho ----------
+
+        private static readonly (string, string)[] Quadro =
+        {
+            ("tarefa-1", "Gravar"), ("tarefa-1/mover+1", "Passar para Em curso"), ("tarefa-2", "Imprimir"), ("tarefa-2/mover+1", "Passar para Em curso"), ("", "Nova tarefa"),
+        };
+
+        [Fact]
+        public void Foco_VoltaAoMesmoItemENaoAoPrimeiroComOMesmoNome() => Assert.Equal(3, Navegacao.Foco(Quadro, "tarefa-2/mover+1", "Passar para Em curso"));
+
+        [Fact]
+        public void Foco_BotaoQueDesapareceuFicaNoCartao() => Assert.Equal(2, Navegacao.Foco(Quadro, "tarefa-2/mover-1", "Passar para Por fazer"));
+
+        [Fact]
+        public void Foco_ItemApagadoNaoPassaParaOutro() => Assert.Equal(-1, Navegacao.Foco(Quadro, "tarefa-9/mover+1", "Passar para Em curso"));
+
+        [Fact]
+        public void Foco_SemChaveSoComNomeUnico()
+        {
+            Assert.Equal(4, Navegacao.Foco(Quadro, "", "Nova tarefa"));
+            Assert.Equal(-1, Navegacao.Foco(Quadro, "", "Passar para Em curso"));
+            Assert.Equal(-1, Navegacao.Foco(Quadro, null, ""));
+        }
     }
 }

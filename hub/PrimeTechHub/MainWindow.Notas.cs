@@ -27,7 +27,9 @@ namespace PrimeTechHub
         {
             // A mesma mensagem outra vez (por exemplo, carregar duas vezes no mesmo botão): fica só a mais recente.
             foreach (var igual in Notas.Children.OfType<Border>().Where(b => (string)b.Tag == texto).ToList()) Notas.Children.Remove(igual);
-            while (Notas.Children.Count >= MaxNotas) Notas.Children.RemoveAt(0);
+            // Para dar lugar, sai a informação mais antiga; um aviso por ler só sai se não houver mais nada.
+            while (Notas.Children.Count >= MaxNotas)
+                Notas.Children.Remove(Notas.Children.OfType<Border>().FirstOrDefault(b => (TipoNota)b.DataContext == TipoNota.Info) ?? Notas.Children[0]);
 
             bool aviso = tipo == TipoNota.Aviso;
             var linha = new DockPanel();
@@ -49,6 +51,7 @@ namespace PrimeTechHub
             var nota = new Border
             {
                 Tag = texto,
+                DataContext = tipo,
                 Background = new SolidColorBrush(Color.FromRgb(0x17, 0x23, 0x40)),
                 BorderBrush = Res(aviso ? "Aviso" : "Contorno"),
                 BorderThickness = new Thickness(1),

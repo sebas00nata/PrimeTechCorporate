@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
     <LangVersion>latest</LangVersion>
     <IsPackable>false</IsPackable>
     <RootNamespace>PrimeTechHub.Tests</RootNamespace>
@@ -16,6 +17,7 @@
   <ItemGroup>
     <!-- A lógica sem interface é a mesma do Hub: os ficheiros são partilhados, não copiados. -->
     <Compile Include="..\PrimeTechHub\Core\**\*.cs" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\PrimeTechHub\Ui\Anim.cs" Link="Ui\Anim.cs" />
     <EmbeddedResource Include="..\projetos.json" LogicalName="projetos.padrao.json" />
     <EmbeddedResource Include="..\glossario.json" LogicalName="glossario.padrao.json" />
     <EmbeddedResource Include="..\cronograma.json" LogicalName="cronograma.padrao.json" />

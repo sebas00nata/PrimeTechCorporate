@@ -21,7 +21,7 @@ namespace PrimeTechHub
         {
             if (!_entradaPorComecar) return;
             _entradaPorComecar = false;
-            if (_entradaSaltada || !Anim.Ligadas) { AcabarEntrada(); return; }
+            if (_entradaSaltada || !Anim.Ligadas) { AcabarEntrada(); _linha?.Andar(false); return; }
             Anim.Para(EntradaP, MarcaP.ProgressoProperty, 1, 480, 0, PassarAoHub);
         }
 
@@ -55,14 +55,15 @@ namespace PrimeTechHub
             _entradaPorComecar = false;
             Entrada.Visibility = Visibility.Collapsed;
             MarcaCaixa.Opacity = 1;
-            _linha?.Andar(false);
         }
 
         /// <summary>Clique ou tecla: já não se vê a animação. Se os projetos ainda estão a ser lidos, salta quando estiverem prontos.</summary>
         private void SaltarEntrada()
         {
             _entradaSaltada = true;
-            if (!_entradaPorComecar) AcabarEntrada();
+            if (_entradaPorComecar) return;
+            AcabarEntrada();
+            _linha?.Andar(false); // (no fim normal não: o autocarro ainda vai a caminho)
         }
 
         private void Entrada_MouseDown(object sender, MouseButtonEventArgs e) => SaltarEntrada();
