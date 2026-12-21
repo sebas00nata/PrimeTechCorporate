@@ -82,7 +82,7 @@ namespace PrimeTechHub
             if (_mesVisto == DateTime.MinValue) _mesVisto = new DateTime(HojeLisboa.Year, HojeLisboa.Month, 1);
             var root = new StackPanel();
             root.Children.Add(FaixaCeo(CabecalhoVista("Equipa", "A equipa, organizada",
-                "Reuniões, entregas e tarefas dos CEOs. O que marcas aqui, os outros veem quando abrirem o Hub.", "\uE716")));
+                "Reuniões, entregas e tarefas dos CEOs. O que marcas aqui, os outros veem quando abrirem o Hub.", "users")));
 
             // Calendário · Tarefas · Avisos, e Atualizar
             var barra = new DockPanel { Margin = new Thickness(0, 0, 0, 22), LastChildFill = false };
@@ -94,7 +94,7 @@ namespace PrimeTechHub
                 quando.Margin = new Thickness(0, 0, 8, 0);
                 direita.Children.Add(quando);
             }
-            var atualizar = BotaoIconeTexto("\uE72C", "Atualizar", async () => { if (_conta == EstadoConta.SemInternet) await LigarAsync(); else await LerEquipaAsync(); });
+            var atualizar = BotaoIconeTexto("refresh", "Atualizar", async () => { if (_conta == EstadoConta.SemInternet) await LigarAsync(); else await LerEquipaAsync(); });
             direita.Children.Add(atualizar);
             DockPanel.SetDock(direita, Dock.Right);
             barra.Children.Add(direita);
@@ -127,7 +127,7 @@ namespace PrimeTechHub
             var g = new Grid();
             g.Children.Add(cabecalho);
             var linha = new StackPanel { Orientation = Orientation.Horizontal };
-            linha.Children.Add(new TextBlock { Text = "", FontFamily = (FontFamily)FindResource("Icones"), FontSize = 12, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            linha.Children.Add(new IconeVetor { Nome = "lock", Tamanho = 16, Foreground = Brushes.White, Margin = new Thickness(0, 0, 8, 0) });
             linha.Children.Add(new TextBlock { Text = "Só contas CEO", FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
             g.Children.Add(new Border
             {
@@ -153,7 +153,7 @@ namespace PrimeTechHub
         private Button BotaoIconeTexto(string glifo, string texto, Func<Task> acao, string estilo = "BotaoTexto")
         {
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
-            sp.Children.Add(new TextBlock { Text = glifo, FontFamily = (FontFamily)FindResource("Icones"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+            sp.Children.Add(new IconeVetor { Nome = glifo, Tamanho = 18, Margin = new Thickness(0, 0, 8, 0) });
             sp.Children.Add(new TextBlock { Text = texto, VerticalAlignment = VerticalAlignment.Center });
             var b = new Button { Style = (Style)FindResource(estilo), Content = sp };
             System.Windows.Automation.AutomationProperties.SetName(b, texto);
@@ -179,19 +179,19 @@ namespace PrimeTechHub
             var esquerda = new StackPanel();
             // ‹ mês › Hoje ......... + Marcar
             var topo = new DockPanel { Margin = new Thickness(0, 0, 0, 14), LastChildFill = false };
-            var marcar = BotaoIconeTexto("\uE710", "Marcar", () => { AbrirEditorEvento(null, _diaEscolhido ?? HojeLisboa); return Task.CompletedTask; }, "BotaoPrincipal");
+            var marcar = BotaoIconeTexto("plus", "Marcar", () => { AbrirEditorEvento(null, _diaEscolhido ?? HojeLisboa); return Task.CompletedTask; }, "BotaoPrincipal");
             marcar.IsEnabled = PodeMudar;
             DockPanel.SetDock(marcar, Dock.Right);
             topo.Children.Add(marcar);
             var nav = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            nav.Children.Add(BotaoSeta("\uE76B", "Mês anterior", () => { _mesVisto = _mesVisto.AddMonths(-1); RedesenharMantendoPosicao(); }));
+            nav.Children.Add(BotaoSeta("chevron-left", "Mês anterior", () => { _mesVisto = _mesVisto.AddMonths(-1); RedesenharMantendoPosicao(); }));
             var mes = Texto(Maiuscula(_mesVisto.ToString("MMMM 'de' yyyy", Pt)), 22, "Texto", FontWeights.SemiBold, true);
             mes.Foreground = Brushes.White;
             mes.MinWidth = 220;
             mes.TextAlignment = TextAlignment.Center;
             mes.VerticalAlignment = VerticalAlignment.Center;
             nav.Children.Add(mes);
-            nav.Children.Add(BotaoSeta("\uE76C", "Mês seguinte", () => { _mesVisto = _mesVisto.AddMonths(1); RedesenharMantendoPosicao(); }));
+            nav.Children.Add(BotaoSeta("chevron-right", "Mês seguinte", () => { _mesVisto = _mesVisto.AddMonths(1); RedesenharMantendoPosicao(); }));
             var hoje = new Button { Style = (Style)FindResource("BotaoSecundario"), Content = "Hoje", Margin = new Thickness(12, 0, 0, 0), Padding = new Thickness(16, 7, 16, 7) };
             hoje.Click += (s, e) => { _mesVisto = new DateTime(HojeLisboa.Year, HojeLisboa.Month, 1); _diaEscolhido = HojeLisboa; RedesenharMantendoPosicao(); };
             nav.Children.Add(hoje);
@@ -235,7 +235,7 @@ namespace PrimeTechHub
 
         private Button BotaoSeta(string glifo, string nome, Action acao)
         {
-            var b = new Button { Style = (Style)FindResource("BotaoTexto"), Content = new TextBlock { Text = glifo, FontFamily = (FontFamily)FindResource("Icones"), FontSize = 14 }, Padding = new Thickness(12, 9, 12, 9) };
+            var b = new Button { Style = (Style)FindResource("BotaoTexto"), Content = new IconeVetor { Nome = glifo, Tamanho = 18 }, Padding = new Thickness(12, 9, 12, 9) };
             System.Windows.Automation.AutomationProperties.SetName(b, nome);
             b.Click += (s, e) => { e.Handled = true; acao(); };
             return b;
@@ -359,7 +359,7 @@ namespace PrimeTechHub
                     sp.Children.Add(nada);
                 }
                 foreach (var ev in eventos) sp.Children.Add(CartaoEvento(ev, false));
-                var marcar = BotaoIconeTexto("\uE710", "Marcar neste dia", () => { AbrirEditorEvento(null, dia); return Task.CompletedTask; }, "BotaoSecundario");
+                var marcar = BotaoIconeTexto("plus", "Marcar neste dia", () => { AbrirEditorEvento(null, dia); return Task.CompletedTask; }, "BotaoSecundario");
                 marcar.Margin = new Thickness(0, 14, 0, 0);
                 marcar.HorizontalAlignment = HorizontalAlignment.Left;
                 marcar.IsEnabled = PodeMudar;
@@ -672,9 +672,9 @@ namespace PrimeTechHub
             valor.MinWidth = 90;
             valor.TextAlignment = TextAlignment.Center;
             valor.VerticalAlignment = VerticalAlignment.Center;
-            sp.Children.Add(BotaoSeta("\uE76B", "Menos (" + nome + ")", () => { menos(); valor.Text = texto(); }));
+            sp.Children.Add(BotaoSeta("chevron-left", "Menos (" + nome + ")", () => { menos(); valor.Text = texto(); }));
             sp.Children.Add(valor);
-            sp.Children.Add(BotaoSeta("\uE76C", "Mais (" + nome + ")", () => { mais(); valor.Text = texto(); }));
+            sp.Children.Add(BotaoSeta("chevron-right", "Mais (" + nome + ")", () => { mais(); valor.Text = texto(); }));
             return sp;
         }
 
@@ -688,9 +688,9 @@ namespace PrimeTechHub
             valor.VerticalAlignment = VerticalAlignment.Center;
             void Mostrar() => valor.Text = Maiuscula(obter().ToString("ddd, d 'de' MMMM 'de' yyyy", Pt));
             Mostrar();
-            wp.Children.Add(BotaoSeta("\uE76B", "Dia anterior", () => { definir(obter().AddDays(-1)); Mostrar(); }));
+            wp.Children.Add(BotaoSeta("chevron-left", "Dia anterior", () => { definir(obter().AddDays(-1)); Mostrar(); }));
             wp.Children.Add(valor);
-            wp.Children.Add(BotaoSeta("\uE76C", "Dia seguinte", () => { definir(obter().AddDays(1)); Mostrar(); }));
+            wp.Children.Add(BotaoSeta("chevron-right", "Dia seguinte", () => { definir(obter().AddDays(1)); Mostrar(); }));
             var atalhos = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             foreach (var (rotulo, dias) in comSemana ? new[] { ("Hoje", 0), ("+1 semana", 7) } : new[] { ("Hoje", 0), ("Amanhã", 1) })
             {
@@ -726,7 +726,7 @@ namespace PrimeTechHub
                 var topo = new DockPanel { Margin = new Thickness(4, 0, 4, 10), LastChildFill = false };
                 if (estado == EstadoTarefa.PorFazer)
                 {
-                    var nova = BotaoIconeTexto("\uE710", "Nova tarefa", () => { AbrirEditorTarefa(null); return Task.CompletedTask; });
+                    var nova = BotaoIconeTexto("plus", "Nova tarefa", () => { AbrirEditorTarefa(null); return Task.CompletedTask; });
                     nova.IsEnabled = PodeMudar;
                     DockPanel.SetDock(nova, Dock.Right);
                     topo.Children.Add(nova);
@@ -777,7 +777,7 @@ namespace PrimeTechHub
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var q = QuadradoIcone("", 46, 21);
+            var q = QuadradoIcone("calendar", 46, 24);
             q.Margin = new Thickness(0, 0, 18, 0);
             g.Children.Add(q);
 
@@ -789,7 +789,7 @@ namespace PrimeTechHub
             Grid.SetColumn(textos, 1);
             g.Children.Add(textos);
 
-            var trazer = BotaoIconeTexto("", "Trazer o cronograma", () => { AbrirImportarCronograma(); return Task.CompletedTask; }, "BotaoPrincipal");
+            var trazer = BotaoIconeTexto("download", "Trazer o cronograma", () => { AbrirImportarCronograma(); return Task.CompletedTask; }, "BotaoPrincipal");
             trazer.IsEnabled = PodeMudar;
             trazer.ToolTip = PodeMudar ? "Cria as tarefas e as marcações que faltam" : "Liga a internet para trazer o cronograma";
             trazer.VerticalAlignment = VerticalAlignment.Center;
@@ -951,7 +951,7 @@ namespace PrimeTechHub
         {
             var destino = (EstadoTarefa)((int)t.Estado + passo);
             Button b = null;
-            b = BotaoSeta(passo < 0 ? "\uE76B" : "\uE76C", "Passar para " + Colunas3[(int)destino].Nome, async () =>
+            b = BotaoSeta(passo < 0 ? "chevron-left" : "chevron-right", "Passar para " + Colunas3[(int)destino].Nome, async () =>
             {
                 b.IsEnabled = false; // um duplo clique não manda o pedido duas vezes
                 var copia = new EquipaTarefa { Id = t.Id, Titulo = t.Titulo, Estado = destino, Responsavel = t.Responsavel, Prazo = t.Prazo, Notas = t.Notas };
@@ -1107,7 +1107,7 @@ namespace PrimeTechHub
         {
             var nome = Dados.NomeDe(a.CriadoPor) ?? "Alguém";
             var dp = new DockPanel { LastChildFill = true };
-            var apagar = BotaoSeta("\uE74D", "Apagar aviso", () => Confirmar("Apagar este aviso?", "Apagar", async () =>
+            var apagar = BotaoSeta("trash", "Apagar aviso", () => Confirmar("Apagar este aviso?", "Apagar", async () =>
             {
                 if (await MudarAsync(() => _equipa.ApagarAvisoAsync(a.Id), null)) RedesenharMantendoPosicao();
             }));

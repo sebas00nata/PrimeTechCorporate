@@ -40,6 +40,8 @@
     <EmbeddedResource Include="..\projetos.json" LogicalName="projetos.padrao.json" />
     <EmbeddedResource Include="..\glossario.json" LogicalName="glossario.padrao.json" />
     <EmbeddedResource Include="..\cronograma.json" LogicalName="cronograma.padrao.json" />
+    <!-- A licença dos ícones acompanha sempre o .exe. -->
+    <EmbeddedResource Include="Ui\ICONES-LICENCA.txt" LogicalName="icones-licenca.txt" />
 
     <!-- WebView2 dentro do .exe: um só ficheiro (ver EmbeddedAssemblies.cs). -->
     <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll" LogicalName="emb.Microsoft.Web.WebView2.Core.dll" Visible="false" />

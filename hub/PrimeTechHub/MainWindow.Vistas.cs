@@ -19,12 +19,12 @@ namespace PrimeTechHub
 
         private static readonly Dictionary<string, (string Icone, string Frase)> Grupos = new Dictionary<string, (string, string)>
         {
-            ["Sites"] = ("", "Os dois sites do projeto, tal como qualquer pessoa os vê na internet."),
-            ["App"] = ("", "A aplicação de telemóvel do BussTrack."),
-            ["Base de dados"] = ("", "Onde ficam guardados os horários, as paragens e as contas."),
-            ["Apresentação e guiões"] = ("", "O que mostramos e o que dizemos no dia da prova."),
-            ["Empresa"] = ("", "O material da PrimeTech para mostrar e imprimir, e os documentos de negócio guardados neste PC."),
-            ["Documentação"] = ("", "Guias e notas para perceber o projeto."),
+            ["Sites"] = ("world", "Os dois sites do projeto, tal como qualquer pessoa os vê na internet."),
+            ["App"] = ("device-mobile", "A aplicação de telemóvel do BussTrack."),
+            ["Base de dados"] = ("database", "Onde ficam guardados os horários, as paragens e as contas."),
+            ["Apresentação e guiões"] = ("presentation", "O que mostramos e o que dizemos no dia da prova."),
+            ["Empresa"] = ("briefcase", "O material da PrimeTech para mostrar e imprimir, e os documentos de negócio guardados neste PC."),
+            ["Documentação"] = ("book", "Guias e notas para perceber o projeto."),
         };
 
         // ---------- Peças pequenas ----------
@@ -76,18 +76,15 @@ namespace PrimeTechHub
             return tb;
         }
 
-        private TextBlock Icone(string glifo, double size = 16, string cor = "Destaque") => new TextBlock
+        private IconeVetor Icone(string nome, double tamanho = 18, string cor = "Destaque") => new IconeVetor
         {
-            Text = glifo,
-            FontFamily = (FontFamily)FindResource("Icones"),
-            FontSize = size,
+            Nome = nome,
+            Tamanho = tamanho,
             Foreground = Res(cor),
-            VerticalAlignment = VerticalAlignment.Center,
-            HorizontalAlignment = HorizontalAlignment.Center,
         };
 
         /// <summary>Quadrado arredondado com um ícone, usado nos cartões e nas fichas.</summary>
-        private Border QuadradoIcone(string glifo, double lado = 44, double size = 20) => new Border
+        private Border QuadradoIcone(string glifo, double lado = 44, double size = 24) => new Border
         {
             Width = lado,
             Height = lado,
@@ -220,17 +217,17 @@ namespace PrimeTechHub
         }
 
         private static string IconeDoGrupo(Project p) =>
-            Grupos.TryGetValue(p.Grupo ?? "", out var g) ? g.Icone : p.Tipo == "site" ? "" : "";
+            Grupos.TryGetValue(p.Grupo ?? "", out var g) ? g.Icone : p.Tipo == "site" ? "world" : "file-text";
 
         private static string IconeDaAcao(ActionKind k)
         {
             switch (k)
             {
-                case ActionKind.Browser: return "";
-                case ActionKind.Viewer: return "";
-                case ActionKind.Shell: return "";
-                case ActionKind.Folder: return "";
-                default: return "";
+                case ActionKind.Browser: return "world";
+                case ActionKind.Viewer: return "book";
+                case ActionKind.Shell: return "external-link";
+                case ActionKind.Folder: return "folder-open";
+                default: return "code";
             }
         }
 
@@ -250,7 +247,7 @@ namespace PrimeTechHub
         private Button BotaoAcao(Project p, ProjectAction a, bool existe, bool grande = false)
         {
             var conteudo = new StackPanel { Orientation = Orientation.Horizontal };
-            var ic = Icone(IconeDaAcao(a.Kind), grande ? 15 : 13, a.Principal ? "Fundo" : "TextoSuave");
+            var ic = Icone(IconeDaAcao(a.Kind), 18, a.Principal ? "Fundo" : "TextoSuave");
             if (a.Principal) ic.Foreground = new SolidColorBrush(Color.FromRgb(0x06, 0x11, 0x1F));
             ic.Margin = new Thickness(0, 0, 9, 0);
             conteudo.Children.Add(ic);
@@ -287,7 +284,7 @@ namespace PrimeTechHub
             var topo = new DockPanel { Margin = new Thickness(0, 0, 0, 16) };
             var mais = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             mais.Children.Add(Texto("Saber mais", 13, "TextoSuave"));
-            var seta = Icone("", 11, "TextoSuave");
+            var seta = Icone("arrow-right", 16, "TextoSuave");
             seta.Margin = new Thickness(6, 1, 0, 0);
             mais.Children.Add(seta);
             DockPanel.SetDock(mais, Dock.Right);
@@ -323,8 +320,8 @@ namespace PrimeTechHub
             var card = CartaoInterativo(grid, () => AbrirFicha(p), "Ficha · " + p.Nome);
             card.MinHeight = 236;
             // "Saber mais" fica azul quando o rato está por cima do cartão.
-            card.MouseEnter += (s, e) => { foreach (var tb in mais.Children.OfType<TextBlock>()) tb.Foreground = Res("Destaque"); };
-            card.MouseLeave += (s, e) => { foreach (var tb in mais.Children.OfType<TextBlock>()) tb.Foreground = Res("TextoSuave"); };
+            card.MouseEnter += (s, e) => { foreach (var tb in mais.Children.OfType<TextBlock>()) tb.Foreground = Res("Destaque"); seta.Foreground = Res("Destaque"); };
+            card.MouseLeave += (s, e) => { foreach (var tb in mais.Children.OfType<TextBlock>()) tb.Foreground = Res("TextoSuave"); seta.Foreground = Res("TextoSuave"); };
             return card;
         }
 
@@ -360,11 +357,11 @@ namespace PrimeTechHub
             // Três botões grandes
             var tiles = Grelha(Colunas(330) >= 3 ? 3 : 1);
             tiles.Margin = new Thickness(-8, 30, -8, 0);
-            tiles.Children.Add(Tile("", "Apresentar a PAP", "Abre a apresentação em ecrã inteiro, dentro do Hub.", true,
+            tiles.Children.Add(Tile("player-play", "Apresentar a PAP", "Abre a apresentação em ecrã inteiro, dentro do Hub.", true,
                 () => AbrirInicio("apresentar", "a apresentação")));
-            tiles.Children.Add(Tile("", "Ver os sites", "Os dois sites, tal como estão na internet.", false,
+            tiles.Children.Add(Tile("world", "Ver os sites", "Os dois sites, tal como estão na internet.", false,
                 () => IrPara("Sites")));
-            tiles.Children.Add(Tile("", "Perceber o projeto", "O projeto em 5 minutos, sem termos técnicos.", false,
+            tiles.Children.Add(Tile("school", "Perceber o projeto", "O projeto em 5 minutos, sem termos técnicos.", false,
                 () => AbrirInicio("perceber", "o guia rápido")));
             root.Children.Add(tiles);
             Escalonar(tiles, 80);
@@ -411,7 +408,7 @@ namespace PrimeTechHub
                 CornerRadius = new CornerRadius(16),
                 Background = principal ? Res("Destaque") : Res("DestaqueFundo"),
                 HorizontalAlignment = HorizontalAlignment.Left,
-                Child = Icone(glifo, 24, principal ? "Fundo" : "Destaque"),
+                Child = Icone(glifo, 28, principal ? "Fundo" : "Destaque"),
             };
             sp.Children.Add(q);
             var t = Texto(titulo, 22, "Texto", FontWeights.SemiBold, true);
@@ -521,7 +518,7 @@ namespace PrimeTechHub
         {
             var root = new StackPanel();
             Grupos.TryGetValue(grupo, out var info);
-            root.Children.Add(CabecalhoVista(null, grupo, info.Frase, info.Icone ?? ""));
+            root.Children.Add(CabecalhoVista(null, grupo, info.Frase, info.Icone ?? "file-text"));
             var projetos = _catalog.Projetos.Where(p => p.Grupo == grupo).ToList();
             if (projetos.Count == 0)
             {
@@ -548,8 +545,8 @@ namespace PrimeTechHub
             string onde = NomeSeparador(_separador);
             var voltar = new Button { Style = (Style)FindResource("BotaoTexto"), Margin = new Thickness(-10, -12, 0, 18), HorizontalAlignment = HorizontalAlignment.Left };
             var vsp = new StackPanel { Orientation = Orientation.Horizontal };
-            var vic = Icone("", 13, "TextoSuave");
-            vic.ClearValue(TextBlock.ForegroundProperty); // herda a cor do botão
+            var vic = Icone("arrow-left", 18, "TextoSuave");
+            vic.ClearValue(IconeVetor.ForegroundProperty); // herda a cor do botão
             vic.Margin = new Thickness(0, 0, 10, 0);
             vsp.Children.Add(vic);
             vsp.Children.Add(new TextBlock { Text = _separador == Conta ? "Voltar à minha conta" : "Voltar a " + onde, FontSize = 14.5 });
@@ -625,7 +622,7 @@ namespace PrimeTechHub
             };
             var sp = new StackPanel();
             var topo = new StackPanel { Orientation = Orientation.Horizontal };
-            topo.Children.Add(Icone("", 14));
+            topo.Children.Add(Icone("code", 18));
             var t = Etiqueta("Para programadores");
             t.Margin = new Thickness(10, 0, 0, 0);
             topo.Children.Add(t);
@@ -684,7 +681,7 @@ namespace PrimeTechHub
         {
             var root = new StackPanel();
             root.Children.Add(CabecalhoVista(null, "Glossário",
-                "As palavras técnicas do projeto, explicadas de forma simples. Para encontrar uma, escreve-a em «Procurar», lá em cima.", ""));
+                "As palavras técnicas do projeto, explicadas de forma simples. Para encontrar uma, escreve-a em «Procurar», lá em cima.", "vocabulary"));
             var g = GrelhaDeTermos(_glossario);
             root.Children.Add(g);
             Escalonar(g);
@@ -733,7 +730,7 @@ namespace PrimeTechHub
         private FrameworkElement VistaProcura(string q)
         {
             var root = new StackPanel();
-            root.Children.Add(CabecalhoVista(null, "Resultados para «" + q.Trim() + "»", null, ""));
+            root.Children.Add(CabecalhoVista(null, "Resultados para «" + q.Trim() + "»", null, "search"));
 
             var projetos = _catalog.Projetos.Where(p => TextSearch.Matches(q, p.Nome, p.Descricao, p.Grupo, p.OQueE, p.ParaQueServe)).ToList();
             var termos = _glossario.Where(t => Glossary.Matches(t, q)).ToList();

@@ -1,6 +1,7 @@
 ﻿<Application x:Class="PrimeTechHub.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:PrimeTechHub.Ui"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <!-- Cores (as mesmas dos sites) -->
@@ -19,7 +20,6 @@
         <SolidColorBrush x:Key="Amarelo" Color="#FBBF24" />
         <SolidColorBrush x:Key="Cinza" Color="#56657F" />
 
-        <FontFamily x:Key="Icones">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
         <FontFamily x:Key="Titulos">Segoe UI Variable Display, Segoe UI</FontFamily>
         <FontFamily x:Key="Corpo">Segoe UI Variable Text, Segoe UI</FontFamily>
 
@@ -182,14 +182,12 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Width" Value="44" />
             <Setter Property="Height" Value="36" />
-            <Setter Property="FontFamily" Value="{StaticResource Icones}" />
-            <Setter Property="FontSize" Value="12" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ui:IconeVetor Nome="{TemplateBinding Tag}" Tamanho="18" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -206,7 +204,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ui:IconeVetor Nome="{TemplateBinding Tag}" Tamanho="18" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -346,8 +344,8 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icones}" FontSize="14" Foreground="#8C9BB5"
-                                           VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <ui:IconeVetor Nome="search" Tamanho="18" Foreground="#8C9BB5"
+                                           Margin="0,0,10,0" />
                                 <TextBlock x:Name="ajuda" Grid.Column="1" Text="{TemplateBinding Tag}" Foreground="#6B7A94" VerticalAlignment="Center"
                                            IsHitTestVisible="False" Visibility="Collapsed" />
                                 <ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" VerticalAlignment="Center" Focusable="False"

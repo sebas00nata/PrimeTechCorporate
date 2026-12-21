@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using PrimeTechHub.Core;
+using PrimeTechHub.Ui;
 
 namespace PrimeTechHub
 {
@@ -141,12 +142,12 @@ namespace PrimeTechHub
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             var topo = new DockPanel { Margin = new Thickness(0, 0, 0, 16) };
-            var cadeado = Icone("", 13, "TextoSuave");
+            var cadeado = Icone("lock", 18, "TextoSuave");
             cadeado.ToolTip = "Privado: só existe neste PC";
             DockPanel.SetDock(cadeado, Dock.Right);
             topo.Children.Add(cadeado);
             var folha = d.Extensao.StartsWith(".xl") || d.Extensao == ".ods";
-            topo.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { QuadradoIcone(folha ? "" : "") } });
+            topo.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { QuadradoIcone(folha ? "table" : "file-text") } });
             grid.Children.Add(topo);
 
             var meio = new StackPanel();
@@ -217,7 +218,7 @@ namespace PrimeTechHub
             var g = new Grid();
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var q = QuadradoIcone("", 48, 22);
+            var q = QuadradoIcone("lock", 48, 24);
             q.VerticalAlignment = VerticalAlignment.Top;
             q.Margin = new Thickness(0, 0, 20, 0);
             g.Children.Add(q);
