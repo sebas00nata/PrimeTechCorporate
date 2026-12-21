@@ -1,0 +1,22 @@
+{
+  "name": "primetech-hub-videos",
+  "private": true,
+  "version": "1.0.0",
+  "license": "UNLICENSED",
+  "scripts": {
+    "estudio": "remotion studio --no-open",
+    "tipos": "tsc --noEmit",
+    "finais": "node finais.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/paths": "4.0.551",
+    "@remotion/transitions": "4.0.551",
+    "@types/react": "19.3.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "typescript": "5.9.3"
+  }
+}
