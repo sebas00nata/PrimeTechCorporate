@@ -70,6 +70,7 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
+| 21/12/2026 | App | [App: boas-vindas no arranque com Entrar, Criar conta e Continuar sem conta](https://github.com/sebas00nata/PrimeTechCorporate/commit/5c2587e35ff74d84a51cfc6304cd5fdd35b8478b) |
 | 20/12/2026 | PrimeTech Hub | [Hub: correções da revisão (cronograma relido antes de criar, faixa só até ser trazido, botão da conta, testes sem gravar definições)](https://github.com/sebas00nata/PrimeTechCorporate/commit/938f14bdb5b3e386a8c464e0c490d8fb3144183b) |
 | 20/12/2026 | PrimeTech Hub | [Hub: README com a Empresa, A minha conta e o cronograma; exe novo](https://github.com/sebas00nata/PrimeTechCorporate/commit/e2560822dd2033eff7f5707d1072e03985ea59cb) |
 | 20/12/2026 | PrimeTech Hub | [Hub: retoques visuais (rato suave na barra lateral, gradiente da marca na conta e na área CEO, números a contar)](https://github.com/sebas00nata/PrimeTechCorporate/commit/75b36702b01337e50181f7bc2db565ff41e709c0) |
@@ -79,7 +80,6 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 | 20/12/2026 | PrimeTech Hub, Documentação | [Hub: secção Empresa com o flyer, o cartão, os fluxogramas e o guia da marca](https://github.com/sebas00nata/PrimeTechCorporate/commit/79d63bef81e87601f4d4ce0bce73934d35dd587d) |
 | 20/12/2026 | PrimeTech Hub | [Hub: cronograma da PAP (jan-abr 2027) pronto a passar para a Equipa](https://github.com/sebas00nata/PrimeTechCorporate/commit/7f30355f8d61fb9b5272d96760f16e806e612d3c) |
 | 20/12/2026 | PrimeTech Hub | [Hub: procurar os documentos de negócio numa pasta privada do PC](https://github.com/sebas00nata/PrimeTechCorporate/commit/9d68d9f03eea4d21ffe9fa213542ae65c24281ff) |
-| 20/12/2026 | Vários | [PrimeTech Hub para a gestão: barra lateral, leitor e área da equipa](https://github.com/sebas00nata/PrimeTechCorporate/commit/9023baebbd3be1ba4c3fae171743ed3595dac863) |
 <!-- novidades:fim -->
 
 ## Como funciona
