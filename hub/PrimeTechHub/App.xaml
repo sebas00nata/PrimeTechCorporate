@@ -296,6 +296,15 @@
         </Style>
 
         <!-- Item da barra lateral (ícone + nome). O fundo e a marca azul do escolhido são um só e deslizam (ver MainWindow). -->
+        <SolidColorBrush x:Key="Carril" Color="#2B6A92" />
+        <Style x:Key="ParagemMenu" TargetType="Ellipse">
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="Margin" Value="3.5,0" />
+            <Setter Property="Fill" Value="{StaticResource FundoAlto}" />
+            <Setter Property="Stroke" Value="{StaticResource Destaque}" />
+            <Setter Property="StrokeThickness" Value="2.5" />
+        </Style>
         <Style x:Key="Separador" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
             <Setter Property="FontSize" Value="14" />

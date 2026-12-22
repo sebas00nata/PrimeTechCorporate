@@ -37,6 +37,9 @@ namespace PrimeTechHub.Mapa
             Duracao = Math.Min(1700, Math.Max(Duracao, pico / 0.19 * 1000 / 60));
         }
 
+        /// <summary>Segue a estrada; senão, vai a direito (de e para a região).</summary>
+        public bool PelaLinha => _rota != null;
+
         public int Sentido => _metrosAte >= _metrosDe ? 1 : -1;
 
         /// <summary>A pose no instante <paramref name="t"/> (0 a 1) e a quantos metros da linha vai o autocarro.</summary>

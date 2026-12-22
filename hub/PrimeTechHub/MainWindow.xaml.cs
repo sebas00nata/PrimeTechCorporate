@@ -69,6 +69,7 @@ namespace PrimeTechHub
             foreach (var rb in Separadores.Children.OfType<RadioButton>())
                 rb.Click += (s, e) => { if (_ficha != null || Procura.Text.Length > 0 || LeitorAberto) IrPara((string)((RadioButton)s).Tag); };
             PreviewKeyDown += Janela_PreviewKeyDown;
+            LigarMapa();
 
             if (Environment.GetEnvironmentVariable("PRIMETECH_HUB_SEGUNDO_PLANO") == "1")
             {
@@ -110,6 +111,7 @@ namespace PrimeTechHub
             try
             {
                 MostrarDados(dados);
+                await AbrirMapaAsync();
                 Medidor.Marca("inicio_construido");
                 // Primeiro o ecrã, depois o resto: só se continua com o Início já desenhado.
                 await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
@@ -207,6 +209,7 @@ namespace PrimeTechHub
             _faixaFicha = null;
             _linha = null;
             _entradaAte = DateTime.MinValue;
+            bool viaja = PartirPara(sentido, animar && !EntradaPorCima);
             _animarNumeros = animar; // ao redesenhar (por exemplo, quando a equipa acaba de ler) os números não voltam a contar
             FrameworkElement vista;
             if (_aProcurar) vista = VistaProcura(Procura.Text);
@@ -221,6 +224,7 @@ namespace PrimeTechHub
             Migalhas.Text = OndeEstou();
             Rolagem.ScrollToTop();
             if (EntradaPorCima) return; // no arranque, a vista entra quando o «P» acabar (ver MainWindow.Entrada.cs)
+            if (viaja) return; // os blocos entram quando a câmara chegar (ver MainWindow.Mapa.cs)
             if (animar) EntrarPagina(vista, sentido);
             AndarLinha(animar, 300);
         }
@@ -253,31 +257,36 @@ namespace PrimeTechHub
             else rb.IsChecked = true;
         }
 
-        /// <summary>A marca azul desliza (na vertical) para o lado do item escolhido da barra lateral.</summary>
+        /// <summary>A linha do menu vai da primeira à última paragem que se veem (a Equipa só aparece com conta).</summary>
+        private void AcertarCarril()
+        {
+            var ultimo = Separadores.Children.OfType<RadioButton>().LastOrDefault(r => r.Visibility == Visibility.Visible);
+            if (ultimo == null || ultimo.ActualHeight <= 0 || !ultimo.IsVisible) return;
+            Carril.Height = ultimo.TransformToAncestor(Separadores).Transform(new Point(0, 0)).Y;
+        }
+
+        /// <summary>O autocarro e o fundo do menu deslizam para o item escolhido.</summary>
         private void MoverTraco(bool animar)
         {
             var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true);
-            FundoEscolhido.Visibility = Traco.Visibility = rb == null ? Visibility.Collapsed : Visibility.Visible; // na página da conta não há nenhum escolhido
+            FundoEscolhido.Visibility = Autocarro.Visibility = rb == null ? Visibility.Collapsed : Visibility.Visible; // na página da conta não há nenhum escolhido
+            AcertarCarril();
             if (rb == null || rb.ActualHeight <= 0 || !rb.IsVisible) return;
             double topo = rb.TransformToAncestor(Separadores).Transform(new Point(0, 0)).Y;
             if (!animar && topo == _tracoEm) return; // já lá está, ou vai a caminho: não corta a animação
             _tracoEm = topo;
-            double y = topo + 12;
-            double h = Math.Max(8, rb.ActualHeight - 24);
             if (animar)
             {
                 Anim.Para(FundoY, TranslateTransform.YProperty, topo, 260);
-                Anim.Para(TracoY, TranslateTransform.YProperty, y, 240);
-                Anim.Para(Traco, HeightProperty, h, 240);
+                // O autocarro do menu chega ao mesmo tempo que a câmara.
+                Anim.Para(AutocarroY, TranslateTransform.YProperty, topo, EmViagem ? (int)_passeio.Duracao : 320);
             }
             else
             {
                 FundoY.BeginAnimation(TranslateTransform.YProperty, null);
                 FundoY.Y = topo;
-                TracoY.BeginAnimation(TranslateTransform.YProperty, null);
-                Traco.BeginAnimation(HeightProperty, null);
-                TracoY.Y = y;
-                Traco.Height = h;
+                AutocarroY.BeginAnimation(TranslateTransform.YProperty, null);
+                AutocarroY.Y = topo;
             }
         }
 
@@ -322,6 +331,7 @@ namespace PrimeTechHub
         private void Janela_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (EntradaPorCima) { SaltarEntrada(); e.Handled = true; return; }
+            if (EmViagem && TeclaSaltaViagem(e)) return;
             bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
             if (_painelAberto)
             {
