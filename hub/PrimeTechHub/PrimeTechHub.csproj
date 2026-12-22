@@ -9,6 +9,7 @@
     <TargetFramework>net48</TargetFramework>
     <UseWPF>true</UseWPF>
     <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>PrimeTech Hub</AssemblyName>
     <RootNamespace>PrimeTechHub</RootNamespace>
     <ApplicationIcon>icone.ico</ApplicationIcon>
@@ -42,6 +43,8 @@
     <EmbeddedResource Include="..\projetos.json" LogicalName="projetos.padrao.json" />
     <EmbeddedResource Include="..\glossario.json" LogicalName="glossario.padrao.json" />
     <EmbeddedResource Include="..\cronograma.json" LogicalName="cronograma.padrao.json" />
+    <!-- O mapa do Hub, feito por hub/mapa/gerar.mjs (© contribuidores do OpenStreetMap, ODbL). -->
+    <EmbeddedResource Include="mapa-dados\mapa.bin" LogicalName="mapa.bin" />
     <!-- A licença dos ícones acompanha sempre o .exe. -->
     <EmbeddedResource Include="Ui\ICONES-LICENCA.txt" LogicalName="icones-licenca.txt" />
 
