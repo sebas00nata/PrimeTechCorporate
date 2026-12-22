@@ -208,6 +208,9 @@ namespace PrimeTechHub
             _cartoes.Clear();
             _faixaFicha = null;
             _linha = null;
+            _listaEstrada = null;
+            _cenaEntra = null;
+            AcertarLargura();
             _entradaAte = DateTime.MinValue;
             bool viaja = PartirPara(sentido, animar && !EntradaPorCima);
             _animarNumeros = animar; // ao redesenhar (por exemplo, quando a equipa acaba de ler) os números não voltam a contar
@@ -226,7 +229,7 @@ namespace PrimeTechHub
             if (EntradaPorCima) return; // no arranque, a vista entra quando o «P» acabar (ver MainWindow.Entrada.cs)
             if (viaja) return; // os blocos entram quando a câmara chegar (ver MainWindow.Mapa.cs)
             if (animar) EntrarPagina(vista, sentido);
-            AndarLinha(animar, 300);
+            AcordarPagina(animar, 300);
         }
 
         private void Separador_Checked(object sender, RoutedEventArgs e)
@@ -257,20 +260,11 @@ namespace PrimeTechHub
             else rb.IsChecked = true;
         }
 
-        /// <summary>A linha do menu vai da primeira à última paragem que se veem (a Equipa só aparece com conta).</summary>
-        private void AcertarCarril()
-        {
-            var ultimo = Separadores.Children.OfType<RadioButton>().LastOrDefault(r => r.Visibility == Visibility.Visible);
-            if (ultimo == null || ultimo.ActualHeight <= 0 || !ultimo.IsVisible) return;
-            Carril.Height = ultimo.TransformToAncestor(Separadores).Transform(new Point(0, 0)).Y;
-        }
-
         /// <summary>O autocarro e o fundo do menu deslizam para o item escolhido.</summary>
         private void MoverTraco(bool animar)
         {
             var rb = Separadores.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true);
             FundoEscolhido.Visibility = Autocarro.Visibility = rb == null ? Visibility.Collapsed : Visibility.Visible; // na página da conta não há nenhum escolhido
-            AcertarCarril();
             if (rb == null || rb.ActualHeight <= 0 || !rb.IsVisible) return;
             double topo = rb.TransformToAncestor(Separadores).Transform(new Point(0, 0)).Y;
             if (!animar && topo == _tracoEm) return; // já lá está, ou vai a caminho: não corta a animação
@@ -355,6 +349,7 @@ namespace PrimeTechHub
             // Esc: primeiro limpa a procura (esteja onde estiver o foco), depois fecha a ficha.
             else if (e.Key == Key.Escape && Procura.Text.Length > 0) { Procura.Text = ""; e.Handled = true; }
             else if (e.Key == Key.Escape && _ficha != null) { FecharFicha(); e.Handled = true; }
+            else if (e.Key == Key.Escape && _seguido != null && _separador == "inicio") { Seguir(null); e.Handled = true; }
         }
 
         // ---------- Modo programador ----------

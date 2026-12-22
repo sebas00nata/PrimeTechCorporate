@@ -16,6 +16,9 @@ namespace PrimeTechHub.Ui
 
         /// <summary>A pose no instante t; também diz que autocarros e que marca se veem. Corre fora da linha da janela.</summary>
         public Func<double, Extras, Pose> Em;
+
+        /// <summary>O que fica por baixo no fim, do tamanho da imagem: se existir, a viagem funde-se com isso em vez de cortar.</summary>
+        public volatile int[] Depois;
     }
 
     /// <summary>
@@ -25,7 +28,7 @@ namespace PrimeTechHub.Ui
     /// </summary>
     internal sealed class Viagem
     {
-        private const double FundirMs = 150;
+        private const double FundirMs = 150, FundirNoFimMs = 320;
 
         private readonly Cena _cena;
         private readonly Tela _tela;
@@ -130,7 +133,7 @@ namespace PrimeTechHub.Ui
         private void Correr()
         {
             var janela = _janela;
-            var extras = new Extras { Antes = _antes };
+            var extras = new Extras();
             var tempos = new List<double>(120);
             double anterior = -1;
             while (true)
@@ -145,7 +148,14 @@ namespace PrimeTechHub.Ui
                     t = _saltar ? 1 : Math.Min(1, (agora - _inicio) / p.Duracao);
                     numero = _numero;
                 }
+                extras.Antes = _antes;
                 extras.AntesVe = _saltar ? 0 : (int)(256 * Math.Max(0, 1 - (agora - _comecou) / FundirMs));
+                double falta = (1 - t) * p.Duracao;
+                if (p.Depois != null && falta < FundirNoFimMs)
+                {
+                    extras.Antes = p.Depois;
+                    extras.AntesVe = (int)(256 * (1 - falta / FundirNoFimMs));
+                }
                 extras.Autocarros.Clear();
                 extras.Marca = null;
                 int[] ultima = null;
@@ -177,7 +187,6 @@ namespace PrimeTechHub.Ui
                 Janela.EsperarEcra();
                 double depois = _relogio.Elapsed.TotalMilliseconds;
                 if (anterior >= 0) tempos.Add(depois - anterior);
-                // Sem o compositor do Windows (sessão bloqueada, por exemplo) a espera volta logo: não se corre à solta.
                 // Sem o compositor do Windows (sessão bloqueada, por exemplo) a espera volta logo: não se corre à solta.
                 if (depois - agora < 3) Thread.Sleep(10);
                 anterior = depois;

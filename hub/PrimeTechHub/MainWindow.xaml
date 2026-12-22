@@ -45,7 +45,7 @@
 
                 <!-- Funcionalidades: as paragens de uma linha de autocarro -->
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                    <Grid>
+                    <Grid VerticalAlignment="Top">
                         <!-- O fundo e a marca do item escolhido: um só de cada, que deslizam para o novo. -->
                         <Border x:Name="FundoEscolhido" Height="46" VerticalAlignment="Top" CornerRadius="8" Background="{StaticResource DestaqueFundo}" IsHitTestVisible="False">
                             <Border.RenderTransform>
@@ -53,7 +53,7 @@
                             </Border.RenderTransform>
                         </Border>
                         <!-- A linha 901: cada funcionalidade é uma paragem. -->
-                        <Border x:Name="Carril" Width="3" Height="0" CornerRadius="1.5" Margin="25.5,23,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                        <Border Width="3" CornerRadius="1.5" Margin="25.5,23,0,27" HorizontalAlignment="Left"
                                 Background="{StaticResource Carril}" IsHitTestVisible="False" />
                         <StackPanel x:Name="Separadores">
                                 <RadioButton Style="{StaticResource Separador}" Tag="inicio" AutomationProperties.Name="Início" Checked="Separador_Checked" IsChecked="True">

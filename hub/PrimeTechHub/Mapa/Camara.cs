@@ -20,6 +20,9 @@ namespace PrimeTechHub.Mapa
         /// <summary>Quanto escurece o mapa por trás do texto: só do lado esquerdo, ou todo (0 a 1).</summary>
         public double VeuEsquerda, VeuTodo;
 
+        /// <summary>A lente: 1 é a normal, menos vê mais largo (0, por preencher, vale 1).</summary>
+        public double Lente;
+
         /// <summary>Entre duas poses. A escala anda por multiplicação, para o zoom parecer constante; o rumo vai pelo lado mais curto.</summary>
         public static Pose Entre(Pose a, Pose b, double t) => new Pose
         {
@@ -32,7 +35,10 @@ namespace PrimeTechHub.Mapa
             EcraY = a.EcraY + (b.EcraY - a.EcraY) * t,
             VeuEsquerda = a.VeuEsquerda + (b.VeuEsquerda - a.VeuEsquerda) * t,
             VeuTodo = a.VeuTodo + (b.VeuTodo - a.VeuTodo) * t,
+            Lente = a.LenteCerta + (b.LenteCerta - a.LenteCerta) * t,
         };
+
+        internal double LenteCerta => Lente > 0 ? Lente : 1;
 
         /// <summary>Quanto é preciso rodar de um rumo para o outro, pelo lado mais curto.</summary>
         public static double Volta(double de, double ate) => Math.Atan2(Math.Sin(ate - de), Math.Cos(ate - de));
@@ -53,7 +59,7 @@ namespace PrimeTechHub.Mapa
             _sen = Math.Sin(p.Rumo); _cos = Math.Cos(p.Rumo);
             _senI = Math.Sin(p.Inclina); _cosI = Math.Cos(p.Inclina);
             _cx = p.EcraX * largura; _cy = p.EcraY * altura;
-            Foco = altura * 1.05;
+            Foco = altura * 1.05 * p.LenteCerta;
             Distancia = 1050 / p.Escala;
             Perto = Distancia * 0.1;
         }

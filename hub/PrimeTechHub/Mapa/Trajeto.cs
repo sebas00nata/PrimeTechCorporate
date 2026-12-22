@@ -12,6 +12,7 @@ namespace PrimeTechHub.Mapa
         private readonly Rota _rota;
         private readonly double _metrosDe, _metrosAte, _escalaMeio;
         private readonly double[] _rumos;
+        private readonly bool _desce;
 
         /// <summary>Quanto demora, em milissegundos.</summary>
         public double Duracao { get; }
@@ -24,11 +25,12 @@ namespace PrimeTechHub.Mapa
             _rota = rota;
             _metrosDe = metrosDe;
             _metrosAte = metrosAte;
-            double metros = rota != null ? Math.Abs(metrosAte - metrosDe) : 0;
-            Duracao = rota != null ? 950 + 450 * Math.Min(1, metros / 30000) : 1250;
+            double metros = rota != null ? Math.Abs(metrosAte - metrosDe) : Math.Sqrt((ate.X - de.X) * (ate.X - de.X) + (ate.Y - de.Y) * (ate.Y - de.Y));
+            _desce = rota == null && (de.Escala / ate.Escala < 0.5 || de.Escala / ate.Escala > 2);
+            Duracao = _desce ? 1250 : 950 + 450 * Math.Min(1, metros / 30000);
             // A escala do meio é a que faz o chão passar a uma velocidade que ainda se segue com os olhos.
             double perto = Math.Min(de.Escala, ate.Escala);
-            _escalaMeio = metros > 0 ? Math.Min(perto, 3400 / metros) : perto;
+            _escalaMeio = metros > 0 && !_desce ? Math.Min(perto, 3400 / metros) : perto;
             if (rota == null) return;
             _rumos = Rumos();
             // Uma volta grande (sair de um beco, por exemplo) precisa de mais tempo para não entontecer.
@@ -58,10 +60,16 @@ namespace PrimeTechHub.Mapa
 
             if (_rota == null)
             {
-                // A aproximar-se muito, o destino tem de ficar sempre à vista: o centro anda ao ritmo do zoom.
-                double razao = _de.Escala / _ate.Escala;
-                if (razao < 0.5 || razao > 2)
+                if (!_desce)
                 {
+                    // De um autocarro para outro: sobe, passa por cima da região e desce.
+                    p.Escala = Math.Exp(Math.Log(p.Escala) + (Math.Log(_escalaMeio) - Math.Log(p.Escala)) * Planalto(t));
+                    p.Inclina -= 0.25 * Planalto(t);
+                }
+                else
+                {
+                    // A aproximar-se muito, o destino tem de ficar sempre à vista: o centro anda ao ritmo do zoom.
+                    double razao = _de.Escala / _ate.Escala;
                     double u = (1 - _de.Escala / p.Escala) / (1 - razao);
                     p.X = _de.X + (_ate.X - _de.X) * u;
                     p.Y = _de.Y + (_ate.Y - _de.Y) * u;

@@ -7,6 +7,9 @@ namespace PrimeTechHub.Mapa
     /// <summary>Um autocarro no mapa.</summary>
     public struct AutocarroNoMapa
     {
+        /// <summary>0 = vê-se bem; 1 = já não se vê.</summary>
+        public double Apagado;
+
         public double X, Y;
         public Selo Selo;
     }
@@ -15,6 +18,9 @@ namespace PrimeTechHub.Mapa
     public sealed class Extras
     {
         public List<AutocarroNoMapa> Autocarros = new List<AutocarroNoMapa>();
+
+        /// <summary>A linha onde se está: a que tem luz e as paragens à vista, e a única que se vê de perto.</summary>
+        public int Linha;
 
         /// <summary>A estrada em «P» da abertura: os pontos no terreno, a largura em metros e quanto se vê (0 a 1).</summary>
         public Forma Marca;
@@ -25,7 +31,10 @@ namespace PrimeTechHub.Mapa
         public int AntesVe;
     }
 
-    /// <summary>O que se desenha do mapa e por que ordem: chão, água, estradas, linhas, edifícios, paragens, nomes e o véu por trás do texto.</summary>
+    /// <summary>
+    /// O que se desenha do mapa e por que ordem: chão, água, estradas, linhas, edifícios, paragens, nomes e o véu por trás do texto.
+    /// Guarda rascunhos de uma imagem para a outra, por isso só desenha uma de cada vez.
+    /// </summary>
     public sealed class Cena
     {
         public const int Fundo = 0x0B1220;
@@ -92,7 +101,7 @@ namespace PrimeTechHub.Mapa
                 () =>
                 {
                     var c = tela.Camadas[Percursos];
-                    Linhas(c, p, pose, perto);
+                    Linhas(c, p, pose, perto, extras.Linha);
                     if (extras.Marca == null || extras.MarcaVe <= 0) return;
                     c.Abrir(0x38BDF8, false, (float)extras.MarcaVe);
                     Linha(c, p, extras.Marca, extras.Marca.Medida, 1, 4000, 0);
@@ -293,24 +302,25 @@ namespace PrimeTechHub.Mapa
             Array.Copy(v, linha, 2 * k);
         }
 
-        /// <summary>As linhas da Ribatejana. De longe andam lado a lado; de perto, só a 901 interessa: é a nossa estrada.</summary>
-        private void Linhas(Camada tela, Projecao p, Pose pose, double perto)
+        /// <summary>As linhas da Ribatejana. De longe andam lado a lado; de perto, só a nossa interessa.</summary>
+        private void Linhas(Camada tela, Projecao p, Pose pose, double perto, int nossa)
         {
             float vezes = Tamanho(p), largura = vezes * (float)Math.Max(3.2, Math.Min(12, 8 * pose.Escala)), lado = vezes * (float)(4.2 * (1 - perto));
             float Lado(int i) => i == 0 ? 0 : (i % 2 == 0 ? 1 : -1) * lado * ((i + 1) / 2);
             // A luz da linha no chão: um halo fixo, só na nossa.
             for (int k = 0; k < 3; k++)
             {
-                tela.Abrir(_m.Principal.Cor, true, 0.055f);
-                Linha(tela, p, _m.Principal.Percurso, 0, largura * (6.4f - 1.8f * k), 400, 0);
+                tela.Abrir(_m.Rotas[nossa].Cor, true, 0.055f);
+                Linha(tela, p, _m.Rotas[nossa].Percurso, 0, largura * (6.4f - 1.8f * k), 400, 0);
                 tela.Fechar();
             }
             tela.Abrir(Berma, true);
-            for (int i = 0; i < (perto < 1 ? _m.Rotas.Length : 1); i++) Linha(tela, p, _m.Rotas[i].Percurso, 0, largura + 5, 400, Lado(i));
+            for (int i = 0; i < _m.Rotas.Length; i++) if (perto < 1 || i == nossa) Linha(tela, p, _m.Rotas[i].Percurso, 0, largura + 5, 400, Lado(i));
             tela.Fechar();
-            for (int i = _m.Rotas.Length - 1; i >= 0; i--)
+            for (int k = _m.Rotas.Length; k > 0; k--)
             {
-                float opaca = i == 0 ? 1 : (float)(1 - perto);
+                int i = (nossa + k) % _m.Rotas.Length; // a nossa por fim, por cima das outras
+                float opaca = i == nossa ? 1 : (float)(1 - perto);
                 if (opaca <= 0) continue;
                 tela.Abrir(_m.Rotas[i].Cor, true, opaca);
                 Linha(tela, p, _m.Rotas[i].Percurso, 0, largura, 400, Lado(i));
@@ -397,14 +407,16 @@ namespace PrimeTechHub.Mapa
             foreach (var a in extras.Autocarros)
                 if (p.NoEcra(a.X, a.Y, out var x, out var y, out var z))
                 {
+                    double ve = (1 - Nevoa(1 / z)) * (1 - a.Apagado);
+                    if (ve < 0.05) continue;
                     float e = Math.Max(0.55f, Math.Min(1, z));
-                    _colados.Add(new Colado { S = a.Selo, X = x, Y = y, Escala = e, Opaca = 256 });
+                    _colados.Add(new Colado { S = a.Selo, X = x, Y = y, Escala = e, Opaca = (int)(256 * ve) });
                     ocupado.Add(new[] { x, y, a.Selo.Largura * e, a.Selo.Altura * e });
                 }
 
             int quantos = _colados.Count;
 
-            foreach (var s in _m.Principal.Paragens)
+            foreach (var s in _m.Rotas[extras.Linha].Paragens)
             {
                 if (!p.NoEcra(s.X, s.Y, out var x, out var y, out var z) || x < -20 || x > largura + 20 || y < -20 || y > altura + 20) continue;
                 double ve = 1 - Nevoa(1 / z);
@@ -433,7 +445,7 @@ namespace PrimeTechHub.Mapa
                     {
                         if (!_nomes.TryGetValue(s.Terra, out var nome) || !p.NoEcra(s.X, s.Y, out var x, out var y, out _)) continue;
                         float ny = y - nome.Altura / 2f - 8;
-                        if (Array.Exists(_m.Principal.Paragens, q => q.Terra == s.Terra) || !Livre(x, ny, nome.Largura, nome.Altura)) continue;
+                        if (Array.Exists(_m.Rotas[extras.Linha].Paragens, q => q.Terra == s.Terra) || !Livre(x, ny, nome.Largura, nome.Altura)) continue;
                         ocupado.Add(new[] { x, ny, nome.Largura, (float)nome.Altura });
                         _colados.Add(new Colado { S = nome, X = x, Y = ny, Escala = 1, Opaca = 190 });
                     }

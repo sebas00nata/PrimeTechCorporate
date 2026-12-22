@@ -217,6 +217,10 @@ namespace PrimeTechHub.Tests
                 viagens.Add(new Trajeto(Paginas.Regiao(Mapa, true), Paginas.Paragem(r, a, 1, false)));
                 viagens.Add(new Trajeto(Paginas.Paragem(r, a, 1, false), Paginas.Regiao(Mapa, true)));
             }
+            // De um autocarro para outro, noutra linha: sem estrada que os ligue.
+            for (int a = 0; a < 5; a++)
+                for (int b = 0; b < 5; b++)
+                    if (a != b) viagens.Add(new Trajeto(Paginas.Sitio(Mapa.Rotas[a], Mapa.Rotas[a].Comprimento * 0.8, 1, true, 0.5), Paginas.Sitio(Mapa.Rotas[b], Mapa.Rotas[b].Comprimento * 0.1, -1, true, 0.5)));
             foreach (var t in viagens)
             {
                 Assert.InRange(t.Duracao, 900, 1700);
@@ -243,6 +247,37 @@ namespace PrimeTechHub.Tests
             Assert.Equal(1, Paginas.Indice("Sites"));
             Assert.Equal(9, Paginas.Indice("conta"));
             Assert.Equal(-1, Paginas.Indice("outra"));
+        }
+
+        /// <summary>A abertura começa com o «P» do terreno por cima do que se pintou no ecrã e acaba na vista do Início.</summary>
+        [Fact]
+        public void AAberturaComecaNoPEAcabaNaRegiao()
+        {
+            const int W = 1920, H = 1080;
+            var zona = Paginas.Regiao(Mapa, true);
+            var fim = Abertura.NaImagemToda(zona, 330, 71, 1590, 1009, W, H);
+            var a = new Abertura(Mapa, fim, 0.5, 0.42, 57.5, H);
+
+            var extras = new Extras();
+            var p = new Projecao(a.Em(0, extras), W, H);
+            Assert.Equal(1, extras.MarcaVe);
+            var pts = extras.Marca.Pontos;
+            // O pé do «P» está em (288, 863) na grelha de 1024.
+            Assert.True(p.NoEcra(pts[0], pts[1], out var x, out var y, out _));
+            Assert.InRange(x, 0.5 * W + (288 - 512) / 1024.0 * 57.5 - 0.5, 0.5 * W + (288 - 512) / 1024.0 * 57.5 + 0.5);
+            Assert.InRange(y, 0.42 * H + (863 - 512) / 1024.0 * 57.5 - 0.5, 0.42 * H + (863 - 512) / 1024.0 * 57.5 + 0.5);
+
+            var depois = new Extras();
+            var grande = new Projecao(a.Em(1, depois), W, H);
+            Assert.Equal(0, depois.MarcaVe);
+            // No fim, cada paragem está no mesmo ponto do ecrã que no fundo do Início.
+            var pequena = new Projecao(zona, 1590, 1009);
+            foreach (var s in Mapa.Rotas.SelectMany(r => r.Paragens))
+            {
+                Assert.True(grande.NoEcra(s.X, s.Y, out var gx, out var gy, out _) & pequena.NoEcra(s.X, s.Y, out var qx, out var qy, out _));
+                Assert.InRange(gx - (qx + 330), -0.6, 0.6);
+                Assert.InRange(gy - (qy + 71), -0.6, 0.6);
+            }
         }
     }
 }

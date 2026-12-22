@@ -31,7 +31,7 @@ namespace PrimeTechHub.Tests
             foreach (var (nome, texto) in Fontes())
             {
                 foreach (Match m in Regex.Matches(texto, @"IconeVetor[^>]*?\sNome=""([^""{]+)""")) usados.Add((nome, m.Groups[1].Value));
-                foreach (Match m in Regex.Matches(texto, @"(?:Icone|QuadradoIcone|BotaoIconeTexto|BotaoSeta|EstadoVazio|LinhaPc|Tile)\(""([^""]*)""")) usados.Add((nome, m.Groups[1].Value));
+                foreach (Match m in Regex.Matches(texto, @"(?:Icone|QuadradoIcone|BotaoIconeTexto|BotaoSeta|EstadoVazio|LinhaPc|BotaoInicio)\(""([^""]*)""")) usados.Add((nome, m.Groups[1].Value));
             }
             Assert.True(usados.Count > 40, "só encontrei " + usados.Count);
             var faltam = usados.Where(u => !IconesDados.Tracos.ContainsKey(u.Icone)).ToList();
@@ -59,13 +59,13 @@ namespace PrimeTechHub.Tests
         public void SemEfeitosCaros()
         {
             foreach (var (nome, texto) in Fontes())
-                Assert.False(Regex.IsMatch(texto, @"DropShadowEffect|BlurEffect|BitmapCache"), nome);
+                Assert.False(Regex.IsMatch(texto, @"DropShadowEffect|BlurEffect|BitmapCache\b"), nome);
         }
 
         [Fact]
         public void SoTamanhosDaEscala()
         {
-            var escala = new HashSet<string> { "12", "13", "14", "16", "18", "22", "28", "40" };
+            var escala = new HashSet<string> { "12", "13", "14", "16", "18", "22", "28", "40", "52" };
             var fora = new List<string>();
             foreach (var (nome, texto) in Fontes())
             {

@@ -37,6 +37,7 @@ namespace PrimeTechHub
         private int _paragem = -1, _sentidoMapa = 1;
         private bool _aberta = true;
         private Action _aoChegar;
+        private Task<Horario> _horarioALer;
 
         private bool EmViagem => _viagem != null && _viagem.AVista;
 
@@ -76,25 +77,29 @@ namespace PrimeTechHub
         /// <summary>Lê o mapa (já vem a meio desde que o Hub abriu) e mostra-o por trás do Início.</summary>
         private async Task AbrirMapaAsync()
         {
+            _horarioALer = Task.Run(() => Horario.LerDe(_repo.Root));
             _mapa = await _mapaALer;
-            if (_mapa == null) return;
+            if (_mapa == null) { _mapaPossivel = false; Mostrar(animar: false); return; }
             _nosso = SeloAutocarro(Color.FromRgb(0x38, 0xBD, 0xF8), Color.FromRgb(0x06, 0x11, 0x1F), 34);
             _cena = new Cena(_mapa, Nomes(), SeloNome("© contribuidores do OpenStreetMap", 11, 0.55));
             _viagem = new Viagem(_cena, _tela, Dispatcher);
             _viagem.Chegou += ChegarViagem;
             _paragem = Math.Max(0, Paginas.Indice(_separador));
             _aberta = MapaAVista;
+            _horario = await _horarioALer;
             AtualizarNaEstrada();
+            FazerLista();
             PintarFundo();
-            _ = Task.Run(() => Aquecer(_cena, _mapa));
+            _ = Task.Run(() => Aquecer(_mapa));
         }
 
         /// <summary>
         /// Desenha uma vez, em pequeno, o que a primeira viagem vai desenhar: senão era nela que o .NET compilava tudo e ela saltava.
         /// </summary>
-        private static void Aquecer(Cena cena, MapaDados m)
+        private static void Aquecer(MapaDados m)
         {
             if (Pc.Fraco) return;
+            var cena = new Cena(m, null, null); // não a do Hub, que já está a desenhar o fundo
             var tela = new Tela(Cena.Camadas) { Faixas = 1 };
             var ida = new Trajeto(Paginas.Regiao(m, true), Paginas.Paragem(m.Principal, 9, 1, true));
             var r = m.Principal;
@@ -112,11 +117,20 @@ namespace PrimeTechHub
             if (_paragem <= 0)
             {
                 PorNaEstrada(extras);
-                return Paginas.Regiao(_mapa, _aberta);
+                if (!Seguido(out extras.Linha, out var onde, out var sentido)) return Paginas.Regiao(_mapa, _aberta);
+                return Paginas.Sitio(_mapa.Rotas[extras.Linha], onde, sentido, _aberta, 0.5);
             }
             var s = _mapa.Principal.Paragens[_paragem];
             PorNosso(extras, s.Metros);
             return Paginas.Paragem(_mapa.Principal, _paragem, _sentidoMapa, _aberta);
+        }
+
+        /// <summary>A linha onde a câmara está (ou para onde vai) e a quantos metros do princípio; null na região.</summary>
+        private double? MetrosAtuais(out int linha)
+        {
+            linha = 0;
+            if (_paragem > 0) return _mapa.Principal.Paragens[_paragem].Metros;
+            return Seguido(out linha, out var onde, out _) ? onde : (double?)null;
         }
 
         private void PorNosso(Extras extras, double metros)
@@ -165,6 +179,7 @@ namespace PrimeTechHub
         private void MapaMudouDeTamanho()
         {
             if (_cena == null) return;
+            AcertarLargura();
             if (EmViagem) LargarViagem();
             if (_tamanhoMudou == null)
             {
@@ -179,6 +194,17 @@ namespace PrimeTechHub
 
         /// <summary>A página atual deixa o mapa à vista do lado direito (as que precisam da largura toda têm-no escuro por trás).</summary>
         private bool MapaAVista => !_aProcurar && _ficha == null && _separador != "equipa" && _separador != Conta;
+
+        /// <summary>Com o mapa à vista, a página fica numa coluna do lado esquerdo e o lado direito é do mapa.</summary>
+        private void AcertarLargura()
+        {
+            bool aoLado = MapaAVista && _mapaPossivel;
+            Vista.HorizontalAlignment = aoLado ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+            Vista.MaxWidth = aoLado ? Math.Min(1360, Math.Max(720, Rolagem.ActualWidth * 0.62)) : 1360;
+            Vista.Width = aoLado ? Math.Min(Vista.MaxWidth, Rolagem.ActualWidth) : double.NaN;
+        }
+
+        private bool _mapaPossivel = true;
 
         private bool PodeViajar => Anim.Ligadas && !Pc.Fraco && _lentas < 2 && WindowState != WindowState.Minimized && IsVisible;
 
@@ -200,73 +226,86 @@ namespace PrimeTechHub
                 return false;
             }
 
-            var r = _mapa.Principal;
-            int de = _paragem;
+            int de = Math.Max(0, _paragem);
             _paragem = indice;
             _aberta = aberta;
-            if (indice > 0 && de > 0) _sentidoMapa = indice > de ? 1 : -1;
-            else if (indice > 0) _sentidoMapa = 1;
+            _sentidoMapa = indice > 0 && de > indice ? -1 : 1;
+            if (indice > 0) _seguido = null;
             if (!animar || !PodeViajar)
             {
-                _metros = indice > 0 ? r.Paragens[indice].Metros : (double?)null;
+                _metros = MetrosAtuais(out _linhaDaCamara);
                 LargarViagem();
                 PintarFundo();
                 return false;
             }
+            // Com um documento aberto, por baixo está o browser, que não se deixa fotografar.
+            return Viajar(de, !LeitorAberto, () => { if (Vista.Child is FrameworkElement v) EntrarPagina(v, sentido); AcordarPagina(true, 300); });
+        }
 
-            var ate = PoseAtual(new Extras());
+        /// <summary>A câmara voa até à pose atual sem a página mudar (para seguir um autocarro).</summary>
+        private void VoarParaPoseAtual()
+        {
+            if (!PodeViajar) { _metros = MetrosAtuais(out _linhaDaCamara); LargarViagem(); PintarFundo(); return; }
+            Viajar(_paragem, true, () => { if (Vista.Child is FrameworkElement v) EntrarPagina(v, 1, 0, 0); });
+        }
+
+        // A pose em que a câmara está parada, ou para onde vai; o caminho que está a fazer; e em que sítio de que linha está.
+        private Pose _daqui;
+        private Trajeto _trajeto;
+        private double? _metros;
+        private int _linhaDaCamara;
+
+        /// <param name="de">A paragem de onde se vem (0 = Início).</param>
+        private bool Viajar(int de, bool fundir, Action chegar)
+        {
             bool aCaminho = EmViagem;
-            Pose daqui;
+            var daqui = _daqui;
             if (aCaminho)
             {
                 daqui = _viagem.Agora(out var t);
                 if (_trajeto.PelaLinha) { _trajeto.Em(t, out var vai); _metros = vai; }
             }
-            else daqui = _daqui;
-            double metrosAte = indice > 0 ? r.Paragens[indice].Metros : 0;
-            _trajeto = indice > 0 && _metros.HasValue ? new Trajeto(daqui, ate, r, _metros.Value, metrosAte) : new Trajeto(daqui, ate);
-            _passeio = PasseioDe(_trajeto, indice, metrosAte);
+            var ate = PoseAtual(new Extras());
+            var metros = MetrosAtuais(out var linha);
+            _trajeto = metros.HasValue && _metros.HasValue && linha == _linhaDaCamara
+                ? new Trajeto(daqui, ate, _mapa.Rotas[linha], _metros.Value, metros.Value) : new Trajeto(daqui, ate);
+            _passeio = PasseioDe(_trajeto, de, linha);
             _daqui = ate;
+            _metros = metros;
+            _linhaDaCamara = linha;
             _aoChegar = null;
             if (aCaminho) _viagem.Mudar(_passeio);
             else
             {
                 var zona = ZonaDoMapa();
                 var pai = new WindowInteropHelper(this).Handle;
-                // Com um documento aberto, por baixo está o browser, que não se deixa fotografar.
-                if (!_viagem.Comecar(pai, zona.X, zona.Y, zona.Width, zona.Height, _passeio, !LeitorAberto)) { PintarFundo(); return false; }
+                if (!_viagem.Comecar(pai, zona.X, zona.Y, zona.Width, zona.Height, _passeio, fundir)) { PintarFundo(); return false; }
             }
-            _aoChegar = () => { if (Vista.Child is FrameworkElement v) EntrarPagina(v, sentido); AndarLinha(true, 300); };
+            _aoChegar = chegar;
             // O que chegar entretanto (dados da equipa, por exemplo) espera pelo fim da viagem.
             Dispatcher.BeginInvoke(new Action(() => { if (EmViagem) _entradaAte = DateTime.UtcNow.AddMilliseconds(_passeio.Duracao + 500); }), DispatcherPriority.Send);
             return true;
         }
 
-        // A pose em que a câmara está parada, ou para onde vai; e o caminho que está a fazer.
-        private Pose _daqui;
-        private Trajeto _trajeto;
-
-        /// <summary>Onde vai o nosso autocarro, em metros da linha (null na região, onde não há autocarro nosso).</summary>
-        private double? _metros;
-
-        private Passeio PasseioDe(Trajeto trajeto, int indice, double metrosAte)
+        private Passeio PasseioDe(Trajeto trajeto, int de, int linha)
         {
-            bool pelaLinha = trajeto.PelaLinha;
-            var parado = indice > 0 ? metrosAte : _metros;
+            int ate = _paragem, linhaDe = _linhaDaCamara;
+            var paragens = _mapa.Principal.Paragens;
             var naEstrada = new Extras();
-            PorNaEstrada(naEstrada);
-            bool regiao = !pelaLinha;
-            _metros = indice > 0 ? metrosAte : (double?)null;
+            if (de == 0 || ate == 0) PorNaEstrada(naEstrada);
             return new Passeio
             {
                 Duracao = trajeto.Duracao,
                 Em = (t, extras) =>
                 {
                     var pose = trajeto.Em(t, out var metros);
-                    if (regiao) extras.Autocarros.AddRange(naEstrada.Autocarros);
-                    // Ao voltar à região, o nosso autocarro só sai de cena no fim.
-                    if (pelaLinha) PorNosso(extras, metros);
-                    else if (parado.HasValue && (indice > 0 || t < 0.5)) PorNosso(extras, parado.Value);
+                    extras.Linha = t < 0.5 ? linhaDe : linha;
+                    // Os do horário só existem no Início: desvanecem quando se sai de lá, aparecem quando se volta.
+                    double apagado = de == ate ? 0 : ate > 0 ? Trajeto.Suave((t - 0.3) / 0.35) : 1 - Trajeto.Suave((t - 0.35) / 0.35);
+                    foreach (var a in naEstrada.Autocarros) extras.Autocarros.Add(new AutocarroNoMapa { X = a.X, Y = a.Y, Selo = a.Selo, Apagado = apagado });
+                    // O nosso autocarro: vai connosco pela estrada; de e para o Início, está na paragem.
+                    if (ate > 0) PorNosso(extras, trajeto.PelaLinha ? metros : paragens[ate].Metros);
+                    else if (de > 0 && t < 0.5) PorNosso(extras, paragens[de].Metros);
                     return pose;
                 },
             };
@@ -276,9 +315,13 @@ namespace PrimeTechHub
         {
             _lentas = _viagem.Tempos.Count > 10 && _viagem.Tempos.Average() > 36 ? _lentas + 1 : 0;
             MedidasViagem?.Invoke(_viagem);
-            var zona = ZonaDoMapa();
-            _versaoFundo++;
-            PorFundo(ultima, zona.Width, zona.Height);
+            // (A abertura desenha a janela toda, e o fundo do Início já está pintado por baixo dela.)
+            if (!_abertura)
+            {
+                var zona = ZonaDoMapa();
+                _versaoFundo++;
+                PorFundo(ultima, zona.Width, zona.Height);
+            }
             var chegar = _aoChegar;
             _aoChegar = null;
             chegar?.Invoke(); // os blocos ficam invisíveis e à espera de entrar
@@ -299,6 +342,7 @@ namespace PrimeTechHub
         private void LargarViagem()
         {
             if (!EmViagem) return;
+            if (_abertura) { SaltarEntrada(); return; }
             var chegar = _aoChegar;
             _aoChegar = null;
             _viagem.Esconder();
@@ -317,48 +361,12 @@ namespace PrimeTechHub
         /// <summary>Para medir a fluidez (ver MainWindow.MedirAnimacoes.cs).</summary>
         private Action<Viagem> MedidasViagem { get; set; }
 
-        // ---------- Autocarros no Início ----------
-
-        private Horario _horario;
-        private List<AutocarroNaEstrada> _naEstrada = new List<AutocarroNaEstrada>();
-        private readonly Dictionary<int, Selo> _selosDasLinhas = new Dictionary<int, Selo>();
-
-        private void AtualizarNaEstrada()
-        {
-            if (_horario == null) _horario = Horario.LerDe(_repo.Root);
-            _naEstrada = _horario.NaEstrada(Lisboa.DeUtc(DateTime.UtcNow));
-        }
-
-        private void PorNaEstrada(Extras extras)
-        {
-            foreach (var a in _naEstrada)
-            {
-                if (!OndeVai(a, out var rota, out var metros)) continue;
-                rota.Em(metros, out var x, out var y);
-                if (!_selosDasLinhas.TryGetValue(rota.Cor, out var selo))
-                    _selosDasLinhas[rota.Cor] = selo = SeloAutocarro(Color.FromRgb((byte)(rota.Cor >> 16), (byte)(rota.Cor >> 8), (byte)rota.Cor), Color.FromRgb(0x06, 0x11, 0x1F), 26);
-                extras.Autocarros.Add(new AutocarroNoMapa { X = x, Y = y, Selo = selo });
-            }
-        }
-
-        /// <summary>A linha e o sítio dela por onde vai um autocarro do horário.</summary>
-        private bool OndeVai(AutocarroNaEstrada a, out Rota rota, out double metros)
-        {
-            metros = 0;
-            rota = _mapa.Rotas.FirstOrDefault(r => r.Numero == a.Linha);
-            var de = rota?.Paragens.FirstOrDefault(p => p.Nome == a.Ultima);
-            var ate = rota?.Paragens.FirstOrDefault(p => p.Nome == a.Proxima);
-            if (de == null || ate == null) return false;
-            metros = de.Metros + (ate.Metros - de.Metros) * a.Andou;
-            return true;
-        }
-
         // ---------- Selos: o que no mapa é letra ou ícone ----------
 
         private Dictionary<string, Selo> Nomes()
         {
             var d = new Dictionary<string, Selo>();
-            foreach (var p in _mapa.Rotas.SelectMany((r, i) => i == 0 ? r.Paragens : new[] { r.Paragens[0], r.Paragens[r.Paragens.Length - 1] }))
+            foreach (var p in _mapa.Rotas.SelectMany(r => r.Paragens))
                 if (!d.ContainsKey(p.Terra)) d[p.Terra] = SeloNome(p.Terra, 13, 0.82);
             return d;
         }
