@@ -29,6 +29,7 @@ namespace PrimeTechHub
         private Passeio _passeio;
         private WriteableBitmap _fundo;
         private int _versaoFundo, _lentas;
+        private bool _fundoPorPintar;
         private Selo _nosso;
         private DispatcherTimer _tamanhoMudou;
 
@@ -57,6 +58,8 @@ namespace PrimeTechHub
             IsVisibleChanged += (s, e) => { if (!IsVisible) LargarViagem(); };
             StateChanged += (s, e) => { if (WindowState == WindowState.Minimized) LargarViagem(); };
             Closing += (s, e) => { if (!e.Cancel) LargarViagem(); };
+            // Um painel (marcar, editar, confirmar) abre dentro da janela: a viagem tapava-o.
+            Sobreposicao.IsVisibleChanged += (s, e) => { if (Sobreposicao.IsVisible) LargarViagem(); };
         }
 
         // ---------- O mapa parado ----------
@@ -85,6 +88,8 @@ namespace PrimeTechHub
             _viagem.Chegou += ChegarViagem;
             _paragem = Math.Max(0, Paginas.Indice(_separador));
             _aberta = MapaAVista;
+            // Os horários podem demorar (disco lento, ficheiro só na nuvem): o mapa não espera por eles.
+            if (!horario.IsCompleted) PintarFundo();
             _horario = await horario;
             AtualizarNaEstrada();
             FazerLista();
@@ -142,7 +147,10 @@ namespace PrimeTechHub
         /// <summary>Pinta o mapa parado noutra linha de execução e troca a imagem quando está pronta.</summary>
         private void PintarFundo()
         {
-            if (_cena == null || EmViagem) return;
+            if (_cena == null) return;
+            // Durante uma viagem é ela que se vê; pinta-se no fim. (A abertura tem o Início por baixo, que precisa do mapa.)
+            _fundoPorPintar = EmViagem && !_aberturaNoMapa;
+            if (_fundoPorPintar) return;
             var zona = ZonaDoMapa();
             if (zona.Width < 50 || zona.Height < 50) return;
             int versao = ++_versaoFundo;
@@ -268,6 +276,9 @@ namespace PrimeTechHub
         /// <param name="de">A paragem de onde se vem (0 = Início).</param>
         private bool Viajar(int de, bool fundir, Action chegar)
         {
+            // A janela da abertura ainda fica umas imagens depois de chegar, e ocupa o Hub todo: não serve para continuar.
+            if (_janelaDaAbertura) _viagem.Esconder();
+            _janelaDaAbertura = false;
             bool aCaminho = EmViagem;
             var daqui = _daqui;
             if (aCaminho)
@@ -323,7 +334,8 @@ namespace PrimeTechHub
 
         private void ChegarViagem(int[] ultima)
         {
-            _lentas = _viagem.Tempos.Count > 10 && _viagem.Tempos.Average() > 36 ? _lentas + 1 : 0;
+            // Uma viagem que se saltou não diz nada sobre o PC.
+            if (!_viagem.Saltou && _viagem.Tempos.Count > 1) _lentas = _viagem.Tempos.Average() > 36 ? _lentas + 1 : 0;
             MedidasViagem?.Invoke(_viagem);
             // (A abertura desenha a janela toda, e o fundo do Início já está pintado por baixo dela.)
             if (!_aberturaNoMapa)
@@ -344,6 +356,7 @@ namespace PrimeTechHub
                 CompositionTarget.Rendering -= porImagem;
                 if (chegar != null && _aoChegar != null) return; // já partiu outra vez
                 _viagem.Esconder();
+                if (_fundoPorPintar) PintarFundo();
             };
             CompositionTarget.Rendering += porImagem;
         }
@@ -357,15 +370,23 @@ namespace PrimeTechHub
             _aoChegar = null;
             _viagem.Esconder();
             PintarFundo();
-            if (chegar != null) _entradaAte = DateTime.MinValue;
+            if (chegar == null) return;
+            _entradaAte = DateTime.MinValue;
+            AcordarPagina(false, 0); // a página já não vai entrar: fica como se tivesse entrado
         }
 
         /// <summary>Uma tecla durante a viagem chega já ao destino; as setas do menu mudam de destino e não a interrompem.</summary>
         private bool TeclaSaltaViagem(KeyEventArgs e)
         {
             if (e.Key == Key.Escape) { _viagem.Saltar(); e.Handled = true; return true; }
-            if (!Separadores.IsKeyboardFocusWithin && (Keyboard.Modifiers & ModifierKeys.Control) == 0) _viagem.Saltar();
-            return false;
+            if ((Keyboard.Modifiers & ModifierKeys.Control) != 0) return false;
+            bool anda = e.Key == Key.Up || e.Key == Key.Down || e.Key == Key.Left || e.Key == Key.Right || e.Key == Key.Home || e.Key == Key.End || e.Key == Key.Tab;
+            if (Separadores.IsKeyboardFocusWithin && anda) return false;
+            // Enter e espaço só saltam: senão carregavam também no botão onde está o teclado (o do autocarro que se foi ver, por exemplo).
+            bool carrega = (e.Key == Key.Enter || e.Key == Key.Space) && !(Keyboard.FocusedElement is System.Windows.Controls.TextBox);
+            if (!(carrega && e.IsRepeat)) _viagem.Saltar(); // a tecla que começou a viagem, ainda em baixo, não a salta
+            e.Handled = carrega;
+            return carrega;
         }
 
         /// <summary>Para medir a fluidez (ver MainWindow.MedirAnimacoes.cs).</summary>

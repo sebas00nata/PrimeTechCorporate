@@ -25,7 +25,7 @@ namespace PrimeTechHub.Mapa
             return new Pose
             {
                 X = (x0 + x1) / 2, Y = (y0 + y1) / 2 - 4500, Escala = 0.0125, Rumo = 0.72, Inclina = 0.62,
-                EcraX = aoLado ? 0.75 : 0.5, EcraY = 0.4, VeuEsquerda = aoLado ? 0.8 : 0, VeuTodo = 0,
+                EcraX = aoLado ? 0.75 : 0.5, EcraY = 0.4, VeuEsquerda = aoLado ? 0.8 : 0, VeuTodo = aoLado ? 0 : 0.8,
             };
         }
 

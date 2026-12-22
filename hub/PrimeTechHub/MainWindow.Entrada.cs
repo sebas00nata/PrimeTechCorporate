@@ -17,7 +17,7 @@ namespace PrimeTechHub
     /// </summary>
     public partial class MainWindow
     {
-        private bool _entradaPorComecar = true, _entradaSaltada, _aberturaNoMapa;
+        private bool _entradaPorComecar = true, _entradaSaltada, _aberturaNoMapa, _janelaDaAbertura, _faltaPorMostrar;
 
         /// <summary>Ainda se está a ver o arranque por cima do Hub.</summary>
         private bool EntradaPorCima => Entrada.Visibility == Visibility.Visible && Entrada.IsHitTestVisible;
@@ -80,7 +80,8 @@ namespace PrimeTechHub
                 },
             };
             if (!_viagem.Comecar(new WindowInteropHelper(this).Handle, 0, 0, largura, altura, passeio, true)) return false;
-            _aberturaNoMapa = true;
+            _aberturaNoMapa = _janelaDaAbertura = true;
+            _daqui = AoLado(Paginas.Regiao(_mapa, true));
             _entradaAte = DateTime.UtcNow.AddMilliseconds(Abertura.Duracao + 200);
             // A camada do arranque fica, transparente, só para o clique que salta.
             Entrada.Background = Brushes.Transparent;
@@ -108,6 +109,7 @@ namespace PrimeTechHub
             if (Entrada.Visibility != Visibility.Visible) return;
             _entradaPorComecar = false;
             Entrada.Visibility = Visibility.Collapsed;
+            if (_faltaPorMostrar) Dispatcher.BeginInvoke(new Action(UpdateFalta), DispatcherPriority.ContextIdle);
             MarcaCaixa.Opacity = 1;
         }
 

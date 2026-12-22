@@ -583,6 +583,9 @@ namespace PrimeTechHub
 
         private void UpdateFalta()
         {
+            // A barra muda o tamanho da página e cortava a abertura a meio: espera por ela.
+            _faltaPorMostrar = EntradaPorCima;
+            if (_faltaPorMostrar) return;
             var falta = Falta();
             if (falta.Count == 0)
             {

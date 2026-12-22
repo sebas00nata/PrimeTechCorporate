@@ -257,6 +257,14 @@ namespace PrimeTechHub.Tests
             }
         }
 
+        /// <summary>Quando a página ocupa a largura toda (procura, ficha, Equipa), o mapa escurece todo por trás do texto; senão, só do lado dele.</summary>
+        [Fact]
+        public void PaginaLarga_OMapaEscureceTodo()
+        {
+            foreach (var larga in new[] { Paginas.Regiao(Mapa, false), Paginas.Paragem(Mapa.Principal, 7, 1, false) }) Assert.True(larga.VeuTodo >= 0.8);
+            foreach (var aoLado in new[] { Paginas.Regiao(Mapa, true), Paginas.Paragem(Mapa.Principal, 7, 1, true) }) Assert.True(aoLado.VeuTodo == 0 && aoLado.VeuEsquerda >= 0.8);
+        }
+
         [Fact]
         public void Paginas_CadaUmaTemASuaParagem()
         {

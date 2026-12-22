@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -199,6 +200,8 @@ namespace PrimeTechHub
                 frase.Text = TabelasExplicadas.Todas[qual].Frase;
                 guarda.Text = "Guarda: " + string.Join(", ", tabelas.First(t => t.Nome == qual).Campos) + ".";
                 ligada.Text = vizinhas.Count == 0 ? "Não está ligada a nenhuma outra." : "Ligada a: " + string.Join(", ", vizinhas.Select(TabelasExplicadas.Nome)) + ".";
+                // O leitor de ecrã diz tudo de uma vez.
+                AutomationProperties.SetName(nome, nome.Text + ". " + frase.Text + " " + guarda.Text + " " + ligada.Text);
                 if (animar) Anim.Entrar(ficha, 0, 8, 200);
             }
 
@@ -215,7 +218,11 @@ namespace PrimeTechHub
                 AutomationProperties.SetHelpText(b, TabelasExplicadas.Todas[t.Nome].Frase);
                 Canvas.SetLeft(b, c.X - caixa / 2);
                 Canvas.SetTop(b, c.Y - AlturaCaixa / 2);
-                b.Click += (s, e) => Escolher(t.Nome, true);
+                b.Click += (s, e) =>
+                {
+                    Escolher(t.Nome, true);
+                    UIElementAutomationPeer.CreatePeerForElement(nome)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+                };
                 botoes[t.Nome] = b;
                 desenho.Children.Add(b);
             }

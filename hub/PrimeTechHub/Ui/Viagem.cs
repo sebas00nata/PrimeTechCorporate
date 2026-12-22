@@ -97,6 +97,9 @@ namespace PrimeTechHub.Ui
             Arrancar(passeio);
         }
 
+        /// <summary>A última viagem foi cortada a meio por quem usa.</summary>
+        public bool Saltou => _saltar;
+
         /// <summary>Vai já para a última imagem.</summary>
         public void Saltar()
         {
