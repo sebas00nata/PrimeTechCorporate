@@ -10,7 +10,7 @@ namespace PrimeTechHub.Mapa
     public sealed class Abertura
     {
         public const double Duracao = 2100;
-        private const double Escala = 0.14, Mergulho = 4.6;
+        private const double Escala = 0.14, Mergulho = 8;
 
         private readonly Trajeto _sobe;
         private readonly Forma _marca;

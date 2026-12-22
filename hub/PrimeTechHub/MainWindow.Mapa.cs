@@ -316,7 +316,7 @@ namespace PrimeTechHub
             _lentas = _viagem.Tempos.Count > 10 && _viagem.Tempos.Average() > 36 ? _lentas + 1 : 0;
             MedidasViagem?.Invoke(_viagem);
             // (A abertura desenha a janela toda, e o fundo do Início já está pintado por baixo dela.)
-            if (!_abertura)
+            if (!_aberturaNoMapa)
             {
                 var zona = ZonaDoMapa();
                 _versaoFundo++;
@@ -342,7 +342,7 @@ namespace PrimeTechHub
         private void LargarViagem()
         {
             if (!EmViagem) return;
-            if (_abertura) { SaltarEntrada(); return; }
+            if (_aberturaNoMapa) { SaltarEntrada(); return; }
             var chegar = _aoChegar;
             _aoChegar = null;
             _viagem.Esconder();

@@ -224,7 +224,8 @@ namespace PrimeTechHub.Ui
                 // O WPF não pode pintar por cima da viagem.
                 int estilo = GetWindowLong(pai, -16);
                 if ((estilo & 0x02000000) == 0) SetWindowLong(pai, -16, estilo | 0x02000000); // WS_CLIPCHILDREN
-                var h = CreateWindowEx(0x20 | 0x08000000, Classe, "", 0x40000000, x, y, largura, altura, pai, IntPtr.Zero, modulo, IntPtr.Zero);
+                // (Nunca com WS_EX_TRANSPARENT: o Windows deixava o WPF pintar por cima do mapa, e ele piscava.)
+                var h = CreateWindowEx(0x08000000, Classe, "", 0x40000000, x, y, largura, altura, pai, IntPtr.Zero, modulo, IntPtr.Zero);
                 if (h != IntPtr.Zero) SetWindowPos(h, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | 0x0040); // por cima, sem ativar
                 return h;
             }

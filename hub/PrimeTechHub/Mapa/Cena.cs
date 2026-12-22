@@ -420,6 +420,8 @@ namespace PrimeTechHub.Mapa
             {
                 if (!p.NoEcra(s.X, s.Y, out var x, out var y, out var z) || x < -20 || x > largura + 20 || y < -20 || y > altura + 20) continue;
                 double ve = 1 - Nevoa(1 / z);
+                // O «P» da abertura não fica com o nome de uma vila por cima.
+                if (extras.Marca != null && Math.Abs(s.X - extras.Marca.X) + Math.Abs(s.Y - extras.Marca.Y) < 2 * extras.Marca.Raio) ve *= 1 - extras.MarcaVe;
                 if (ve < 0.05) continue;
                 float r = Tamanho(p) * (float)Math.Max(3.2, Math.Min(9, 5.2 * z));
                 tela.Abrir(Berma, false, (float)ve); tela.Bola(x, y, r + 2.5f); tela.Fechar();

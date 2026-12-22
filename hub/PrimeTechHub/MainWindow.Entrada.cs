@@ -17,7 +17,7 @@ namespace PrimeTechHub
     /// </summary>
     public partial class MainWindow
     {
-        private bool _entradaPorComecar = true, _entradaSaltada, _abertura;
+        private bool _entradaPorComecar = true, _entradaSaltada, _aberturaNoMapa;
 
         /// <summary>Ainda se está a ver o arranque por cima do Hub.</summary>
         private bool EntradaPorCima => Entrada.Visibility == Visibility.Visible && Entrada.IsHitTestVisible;
@@ -80,7 +80,7 @@ namespace PrimeTechHub
                 },
             };
             if (!_viagem.Comecar(new WindowInteropHelper(this).Handle, 0, 0, largura, altura, passeio, true)) return false;
-            _abertura = true;
+            _aberturaNoMapa = true;
             _entradaAte = DateTime.UtcNow.AddMilliseconds(Abertura.Duracao + 200);
             // A camada do arranque fica, transparente, só para o clique que salta.
             Entrada.Background = Brushes.Transparent;
@@ -88,7 +88,7 @@ namespace PrimeTechHub
             _aoChegar = () => { AcabarEntrada(); AcordarPagina(true, 120); };
             // A meio, com o Início já desenhado por baixo, fotografa-se: a abertura acaba a fundir-se com ele.
             var espera = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(700) };
-            espera.Tick += (s, e) => { espera.Stop(); if (_abertura && _fundo != null) passeio.Depois = FotografarHub(raiz, largura, altura, dpi); };
+            espera.Tick += (s, e) => { espera.Stop(); if (_aberturaNoMapa && _fundo != null) passeio.Depois = FotografarHub(raiz, largura, altura, dpi); };
             espera.Start();
             return true;
         }
@@ -104,7 +104,7 @@ namespace PrimeTechHub
 
         private void AcabarEntrada()
         {
-            _abertura = false;
+            _aberturaNoMapa = false;
             if (Entrada.Visibility != Visibility.Visible) return;
             _entradaPorComecar = false;
             Entrada.Visibility = Visibility.Collapsed;
@@ -116,7 +116,7 @@ namespace PrimeTechHub
         {
             _entradaSaltada = true;
             if (_entradaPorComecar) return;
-            if (_abertura) { _aoChegar = null; _viagem.Esconder(); }
+            if (_aberturaNoMapa) { _aoChegar = null; _viagem.Esconder(); }
             AcabarEntrada();
             AcordarPagina(false, 0); // (no fim normal não: o autocarro ainda vai a caminho)
         }
