@@ -240,6 +240,23 @@ namespace PrimeTechHub.Tests
             }
         }
 
+        /// <summary>A descer da região para uma paragem (ou a subir dela), a paragem nunca sai do ecrã: senão via-se passar chão sem saber para onde se vai.</summary>
+        [Fact]
+        public void ViagemDaRegiao_AParagemVeSeSempre()
+        {
+            var r = Mapa.Principal;
+            for (int k = 1; k < 10; k++)
+            {
+                Pose regiao = Paginas.Regiao(Mapa, true), paragem = Paginas.Paragem(r, k, 1, true);
+                foreach (var t in new[] { new Trajeto(regiao, paragem), new Trajeto(paragem, regiao) })
+                    for (int i = 0; i <= 60; i++)
+                    {
+                        Assert.True(new Projecao(t.Em(i / 60.0, out _), 1600, 1000).NoEcra(paragem.X, paragem.Y, out var x, out var y, out _));
+                        Assert.True(x > 0 && x < 1600 && y > 0 && y < 1000, $"{r.Paragens[k].Nome} fora do ecrã a {i}/60: {x:0}, {y:0}");
+                    }
+            }
+        }
+
         [Fact]
         public void Paginas_CadaUmaTemASuaParagem()
         {

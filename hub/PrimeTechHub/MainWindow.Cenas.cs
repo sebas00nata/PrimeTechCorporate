@@ -264,22 +264,27 @@ namespace PrimeTechHub
             foreach (var c in lados) cortinas.Children.Add(c);
 
             var palco = new Grid { Height = 340, Children = { chao, tela, cortinas } };
-            palco.SizeChanged += (s, e) =>
+            bool? abrir = null; // como a cortina se abre; null enquanto ninguém a mandou abrir
+            void Abrir(bool animar)
             {
-                palco.Clip = new RectangleGeometry(new Rect(e.NewSize), 14, 14);
-                foreach (var c in lados) c.Width = e.NewSize.Width / 2 + 1;
-            };
-            _cenaEntra = animar =>
-            {
+                if (palco.ActualWidth <= 0) return; // ainda sem medidas: abre-se quando as tiver
                 foreach (var c in lados)
                 {
                     // Aberta, fica uma dobra de cada lado.
-                    double sai = (c.HorizontalAlignment == HorizontalAlignment.Left ? -1 : 1) * (Math.Max(0, palco.ActualWidth / 2) - 64);
+                    double sai = (c.HorizontalAlignment == HorizontalAlignment.Left ? -1 : 1) * (palco.ActualWidth / 2 - 64);
                     var t = new TranslateTransform(animar ? 0 : sai, 0);
                     c.RenderTransform = t;
                     if (animar) Anim.Para(t, TranslateTransform.XProperty, sai, 850, 220);
                 }
+                abrir = false; // daqui em diante só acompanha o tamanho da janela
+            }
+            palco.SizeChanged += (s, e) =>
+            {
+                palco.Clip = new RectangleGeometry(new Rect(e.NewSize), 14, 14);
+                foreach (var c in lados) c.Width = e.NewSize.Width / 2 + 1;
+                if (abrir.HasValue && e.WidthChanged) Abrir(abrir.Value);
             };
+            _cenaEntra = animar => { abrir = animar; Abrir(animar); };
             return new Border { Background = new SolidColorBrush(Color.FromRgb(0x06, 0x0C, 0x17)), CornerRadius = new CornerRadius(14), Margin = new Thickness(0, 0, 0, 24), Child = palco };
         }
 

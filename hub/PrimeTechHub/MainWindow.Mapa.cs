@@ -117,12 +117,12 @@ namespace PrimeTechHub
             if (_paragem <= 0)
             {
                 PorNaEstrada(extras);
-                if (!Seguido(out extras.Linha, out var onde, out var sentido)) return Paginas.Regiao(_mapa, _aberta);
-                return Paginas.Sitio(_mapa.Rotas[extras.Linha], onde, sentido, _aberta, 0.5);
+                if (!Seguido(out extras.Linha, out var onde, out var sentido)) return AoLado(Paginas.Regiao(_mapa, _aberta));
+                return AoLado(Paginas.Sitio(_mapa.Rotas[extras.Linha], onde, sentido, _aberta, 0.5));
             }
             var s = _mapa.Principal.Paragens[_paragem];
             PorNosso(extras, s.Metros);
-            return Paginas.Paragem(_mapa.Principal, _paragem, _sentidoMapa, _aberta);
+            return AoLado(Paginas.Paragem(_mapa.Principal, _paragem, _sentidoMapa, _aberta));
         }
 
         /// <summary>A linha onde a câmara está (ou para onde vai) e a quantos metros do princípio; null na região.</summary>
@@ -200,8 +200,18 @@ namespace PrimeTechHub
         {
             bool aoLado = MapaAVista && _mapaPossivel;
             Vista.HorizontalAlignment = aoLado ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
-            Vista.MaxWidth = aoLado ? Math.Min(1360, Math.Max(720, Rolagem.ActualWidth * 0.62)) : 1360;
+            // Num ecrã pequeno os cartões e as cenas precisam de mais do que essa parte; o texto do Início não.
+            double minimo = _separador == "inicio" ? 560 : 720;
+            Vista.MaxWidth = aoLado ? Math.Min(1360, Math.Max(minimo, Rolagem.ActualWidth * 0.62)) : 1360;
             Vista.Width = aoLado ? Math.Min(Vista.MaxWidth, Rolagem.ActualWidth) : double.NaN;
+        }
+
+        /// <summary>Num ecrã pequeno a coluna da página passa dos 62 %: o que interessa no mapa chega-se para a direita, para não ficar por baixo dela.</summary>
+        private Pose AoLado(Pose p)
+        {
+            if (!_aberta || Rolagem.ActualWidth <= 0) return p;
+            p.EcraX += Math.Min(0.1, Math.Max(0, Vista.Width / Rolagem.ActualWidth - 0.62) * 0.4);
+            return p;
         }
 
         private bool _mapaPossivel = true;

@@ -337,6 +337,7 @@ namespace PrimeTechHub
             titulo.Foreground = Brushes.White;
             titulo.LineHeight = 58;
             titulo.Margin = new Thickness(0, 14, 0, 0);
+            titulo.SizeChanged += (s, e) => { if (e.WidthChanged) titulo.FontSize = e.NewSize.Width < 620 ? 40 : 52; }; // mais pequeno num ecrã pequeno
             yield return titulo;
             var frase = Texto("Os autocarros de Samora Correia e arredores no telemóvel. Aqui estão os sites, a app, a apresentação e toda a documentação da PAP.", 16, "Texto");
             frase.MaxWidth = 600;

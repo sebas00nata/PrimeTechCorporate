@@ -66,7 +66,7 @@ namespace PrimeTechHub
             var zona = ZonaDoMapa();
             if (largura < 50 || altura < 50 || zona.IsEmpty) return false;
             var p = EntradaP.TransformToAncestor(raiz).TransformBounds(new Rect(EntradaP.RenderSize));
-            var regiao = Abertura.NaImagemToda(Paginas.Regiao(_mapa, true), zona.X, zona.Y, zona.Width, zona.Height, largura, altura);
+            var regiao = Abertura.NaImagemToda(AoLado(Paginas.Regiao(_mapa, true)), zona.X, zona.Y, zona.Width, zona.Height, largura, altura);
             var abertura = new Abertura(_mapa, regiao, (p.X + p.Width / 2) / raiz.ActualWidth, (p.Y + p.Height / 2) / raiz.ActualHeight, p.Width * dpi.DpiScaleX, altura);
             var naEstrada = new Extras();
             PorNaEstrada(naEstrada);
