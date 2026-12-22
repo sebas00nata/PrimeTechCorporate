@@ -58,6 +58,13 @@ namespace PrimeTechHub.Mapa
 
         /// <param name="nomes">O nome já desenhado de cada terra.</param>
         /// <param name="credito">A linha com a origem dos dados, que fica sempre no canto.</param>
+        /// <summary>Onde ficou o centro de um selo na última imagem (para os testes); null se não se desenhou.</summary>
+        internal (float X, float Y)? OndeFicou(Selo s)
+        {
+            foreach (var c in _colados) if (c.S == s) return (c.X, c.Y);
+            return null;
+        }
+
         public Cena(MapaDados m, Dictionary<string, Selo> nomes, Selo credito)
         {
             _m = m;
@@ -424,6 +431,8 @@ namespace PrimeTechHub.Mapa
                 }
 
             int quantos = _colados.Count;
+            // Do lado esquerdo está o texto da página: nenhum nome passa para lá. (Conforme o mapa escurece, para não saltarem todos ao mesmo tempo.)
+            double texto = pose.VeuEsquerda > 0 ? 0.6 * largura * Math.Min(1, pose.VeuEsquerda / 0.8) : double.MinValue;
 
             foreach (var s in _m.Rotas[extras.Linha].Paragens)
             {
@@ -436,14 +445,15 @@ namespace PrimeTechHub.Mapa
                 tela.Abrir(Berma, false, (float)ve); tela.Bola(x, y, r + 2.5f); tela.Fechar();
                 tela.Abrir(0xFFFFFF, false, (float)ve); tela.Bola(x, y, r); tela.Fechar();
                 if (!_nomes.TryGetValue(s.Terra, out var nome)) continue;
-                // Por cima da paragem; se estiver ocupado, por baixo, à direita ou à esquerda; senão, não se escreve.
+                // Por cima da paragem; se estiver ocupado, à direita, por baixo ou à esquerda; depois, um pouco mais longe; senão, não se escreve.
                 float dy = r + nome.Altura / 2f + 4, dx = r + nome.Largura / 2f + 6, folga = 0;
                 foreach (var a in extras.Autocarros)
                     if (p.NoEcra(a.X, a.Y, out var bx, out var by, out _) && Math.Abs(bx - x) + Math.Abs(by - y) < 6) folga = a.Selo.Altura / 2f - r;
-                float[][] sitios = { new[] { x, y - dy - folga }, new[] { x + dx + folga, y }, new[] { x, y + dy + folga }, new[] { x - dx - folga, y } };
+                float[][] sitios = { new[] { x, y - dy - folga }, new[] { x + dx + folga, y }, new[] { x, y + dy + folga }, new[] { x - dx - folga, y },
+                    new[] { x, y - dy - 16 }, new[] { x, y + dy + 16 } };
                 foreach (var l in sitios)
                 {
-                    if (!Livre(l[0], l[1], nome.Largura, nome.Altura)) continue;
+                    if (l[0] - nome.Largura / 2f < texto || !Livre(l[0], l[1], nome.Largura, nome.Altura)) continue;
                     ocupado.Add(new[] { l[0], l[1], nome.Largura, (float)nome.Altura });
                     _colados.Add(new Colado { S = nome, X = l[0], Y = l[1], Escala = 1, Opaca = (int)(256 * ve) });
                     break;

@@ -265,6 +265,32 @@ namespace PrimeTechHub.Tests
             foreach (var aoLado in new[] { Paginas.Regiao(Mapa, true), Paginas.Paragem(Mapa.Principal, 7, 1, true) }) Assert.True(aoLado.VeuTodo == 0 && aoLado.VeuEsquerda >= 0.8);
         }
 
+        /// <summary>No Início, com autocarros parados em qualquer sítio à volta, o nome de Vila Franca de Xira vê-se sempre e nunca passa para cima do texto.</summary>
+        [Fact]
+        public void NomesDoMapa_NaoPassamParaCimaDoTexto()
+        {
+            const int W = 1590, H = 1009;
+            var r = Mapa.Principal;
+            var nomes = r.Paragens.Select(p => p.Terra).Distinct().ToDictionary(t => t, t => new Selo(new int[t.Length * 8 * 26], t.Length * 8, 26));
+            var cena = new Cena(Mapa, nomes, null);
+            var tela = new Tela(Cena.Camadas);
+            var autocarro = new Selo(new int[34 * 34], 34, 34);
+            double vila = r.Paragens[8].Metros;
+            for (int m = -6000; m <= 6000; m += 500)
+            {
+                var extras = new Extras();
+                foreach (var onde in new[] { vila + m, vila - 2500 })
+                {
+                    r.Em(onde, out var x, out var y);
+                    extras.Autocarros.Add(new AutocarroNoMapa { X = x, Y = y, Selo = autocarro });
+                }
+                cena.Desenhar(tela, Paginas.Regiao(Mapa, true), W, H, extras);
+                Assert.True(cena.OndeFicou(nomes["Vila Franca de Xira"]).HasValue, m + " m: o nome desapareceu");
+                foreach (var n in nomes)
+                    if (cena.OndeFicou(n.Value) is (float, float) c) Assert.True(c.Item1 - n.Value.Largura / 2f >= 0.6 * W, m + " m: «" + n.Key + "» começa em " + (c.Item1 - n.Value.Largura / 2f));
+            }
+        }
+
         [Fact]
         public void Paginas_CadaUmaTemASuaParagem()
         {
