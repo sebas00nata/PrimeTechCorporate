@@ -111,7 +111,16 @@ namespace PrimeTechHub.Mapa
 
             _colados.Clear();
             Paragens(tela.Camadas[Sinais], p, pose, largura, altura, extras);
-            if (_credito != null)
+            // Nas páginas que ocupam a largura toda, um nome ou um autocarro por trás do texto só atrapalhava.
+            if (pose.VeuTodo > 0)
+                for (int i = 0; i < _colados.Count; i++)
+                {
+                    var c = _colados[i];
+                    c.Opaca = (int)(c.Opaca * (1 - Trajeto.Suave(pose.VeuTodo / 0.6)));
+                    _colados[i] = c;
+                }
+            // O crédito está sempre na barra de cima; só a abertura é que a tapa.
+            if (_credito != null && extras.Marca != null)
                 _colados.Add(new Colado { S = _credito, X = largura - _credito.Largura / 2f - 14, Y = altura - _credito.Altura / 2f - 8, Escala = 1, Opaca = 256, PorCima = true });
 
             var pontos = tela.Pontos;

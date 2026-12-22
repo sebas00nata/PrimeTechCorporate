@@ -169,6 +169,9 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="Migalhas" FontSize="14" Foreground="{StaticResource TextoSuave}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <!-- A licença do mapa pede que isto se veja sempre que ele se vê. O texto só se põe se o mapa abrir. -->
+                    <TextBlock x:Name="MapaCredito" FontSize="12" Foreground="{StaticResource TextoSuave}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
+                               Visibility="{Binding Visibility, ElementName=Migalhas}" />
                     <StackPanel x:Name="LeitorEsquerda" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed" Margin="-8,0,0,0">
                         <Button Style="{StaticResource BotaoTexto}" Click="Voltar_Click" ToolTip="Voltar (Esc)" AutomationProperties.Name="Voltar" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">

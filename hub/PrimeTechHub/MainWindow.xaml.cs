@@ -111,7 +111,6 @@ namespace PrimeTechHub
             try
             {
                 MostrarDados(dados);
-                await AbrirMapaAsync();
                 Medidor.Marca("inicio_construido");
                 // Primeiro o ecrã, depois o resto: só se continua com o Início já desenhado.
                 await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
@@ -122,6 +121,8 @@ namespace PrimeTechHub
                 Arranque.Fechar();
                 ComecarEntrada(); // senão a camada do arranque ficava por cima do Hub
             }
+            // Só agora, para não atrasar a primeira imagem: abre-se enquanto o «P» se pinta.
+            _ = AbrirMapaAsync();
 
             // A conta (se havia sessão guardada) liga-se em paralelo; até lá o Hub funciona como sem conta.
             _ = RestaurarSessaoAsync();

@@ -22,7 +22,6 @@ namespace PrimeTechHub
     /// </summary>
     public partial class MainWindow
     {
-        private readonly Task<MapaDados> _mapaALer = Task.Run(() => LerMapa());
         private readonly Tela _tela = new Tela(Cena.Camadas);
         private MapaDados _mapa;
         private Cena _cena;
@@ -37,7 +36,6 @@ namespace PrimeTechHub
         private int _paragem = -1, _sentidoMapa = 1;
         private bool _aberta = true;
         private Action _aoChegar;
-        private Task<Horario> _horarioALer;
 
         private bool EmViagem => _viagem != null && _viagem.AVista;
 
@@ -74,22 +72,24 @@ namespace PrimeTechHub
             return new Int32Rect(x, y, (int)Math.Round(r.Right * m.M11) - x, (int)Math.Round(r.Bottom * m.M22) - y);
         }
 
-        /// <summary>Lê o mapa (já vem a meio desde que o Hub abriu) e mostra-o por trás do Início.</summary>
+        /// <summary>Lê o mapa e os horários e mostra-os no Início.</summary>
         private async Task AbrirMapaAsync()
         {
-            _horarioALer = Task.Run(() => Horario.LerDe(_repo.Root));
-            _mapa = await _mapaALer;
+            var horario = Task.Run(() => Horario.LerDe(_repo.Root));
+            _mapa = await Task.Run(() => LerMapa());
             if (_mapa == null) { _mapaPossivel = false; Mostrar(animar: false); return; }
             _nosso = SeloAutocarro(Color.FromRgb(0x38, 0xBD, 0xF8), Color.FromRgb(0x06, 0x11, 0x1F), 34);
             _cena = new Cena(_mapa, Nomes(), SeloNome("© contribuidores do OpenStreetMap", 11, 0.55));
+            MapaCredito.Text = "Mapa: © contribuidores do OpenStreetMap";
             _viagem = new Viagem(_cena, _tela, Dispatcher);
             _viagem.Chegou += ChegarViagem;
             _paragem = Math.Max(0, Paginas.Indice(_separador));
             _aberta = MapaAVista;
-            _horario = await _horarioALer;
+            _horario = await horario;
             AtualizarNaEstrada();
             FazerLista();
             PintarFundo();
+            Medidor.Marca("mapa_aberto");
             _ = Task.Run(() => Aquecer(_mapa));
         }
 
