@@ -227,13 +227,8 @@ section[id] {
     font-weight: 700;
     letter-spacing: 0.5px;
     color: var(--color-accent);
-    /* "AO VIVO" a piscar devagar (só opacidade: a placa gráfica trata disto sozinha) */
-    animation: live-blink 0.9s ease-in-out infinite alternate;
 }
 
-@keyframes live-blink {
-    to { opacity: 0.35; }
-}
 
 /* --- Botões --- */
 .btn {
@@ -867,9 +862,7 @@ html.tem-cursor-ponto :is(input:not([type="button"], [type="submit"], [type="che
 /* Quem prefere menos movimento no sistema não vê animações */
 @media (prefers-reduced-motion: reduce) {
     .reveal.is-visible { animation: none; }
-    .phone__route { animation: none; }
     .phone__progress span { animation: none; transform: scaleX(0.6); }
-    .badge-live { animation: none; }
 
     .card,
     .plan { transition: none; }
@@ -1029,13 +1022,9 @@ html.tem-cursor-ponto :is(input:not([type="button"], [type="submit"], [type="che
     stroke: var(--color-accent);
     stroke-width: 3;
     stroke-linecap: round;
-    stroke-dasharray: 7 8;
-    animation: route-dash 1.2s linear infinite;
+    stroke-dasharray: 7 8;      /* parado: mexer o tracejado obrigava a redesenhar o mapa sem parar */
 }
 
-@keyframes route-dash {
-    to { stroke-dashoffset: -15; }
-}
 
 .phone__stop {
     fill: var(--color-dark);
@@ -2882,16 +2871,12 @@ html.bt-hold {
 
 /* Fluidez: quando a secção BussTrack tapa o início, as animações do início param
    (o js/animacoes.js põe a classe .hero-asleep) */
-.hero-asleep .phone__route,
 .hero-asleep .phone__progress span,
-.hero-asleep .badge-live,
 .hero-asleep .phone__bus,
 .hero-asleep .phone__pulse,
 /* ...e também quando o telemóvel sai do ecrã ou o mapa está tapado
    pelos outros ecrãs da montra (classe .loops-paused, js/animacoes.js) */
-.phone.loops-paused .phone__route,
 .phone.loops-paused .phone__progress span,
-.phone.loops-paused .badge-live,
 .phone.loops-paused .phone__bus,
 .phone.loops-paused .phone__pulse {
     animation-play-state: paused;
@@ -5970,4 +5955,98 @@ html[data-theme="light"]::-webkit-scrollbar-thumb {
     .ceo-accounts td.ceo-actions { position: absolute; top: 10px; right: 10px; }
 
     .ceo-log li { flex-direction: column; gap: 2px; }
+}
+
+/* =========================================================
+   DETALHES (movimentos curtos, nada em ciclo)
+   ========================================================= */
+::selection { background-color: rgba(56, 189, 248, 0.35); }
+
+/* Foco do teclado na cor do site (":where": as regras próprias de cada botão ganham) */
+:where(a, button):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+[data-theme="light"] :where(a, button):focus-visible { outline-color: #0284c7; }
+
+/* Menu do computador: um traço fino cresce por baixo da secção atual */
+@media (min-width: 1001px) {
+    .nav a { position: relative; }
+    .nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -5px;
+        height: 2px;
+        border-radius: 2px;
+        background-color: currentColor;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .nav a:hover::after,
+    .nav a.active::after { transform: scaleX(1); }
+}
+
+/* Os botões cedem um pouco ao carregar */
+.btn:active { transform: scale(0.98); transition-duration: 0.08s; }
+
+/* Ícones dos cartões e links do rodapé */
+.card__icon .icon { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.footer__links a {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: color 0.2s, background-size 0.25s ease;
+}
+@media (hover: hover) {
+    .card:hover .card__icon .icon { transform: scale(1.1); }
+    .footer__links a:hover { background-size: 100% 1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav a::after,
+    .card__icon .icon,
+    .footer__links a { transition: none; }
+    .card:hover .card__icon .icon,
+    .btn:active { transform: none; }
+}
+
+/* =========================================================
+   TELEMÓVEL: MAIS ARRUMADO
+   ========================================================= */
+a, button { -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 700px) {
+    /* Os títulos dividem-se por igual (sem uma palavra sozinha na última linha)
+       e os textos partem onde calha, sem quebras a meio da frase */
+    .hero h1,
+    .section-title,
+    .about__title,
+    .auth__title { text-wrap: balance; }
+    .section-lead br { display: none; }
+
+    /* Os pontos laterais ficavam por cima dos cartões; no telemóvel há o menu
+       e a barra de progresso por baixo da navegação */
+    .dots { display: none; }
+
+    /* Áreas de toque com pelo menos 44px */
+    .logo { min-height: 44px; }
+    .lang__btn { min-width: 44px; }
+    .link-btn { min-height: 44px; padding: 0 4px; }
+    .footer__logo { min-height: 44px; }
+
+    /* Rodapé: links mais altos para o dedo, sem ficar mais comprido à vista */
+    .footer__links li + li { margin-top: 0; }
+    .footer__links a { display: inline-flex; align-items: center; min-height: 40px; background-position: 0 calc(100% - 9px); }
+    .footer__legal { gap: 0; }
+    .footer__legal a { display: inline-flex; align-items: center; min-height: 40px; }
+    .footer__title { margin-bottom: 6px; }
+
+    /* Login: véu mais escuro por igual, para o texto se ler bem por cima do vídeo */
+    .auth__bg::after { background: rgba(11, 27, 42, 0.78); }
+    [data-theme="light"] .auth__bg::after { background: rgba(244, 249, 255, 0.86); }
+}
+
+@media (max-width: 380px) {
+    .lang__btn { min-width: 38px; }
 }

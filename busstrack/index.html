@@ -56,6 +56,17 @@
 
     <!-- Scripts com "defer": descarregam em paralelo e só correm depois de a página
          estar lida, pela mesma ordem (o GSAP primeiro, depois os nossos) -->
+    <script>
+        // O ScrollTrigger deixa um ciclo vazio a correr 60 vezes por segundo, só por causa
+        // de um defeito do Firefox (a função _rafBugFix). Nos outros browsers obrigava a
+        // página parada a trabalhar sem parar: aqui não chega a arrancar.
+        // Se uma versão nova do GSAP mudar o nome da função, isto deixa só de ter efeito.
+        if (!/Firefox/.test(navigator.userAgent)) (function (raf) {
+            window.requestAnimationFrame = function (fn) {
+                return fn && fn.name === '_rafBugFix' ? 0 : raf.call(window, fn);
+            };
+        })(window.requestAnimationFrame);
+    </script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
@@ -66,9 +77,8 @@
     <script defer src="js/idioma.js"></script>
     <script defer src="js/tema.js"></script>
     <script defer src="js/cursor.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-    <script defer src="js/supabase.js"></script>
-    <script defer src="js/conta.js"></script>
+    <!-- Só carrega o código das contas (Supabase) a quem já tem sessão -->
+    <script defer src="js/conta-inicio.js"></script>
     <script defer src="js/script.js"></script>
     <script defer src="js/animacoes.js"></script>
 </head>
@@ -563,7 +573,7 @@
 
                 <header class="section-header">
                     <h2 class="section-title">Três Passos Simples</h2>
-                    <p class="section-lead">Começar a usar o BussTrack é fácil e intuitivo.<br>Em poucos segundos tens toda a informação que precisas.</p>
+                    <p class="section-lead">Começar a usar o BussTrack é fácil e intuitivo. <br>Em poucos segundos tens toda a informação que precisas.</p>
                 </header>
 
                 <!-- Os 3 passos como as paragens de uma linha de autocarro:
@@ -660,7 +670,7 @@
 
                 <header class="section-header">
                     <h2 class="section-title">Escolhe o plano certo para ti</h2>
-                    <p class="section-lead">Começa gratuitamente e passa para o Premium quando<br>quiseres desbloquear toda a experiência BussTrack.</p>
+                    <p class="section-lead">Começa gratuitamente e passa para o Premium quando <br>quiseres desbloquear toda a experiência BussTrack.</p>
                 </header>
 
                 <div class="plans">

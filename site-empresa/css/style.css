@@ -200,8 +200,8 @@ a:focus-visible, button:focus-visible {
     z-index: -1;
     pointer-events: none;
     /* fundo desenhado, no mesmo estilo das outras páginas (img/fundos) */
-    /* em cima e em baixo: uma linha fina com um brilho a deslizar, sempre
-       inteira e centrada; por trás: o fundo (grelha, brilho e o "P" ao centro) */
+    /* em cima e em baixo: uma linha fina, sempre inteira e centrada; por trás: a grelha
+       e o "P" ao centro. Tudo parado: um fundo animado obrigava a redesenhá-lo sem parar */
     background:
         url('../img/fundos/linha-topo.svg') center 44px / min(820px, 92%) auto no-repeat,
         url('../img/fundos/linha-base.svg') center calc(100% - 44px) / min(820px, 92%) auto no-repeat,
@@ -214,9 +214,9 @@ a:focus-visible, button:focus-visible {
     -webkit-background-clip: text;
             background-clip: text;
     color: transparent;
-    transition: opacity .35s, transform .35s, filter .35s;
+    transition: opacity .35s, transform .35s;
 }
-.split-esq h1 .palavra.a-sair { opacity: 0; transform: translateY(.3em); filter: blur(4px); }
+.split-esq h1 .palavra.a-sair { opacity: 0; transform: translateY(.3em); }
 /* texto só para leitores de ecrã */
 .sr-only {
     position: absolute;
@@ -629,10 +629,9 @@ a:focus-visible, button:focus-visible {
     border-radius: 20px;
 }
 .pagina-produto .col-texto {
-    background: rgba(11,27,42,.82);
+    background: rgba(11,27,42,.9);
     padding: 34px;
     border-radius: 20px;
-    backdrop-filter: blur(2px);
 }
 .pagina-contactos .centro { background: transparent; }
 
@@ -650,12 +649,13 @@ a:focus-visible, button:focus-visible {
 .progresso span {
     display: block;
     height: 100%;
-    width: 70%;
     background: var(--ciano);
     border-radius: 5px;
+    /* a barra desliza em vez de mudar de largura: não obriga o browser a refazer a página */
+    transform: translateX(-30%);
     animation: encher 6s ease-in-out infinite alternate;
 }
-@keyframes encher { from { width: 25%; } to { width: 85%; } }
+@keyframes encher { from { transform: translateX(-75%); } to { transform: translateX(-15%); } }
 
 .phone .bus-info-top { gap: 10px; }
 .phone .bus-info strong { font-size: 14px; white-space: nowrap; }
@@ -961,3 +961,210 @@ html, body { overflow-x: clip; }
 /* Contactos: email e telefone clicáveis; o email longo parte antes do "@" (<wbr> no HTML) */
 .contacto-link { color: var(--ciano-texto); font-weight: 500; overflow-wrap: break-word; }
 .contacto-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* =========================================
+   DETALHES (movimentos curtos, nada em ciclo)
+   ========================================= */
+::selection { background: rgba(56,189,248,.35); }
+
+/* Ao mudar de página o topo e o rodapé ficam quietos, o botão azul do menu
+   desliza para a página nova e só o conteúdo troca. Nos browsers sem
+   "View Transitions" a página muda normalmente. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    .topo { view-transition-name: topo; }
+    .menu a.ativo { view-transition-name: menu-ativo; }
+    .rodape { view-transition-name: rodape; }
+    ::view-transition-group(menu-ativo) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+    ::view-transition-old(root) { animation-duration: .18s; }
+    ::view-transition-new(root) { animation-duration: .28s; }
+
+    /* Produto: a linha do autocarro desenha-se uma vez, ao abrir a página */
+    .rota-linha { animation: desenhar-rota 1.3s cubic-bezier(.45,0,.2,1) .5s backwards; }
+}
+@keyframes desenhar-rota {
+    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    to   { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+
+/* Botões e atalhos cedem um pouco ao carregar */
+.btn-primario:active, .btn-secundario:active { transform: scale(.98); transition-duration: .08s; }
+.atalho:active { transform: scale(.99); transition-duration: .08s; }
+
+/* A seta dos links avança ao passar o rato */
+.seta-texto { display: inline-block; margin-left: .3em; transition: transform .2s ease; }
+
+/* Links do rodapé: o traço cresce da esquerda */
+.rodape-links a {
+    background: linear-gradient(var(--ciano), var(--ciano)) 10px calc(100% - 4px) / 0 1px no-repeat;
+    transition: color .2s, background-size .25s ease;
+}
+.rodape-links a[aria-current="page"] { background-size: calc(100% - 20px) 1px; }
+
+.cartao, .linha-cartao { transition: border-color .2s; }
+.icone-img { transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+.membro-foto { transition: box-shadow .2s; }
+
+@media (hover: hover) {
+    :is(.link-seta, .btn-grande):hover .seta-texto { transform: translateX(4px); }
+    .rodape-links a:hover { background-size: calc(100% - 20px) 1px; }
+    .cartao:hover, .linha-cartao:not(.destaque):hover { border-color: rgba(3,153,204,.4); }
+    :is(.cartao, .linha-cartao):hover .icone-img { transform: scale(1.08); }
+    .membro:hover .membro-foto { box-shadow: 0 0 0 2px var(--ciano); }
+}
+
+/* Início: luz que acompanha o rato (js/script.js) */
+.pagina-inicio .split-esq > .luz {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    animation: none;
+    transition: opacity .4s ease;
+}
+.pagina-inicio .split-esq > .luz.acesa { opacity: 1; }
+.luz span {
+    position: absolute;
+    left: -260px; top: -260px;
+    width: 520px; height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(56,189,248,.2), rgba(56,189,248,.07) 45%, transparent 70%);
+    will-change: transform;
+}
+
+/* Produto: o telemóvel inclina-se para o rato (js/script.js) */
+.pagina-produto .phone { transition: transform .3s ease-out; }
+
+/* O traço antes de cada título pequeno cresce ao abrir a página */
+.eyebrow::before { transform-origin: left; animation: crescer .7s cubic-bezier(.2,.7,.2,1) .35s backwards; }
+@keyframes crescer { from { transform: scaleX(0); } }
+
+/* Contactos: botão de copiar */
+/* os três botões ficam à mesma altura, mesmo com a morada em duas linhas */
+.pagina-contactos .cartao { display: flex; flex-direction: column; align-items: center; }
+.pagina-contactos .cartao p { margin-bottom: 14px; }
+.copiar {
+    margin-top: auto;
+    min-width: 96px;
+    padding: 7px 16px;
+    border: 1px solid var(--linha);
+    border-radius: 50px;
+    background: var(--fundo-claro);
+    color: var(--texto-suave);
+    font: 600 13px 'Inter', Arial, sans-serif;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background-color .2s, transform .2s;
+}
+.copiar:hover { color: var(--ciano-texto); border-color: rgba(3,153,204,.4); }
+.copiar:active { transform: scale(.96); }
+.copiar.copiado { color: #0369a1; background: #e0f2fe; border-color: #7dd3fc; }
+@media (max-width: 900px) { .copiar { min-height: 44px; padding: 0 20px; } }
+
+/* Produto: o autocarro do mapa. Está numa camada por cima do desenho e só usa "transform":
+   é a placa gráfica que o mexe, sem redesenhar o mapa a cada imagem.
+   1 unidade do desenho (viewBox 284x359) = 100cqh / 359. Vai até ao fim da linha e volta
+   (12 s), a abrandar nas pontas. Se a linha mudar em produto.html, os pontos têm de mudar. */
+.map { container-type: size; }
+.map-bus {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 39.554cqh);
+    width: 0; height: 0;
+    transform: translate(10.167cqh, 73.538cqh);
+    animation: map-bus 6s linear infinite alternate;
+}
+.map-bus svg { position: absolute; left: -6.964cqh; top: -6.964cqh; width: 13.928cqh; height: 13.928cqh; }
+@keyframes map-bus {
+    0%{transform:translate(10.167cqh,73.538cqh)} 2.5%{transform:translate(10.167cqh,73.411cqh)} 5%{transform:translate(10.167cqh,73.026cqh)} 7.5%{transform:translate(10.167cqh,72.373cqh)}
+    10%{transform:translate(10.167cqh,71.447cqh)} 12.5%{transform:translate(10.167cqh,70.239cqh)} 15%{transform:translate(10.167cqh,68.744cqh)} 17.5%{transform:translate(10.167cqh,66.959cqh)}
+    20%{transform:translate(10.167cqh,64.880cqh)} 22.5%{transform:translate(10.167cqh,62.507cqh)} 25%{transform:translate(10.167cqh,59.843cqh)} 27.5%{transform:translate(10.167cqh,56.894cqh)}
+    30%{transform:translate(10.167cqh,53.669cqh)} 32.5%{transform:translate(10.167cqh,50.182cqh)} 35%{transform:translate(10.167cqh,46.450cqh)} 37.5%{transform:translate(10.167cqh,42.497cqh)}
+    40%{transform:translate(10.167cqh,38.350cqh)} 42.5%{transform:translate(10.167cqh,34.042cqh)} 45%{transform:translate(10.167cqh,29.608cqh)} 47.5%{transform:translate(10.389cqh,25.106cqh)}
+    50%{transform:translate(12.566cqh,21.160cqh)} 52.5%{transform:translate(16.475cqh,18.918cqh)} 55%{transform:translate(20.973cqh,18.663cqh)} 57.5%{transform:translate(25.407cqh,18.663cqh)}
+    60%{transform:translate(29.715cqh,18.663cqh)} 62.5%{transform:translate(33.862cqh,18.663cqh)} 65%{transform:translate(37.815cqh,18.663cqh)} 67.5%{transform:translate(41.547cqh,18.663cqh)}
+    70%{transform:translate(45.034cqh,18.663cqh)} 72.5%{transform:translate(48.259cqh,18.663cqh)} 75%{transform:translate(51.208cqh,18.663cqh)} 77.5%{transform:translate(53.872cqh,18.663cqh)}
+    80%{transform:translate(56.245cqh,18.663cqh)} 82.5%{transform:translate(58.324cqh,18.663cqh)} 85%{transform:translate(60.109cqh,18.663cqh)} 87.5%{transform:translate(61.604cqh,18.663cqh)}
+    90%{transform:translate(62.811cqh,18.663cqh)} 92.5%{transform:translate(63.738cqh,18.663cqh)} 95%{transform:translate(64.390cqh,18.663cqh)} 97.5%{transform:translate(64.776cqh,18.663cqh)}
+    100%{transform:translate(64.903cqh,18.663cqh)}
+}
+
+/* Os títulos pequenos são iguais em todas as páginas */
+.col-texto > p.eyebrow { font-size: 12px; line-height: 1.5; margin-bottom: 14px; }
+.pagina-clara .col-texto > p.eyebrow { color: var(--ciano-texto); }
+.pagina-escura .col-texto > p.eyebrow { color: var(--ciano); }
+
+/* =========================================
+   TELEMÓVEL: MAIS ARRUMADO
+   ========================================= */
+a, button { -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 900px) {
+    body { min-height: 100dvh; }
+
+    /* Ao descer, a fila do logótipo sai e o menu fica preso no topo */
+    .topo { position: sticky; top: -58px; z-index: 20; }
+
+    /* O fundo fixo não salta quando a barra do browser aparece e desaparece */
+    .pagina-sobre::before, .pagina-produto::before, .pagina-contactos::before { bottom: auto; height: 100lvh; }
+
+    /* Início: a palavra que muda fica sozinha na linha (o resto da frase não mexe) */
+    .split-esq { padding-top: 84px; padding-bottom: 84px; }
+    .split-esq::before { background-position: center 28px, center calc(100% - 28px), center; }
+    .split-esq h1 { font-size: 36px; }
+    .split-esq h1 .palavra { display: block; width: fit-content; }
+    .split-esq p { margin-bottom: 28px; }
+    .split-dir { padding: 32px 20px 36px; gap: 12px; }
+    .split-dir .eyebrow { margin-bottom: 6px; }
+
+    /* Sobre nós */
+    .etiquetas { margin-top: 20px; }
+    .col-cartoes { gap: 12px; }
+    .linha-cartao { padding: 20px; gap: 16px; }
+
+    /* Produto: "AO VIVO" cabe dentro do cartão */
+    .phone .bus-info { padding: 14px; }
+    .phone .bus-info-top { gap: 8px; }
+    .phone .bus-info strong { font-size: 13px; }
+    .par-caixas { gap: 12px; margin-top: 20px; }
+    .caixa-escura { padding: 18px; }
+    .btn-grande { margin-top: 20px; }
+
+    /* Contactos: ícone, texto e botão na mesma linha */
+    .tres-cartoes { gap: 12px; }
+    .pagina-contactos .cartao {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 12px;
+        padding: 16px;
+        text-align: left;
+    }
+    .pagina-contactos .cartao .icone {
+        grid-row: 1 / 3;
+        display: grid;
+        place-items: center;
+        width: 44px; height: 44px;
+        margin: 0;
+        border-radius: 12px;
+        background: #e0f2fe;
+    }
+    .pagina-contactos .cartao .icone-img { width: 24px; height: 24px; }
+    .pagina-contactos .cartao h2 { align-self: end; font-size: 15px; margin-bottom: 2px; }
+    .pagina-contactos .cartao p { grid-column: 2; align-self: start; margin: 0; font-size: 13.5px; line-height: 1.45; }
+    .copiar { grid-column: 3; grid-row: 1 / 3; min-width: 0; margin: 0; padding: 0 13px; }
+}
+
+@media (max-width: 600px) {
+    /* Botões do início com a mesma largura */
+    .botoes { width: 100%; }
+    .botoes > a { flex: 1; padding-left: 12px; padding-right: 12px; text-align: center; white-space: nowrap; }
+
+    /* A equipa em 2 colunas: vê-se toda de uma vez */
+    .equipa { padding: 20px 16px; }
+    .equipa-lista { grid-template-columns: 1fr 1fr; }
+    .membro { flex-direction: column; gap: 10px; padding: 16px 8px; text-align: center; }
+    .membro-iniciais { width: 64px; height: 64px; }
+    .membro-nome { font-size: 15px; }
+}

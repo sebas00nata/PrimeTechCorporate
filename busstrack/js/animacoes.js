@@ -49,6 +49,7 @@
     var heroSplit = null;     // título do início dividido em palavras e letras
     var showcaseTL = null;    // linha temporal da montra (ligada ao scroll)
     var introTL = null;       // linha temporal da abertura
+    var warmShowcase = null;  // prepara a montra antes do primeiro scroll (ver showcase)
     var showcaseReset = null; // põe a montra no primeiro passo, sem animar (ver showcase)
     var showcaseST = null;    // ScrollTrigger que prende o início durante a montra
     var linkScrolling = false; // true enquanto um link do menu está a fazer scroll
@@ -77,6 +78,16 @@
         els.forEach(function (el) { el.classList.remove('is-animating'); });
     }
 
+    // Os títulos da montra entram letra a letra no computador. No telemóvel e no tablet
+    // entram palavra a palavra e sem profundidade (3D): são ~5 vezes menos peças a mexer.
+    var PALAVRAS = window.matchMedia('(pointer: coarse)').matches;
+    function pecas(el) {
+        var split = SplitText.create(el, { type: PALAVRAS ? 'words' : 'words,chars' });
+        return PALAVRAS ? split.words : split.chars;
+    }
+    var INCLINA = PALAVRAS ? 0 : -80;      // inclinação de cada peça ao entrar
+    function passo(letra) { return PALAVRAS ? letra * 4 : letra; }   // tempo entre peças
+
     // Divide um título em palavras, cada uma dentro de uma "máscara"
     // para parecer que sobe de dentro de uma linha invisível
     function splitWords(el) {
@@ -99,7 +110,7 @@
     }
 
     // O mapa do telemóvel tem animações que nunca acabam (autocarro a andar,
-    // percurso tracejado, barra de progresso, "AO VIVO"). Redesenhá-las a cada
+    // barra de progresso). Redesenhá-las a cada
     // frame quando ninguém as vê só gasta bateria, por isso ficam em pausa:
     //   - quando o telemóvel sai do ecrã;
     //   - durante a montra, enquanto o mapa está tapado pelos outros ecrãs.
@@ -177,7 +188,9 @@
                 y: y,
                 duration: duration,
                 ease: ease,
-                onUpdate: function () { s.scrollTop(pos.y); },
+                // Com o dedo não há scroll suave (smoothTouch: false): o scroll normal do
+                // browser faz o mesmo sem recalcular a página inteira a cada imagem
+                onUpdate: s.smooth() ? function () { s.scrollTop(pos.y); } : function () { window.scrollTo(0, pos.y); },
                 onComplete: onDone,
                 onInterrupt: onDone
             });
@@ -363,14 +376,30 @@
             sideDots();
             keyboardNav();
             scrollProgress();
-            aboutSection();
-            sectionHeaders();
-            cards();
-            images();
-            stepsIntro();
-            plans();
-            contact();
-            footer();
+
+            // As secções de baixo ainda não se veem: preparam-se uma de cada vez, com uma
+            // pausa entre elas, para a abertura não ficar presa à espera de todas.
+            // Se a página abre já a meio (link com #, recarregar, mudar de idioma) ou se
+            // a pessoa mexe antes de acabarem, prepara-se logo o que falta.
+            var resto = [aboutSection, sectionHeaders, cards, images, stepsIntro, plans, contact, footer];
+            var gestos = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+            function tudo() {
+                gestos.forEach(function (g) { window.removeEventListener(g, tudo, true); });
+                while (resto.length) resto.shift()();
+            }
+            function proxima() {
+                if (!resto.length) return;
+                resto.shift()();
+                if (resto.length) setTimeout(proxima, 30);
+                else tudo();
+            }
+            var aMeio = window.scrollY > 0 || location.hash.length > 1;
+            try { aMeio = aMeio || !!sessionStorage.getItem('bt-scroll'); } catch (e) { /* sem sessionStorage */ }
+            if (aMeio) tudo();
+            else {
+                gestos.forEach(function (g) { window.addEventListener(g, tudo, { capture: true, passive: true }); });
+                setTimeout(proxima, 60);
+            }
             restoreScroll();
         })();
     });
@@ -450,6 +479,11 @@
                 // por cima da montra (o texto fica no estado final)
                 introTL = null;
                 this.kill();
+                // Com a página parada, prepara já a montra (assim o primeiro scroll não engasga)
+                if (warmShowcase) {
+                    if (window.requestIdleCallback) requestIdleCallback(warmShowcase, { timeout: 1200 });
+                    else setTimeout(warmShowcase, 200);
+                }
             }
         });
 
@@ -507,7 +541,6 @@
         // Os estados iniciais já estão aplicados: pode mostrar a página
         root.classList.remove('anim-wait');
 
-        // ("AO VIVO" a piscar passou para o CSS: é mais leve)
     }
 
 
@@ -637,13 +670,13 @@
 
         // ---- Estados iniciais (tudo o que só aparece com o scroll) ----
         var capSplits = captions.map(function (c) {
-            return SplitText.create(c.querySelector('.showcase__title'), { type: 'words,chars' });
+            return pecas(c.querySelector('.showcase__title'));
         });
         captions.forEach(function (c, i) {
             gsap.set([c.querySelector('.showcase__num'), c.querySelector('.showcase__text')], { autoAlpha: 0 });
             // A perspetiva está no CSS (em cada palavra): assim as letras paradas
             // ficam em 2D e o browser não guarda ~100 camadas 3D o tempo todo
-            gsap.set(capSplits[i].chars, { autoAlpha: 0 });
+            gsap.set(capSplits[i], { autoAlpha: 0 });
         });
 
         gsap.set(wrap, { transformPerspective: 1200 });
@@ -701,13 +734,13 @@
 
         // 1) As letras do título caem, cada uma para o seu lado
         if (heroSplit) {
-            tl.to(heroSplit.chars, {
+            tl.to(PALAVRAS ? heroSplit.masks : heroSplit.chars, {
                 y: function () { return window.innerHeight * gsap.utils.random(0.55, 1.1); },
                 rotation: function () { return gsap.utils.random(-75, 75); },
                 autoAlpha: 0,
                 ease: 'power2.in',
                 duration: 0.9,
-                stagger: { each: 0.006, from: 'random' }
+                stagger: { each: passo(0.006), from: 'random' }
             }, 0);
         }
         // ...e o resto do texto vai atrás
@@ -754,8 +787,8 @@
             var c = captions[i];
             tl.fromTo(c.querySelector('.showcase__num'), { y: -24, autoAlpha: 0 },
                 { y: 0, autoAlpha: 1, duration: 0.4, ease: 'power3.out', immediateRender: false }, at)
-              .fromTo(capSplits[i].chars, { y: -70, rotationX: -80, autoAlpha: 0 },
-                { y: 0, rotationX: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out', stagger: 0.018, immediateRender: false }, at + 0.05)
+              .fromTo(capSplits[i], { y: -70, rotationX: INCLINA, autoAlpha: 0 },
+                { y: 0, rotationX: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out', stagger: passo(0.018), immediateRender: false }, at + 0.05)
               .fromTo(c.querySelector('.showcase__text'), { y: -20, autoAlpha: 0 },
                 { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', immediateRender: false }, at + 0.3)
               .to(steps, {
@@ -769,13 +802,13 @@
         function captionOut(i, at) {
             var c = captions[i];
             tl.to(c.querySelector('.showcase__num'), { y: 30, autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, at)
-              .to(capSplits[i].chars, {
+              .to(capSplits[i], {
                   y: 60,
                   rotation: function () { return gsap.utils.random(-25, 25); },
                   autoAlpha: 0,
                   duration: 0.45,
                   ease: 'power2.in',
-                  stagger: { each: 0.01, from: 'random' }
+                  stagger: { each: passo(0.01), from: 'random' }
               }, at)
               .to(c.querySelector('.showcase__text'), { y: 30, autoAlpha: 0, duration: 0.4, ease: 'power2.in' }, at + 0.05);
         }
@@ -935,14 +968,14 @@
         if (outro) {
             var outroIcon = outro.querySelector('.showcase__outro-icon');
             var outroText = outro.querySelector('.showcase__outro-text');
-            var outroSplit = SplitText.create(outro.querySelector('.showcase__outro-title'), { type: 'words,chars' });
+            var outroSplit = pecas(outro.querySelector('.showcase__outro-title'));
             gsap.set([outroIcon, outroText], { autoAlpha: 0 });
-            gsap.set(outroSplit.chars, { autoAlpha: 0 });   // perspetiva no CSS (ver .showcase__outro-title div)
+            gsap.set(outroSplit, { autoAlpha: 0 });   // perspetiva no CSS (ver .showcase__outro-title div)
 
             tl.fromTo(outroIcon, { scale: 0.4, rotation: -30, autoAlpha: 0 },
                 { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.5, ease: 'back.out(2)', immediateRender: false }, t + 1.0)
-              .fromTo(outroSplit.chars, { y: -70, rotationX: -80, autoAlpha: 0 },
-                { y: 0, rotationX: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out', stagger: 0.02, immediateRender: false }, t + 1.1)
+              .fromTo(outroSplit, { y: -70, rotationX: INCLINA, autoAlpha: 0 },
+                { y: 0, rotationX: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out', stagger: passo(0.02), immediateRender: false }, t + 1.1)
               .fromTo(outroText, { y: -16, autoAlpha: 0 },
                 { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', immediateRender: false }, t + 1.6);
         }
@@ -1086,9 +1119,27 @@
             },
             onRefresh: function () {
                 tl.invalidate();
+                if (!introTL) tl.progress(1, true);   // prepara tudo já (ver warmShowcase)
                 tl.time(savedTime);
             }
         });
+
+        // O GSAP só lê o ponto de partida de cada animação quando chega a ela: a meio
+        // do scroll, em cada ecrã novo, lia e escrevia estilos em dezenas de elementos
+        // e a montra engasgava. Ir ao fim e voltar, com a página parada e sem mostrar
+        // nada pelo meio, deixa todas prontas. Não se faz durante a abertura, porque
+        // o texto do início ainda não está no sítio final.
+        // Vai em partes, uma por pausa do browser: de uma só vez prendia a página cerca
+        // de meio segundo num computador lento. Se a pessoa começa a andar, para por aqui.
+        var PARTES = 12, parte = 0;
+        warmShowcase = function () {
+            if (introTL || playhead || tl.time() > 0 || parte >= PARTES) return;
+            parte++;
+            tl.time(tl.duration() * parte / PARTES, true).time(0, true);
+            if (parte >= PARTES) return;
+            if (window.requestIdleCallback) requestIdleCallback(warmShowcase, { timeout: 400 });
+            else setTimeout(warmShowcase, 50);
+        };
 
         touchSteps();
 
@@ -1206,14 +1257,24 @@
                 glide(stepY(next), 0.6, Math.max(0.75, Math.abs(stops[next] - stops[next - dir]) / SPEED * 0.75));
             }
 
+            // Um toque = um passo: num deslize lento, o dedo ainda a mexer quando "busy"
+            // acabava contava outra vez e a montra saltava ecrãs
+            var toqueNovo = true;
+            function deslize(dir) {
+                if (!toqueNovo || busy || linkScrolling) return;
+                toqueNovo = false;
+                step(dir);
+            }
+
             var observer = ScrollTrigger.observe({
                 target: window,
                 type: 'touch',
                 preventDefault: true,     // desliga o scroll normal (e a inércia) dentro da montra
                 tolerance: 12,            // ignora toques e pequenos tremores do dedo
                 ignore: '.nav, .menu-toggle',
-                onUp: function () { step(1); },     // dedo para cima = avançar
-                onDown: function () { step(-1); }   // dedo para baixo = recuar
+                onPress: function () { toqueNovo = true; },
+                onUp: function () { deslize(1); },     // dedo para cima = avançar
+                onDown: function () { deslize(-1); }   // dedo para baixo = recuar
             });
 
             // A montra e a passagem contam como "dentro" (scroll por deslizes);
@@ -1344,7 +1405,7 @@
             .to(shade, { opacity: 0.7, ease: 'none' }, 0);
 
         // Quando a secção BussTrack tapa o início por completo, as animações do início
-        // (partículas, mapa, "AO VIVO"...) ficam em pausa; voltam quando regressas.
+        // (partículas e mapa) ficam em pausa; voltam quando regressas.
         // As do mapa são do CSS (a classe .hero-asleep pára-as); as partículas são do GSAP.
         function sleepHero(sleep) {
             root.classList.toggle('hero-asleep', sleep);
