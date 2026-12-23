@@ -27,8 +27,11 @@ namespace PrimeTechHub.Core
     /// </summary>
     public static class Videos
     {
+        private const string Comercial = "treze-minutos";
+
         private static readonly (string Id, string Nome, string Frase, int Segundos, bool Horizontal)[] Todos =
         {
+            (Comercial, "Treze minutos", "O comercial: a estrada está vazia, mas o autocarro já vem a caminho.", 36, true),
             ("a-corrida", "A corrida", "Três maneiras de perder o autocarro e uma de o apanhar.", 20, false),
             ("o-produto", "O produto", "A app em 3D, com os ecrãs verdadeiros.", 20, true),
             ("um-dia-na-leziria", "Um dia na lezíria", "Da madrugada à meia-noite, contado pelas horas dos autocarros.", 20, false),
@@ -66,6 +69,9 @@ namespace PrimeTechHub.Core
 
         /// <summary>Só quem entrou com uma conta CEO vê os vídeos; para os outros é como se não existissem.</summary>
         public static List<Video> Para(List<Video> todos, bool ceo) => ceo ? todos : new List<Video>();
+
+        /// <summary>O comercial, que abre a página Vídeos em destaque; null se esta cópia não o tiver.</summary>
+        public static Video Destaque(IEnumerable<Video> lista) => lista.FirstOrDefault(v => v.Id == Comercial);
 
         /// <summary>Os vídeos de uma página do Hub (vazio se não tiver nenhum).</summary>
         public static List<Video> Da(IEnumerable<Video> lista, string pagina) =>
