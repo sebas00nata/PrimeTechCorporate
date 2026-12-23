@@ -27,8 +27,8 @@ feriados e agosto).
 | [`busstrack/`](busstrack/) | Site do produto: apresentação, criar conta, entrar e painel do CEO | HTML, CSS, JavaScript |
 | [`site-empresa/`](site-empresa/) | Site institucional da PrimeTech Corporate | HTML, CSS, JavaScript |
 | [`base-dados/`](base-dados/) | Base de dados e servidor: tabelas, regras de acesso, funções e testes | Supabase (PostgreSQL) |
-| [`documentacao/`](documentacao/) | Apresentação da PAP, kit da marca, fluxograma e notas técnicas | — |
-| [`hub/`](hub/) | PrimeTech Hub: o programa `PrimeTech Hub.exe` que abre todos os projetos, e a lista deles (`projetos.json`) | C#, WPF |
+| [`documentacao/`](documentacao/) | Apresentação da PAP, kit da marca, material da empresa, código dos vídeos promocionais, fluxograma e notas técnicas | — |
+| [`hub/`](hub/) | PrimeTech Hub: o programa `PrimeTech Hub.exe`, que abre todos os projetos dentro do mapa das linhas e mostra os vídeos do BussTrack, e a lista deles (`projetos.json`) | C#, WPF |
 
 ```
 PrimeTechCorporate/
@@ -36,7 +36,7 @@ PrimeTechCorporate/
 ├── base-dados/      Supabase: migrações SQL, Edge Functions, testes
 ├── busstrack/       site do BussTrack            → publicado
 ├── site-empresa/    site da PrimeTech Corporate  → publicado
-├── documentacao/    apresentação, marca, fluxograma, notas
+├── documentacao/    apresentação, marca, empresa, vídeos, notas
 ├── hub/             PrimeTech Hub: o .exe, a lista de projetos e o código
 ├── index.html       entrada do GitHub Pages (abre o site da empresa)
 ├── .env.example     nomes das chaves precisas (sem valores)
