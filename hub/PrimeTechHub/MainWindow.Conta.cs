@@ -338,7 +338,11 @@ namespace PrimeTechHub
             if (LeitorAberto) DocHost.Visibility = Visibility.Hidden;
             Sobreposicao.Visibility = Visibility.Visible;
             Sobreposicao.IsHitTestVisible = true;
-            Anim.Entrar(PainelGrupo, 0, 16, 220);
+            // Desliza já opaco: a aparecer aos poucos, um bloco deste tamanho dava imagens mais lentas (66 ms na pior, contra 48).
+            PainelGrupo.BeginAnimation(OpacityProperty, null); // a saída anterior deixou-o transparente
+            PainelGrupo.Opacity = 1;
+            PainelGrupo.RenderTransform = Transform.Identity;
+            Anim.Viajar(PainelGrupo, 0, 16, 220);
             // O teclado passa para dentro do painel (o Tab não sai de lá: ver TabNavigation em MainWindow.xaml).
             Dispatcher.BeginInvoke(new Action(() =>
             {
