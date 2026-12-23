@@ -70,16 +70,16 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
-| 21/12/2026 | PrimeTech Hub | [Hub: correções da revisão (autocarro no arranque, tarefas que viajam, teclado no sítio certo, notas à vista, erros que ficam)](https://github.com/sebas00nata/PrimeTechCorporate/commit/248413e96d1d56c4463bea5ad23193e790e3600d) |
-| 21/12/2026 | PrimeTech Hub | [Hub: vídeos da abertura e do BussTrack, feitos com o Remotion](https://github.com/sebas00nata/PrimeTechCorporate/commit/135e7650b4862271748ebdcdedff467eb4d85ecf) |
-| 21/12/2026 | PrimeTech Hub | [Hub: medidor de animações, ecrãs pequenos, guia e PrimeTech Hub.exe novo](https://github.com/sebas00nata/PrimeTechCorporate/commit/9744a6768896caf6336c3b1521a9fb90df26210a) |
-| 21/12/2026 | PrimeTech Hub | [Hub: mês que desliza, tarefas que mudam de coluna, listas vazias com sentido e ícone em todos os tamanhos](https://github.com/sebas00nata/PrimeTechCorporate/commit/c5411c749dd0e3a979f3e9e022b51edf00d90f0c) |
-| 21/12/2026 | PrimeTech Hub | [Hub: arranque, linha do projeto no Início, páginas com direção e cartões que crescem até à ficha](https://github.com/sebas00nata/PrimeTechCorporate/commit/94a922c042a493d9c82408477bd8952bc2090ee5) |
-| 21/12/2026 | PrimeTech Hub | [Hub: botões, caixas, escolhas, notas e perguntas com um só estilo](https://github.com/sebas00nata/PrimeTechCorporate/commit/bb0bc3dfa253dec5582bc60b2c9ccbbd09db17c9) |
-| 21/12/2026 | PrimeTech Hub | [Hub: abre mais depressa, com ecrã de carregamento](https://github.com/sebas00nata/PrimeTechCorporate/commit/f4b264550a899ea18dedbec464af72488e27c7ee) |
-| 21/12/2026 | PrimeTech Hub, Documentação | [Apresentação: botões que abrem os documentos citados por cima do slide](https://github.com/sebas00nata/PrimeTechCorporate/commit/77ae45a3731b7b2c6e4a4c40ce99d62e8e311dbc) |
-| 21/12/2026 | PrimeTech Hub | [Hub: ícones Tabler em vetor, iguais no Windows 10 e 11](https://github.com/sebas00nata/PrimeTechCorporate/commit/f427b0d110b492d3981b54158aa4400636f3702c) |
-| 21/12/2026 | App | [App: boas-vindas no arranque com Entrar, Criar conta e Continuar sem conta](https://github.com/sebas00nata/PrimeTechCorporate/commit/5c2587e35ff74d84a51cfc6304cd5fdd35b8478b) |
+| 23/12/2026 | Repositório | [README: descrição atualizada das pastas do Hub e da documentação](https://github.com/sebas00nata/PrimeTechCorporate/commit/fa92455c0cdf39886f29cfd103bf68ec39819c45) |
+| 23/12/2026 | PrimeTech Hub | [Hub: painéis mais fluidos ao abrir e script para medir a velocidade](https://github.com/sebas00nata/PrimeTechCorporate/commit/5f90f60c695088cf8232f7f9300c20a861393d9a) |
+| 23/12/2026 | Site da empresa | [Site da empresa: código QR com o logótipo e o endereço atual](https://github.com/sebas00nata/PrimeTechCorporate/commit/b470094e77ecd30decf1c110deb5f1a76d321643) |
+| 23/12/2026 | App | [App: barra e ícones novos, mapa mais nítido e páginas que deslizam ao tocar na barra](https://github.com/sebas00nata/PrimeTechCorporate/commit/2dbc2294e16dd5ee1ec30e65d6b4615b57db1ee7) |
+| 23/12/2026 | PrimeTech Hub | [Hub: aba Vídeos com os dez vídeos do BussTrack e leitor próprio](https://github.com/sebas00nata/PrimeTechCorporate/commit/d6d6421383f424fe53e2d672ac6cdd295c5f7b00) |
+| 23/12/2026 | Documentação | [Vídeos promocionais: código dos dez vídeos do BussTrack](https://github.com/sebas00nata/PrimeTechCorporate/commit/7b15550cfe4a69de8f25f1e12df509aa3bfca65c) |
+| 22/12/2026 | PrimeTech Hub | [Hub: no Início, os nomes do mapa nunca passam para cima do texto](https://github.com/sebas00nata/PrimeTechCorporate/commit/e4ceaf00e83e1f036c37d451b15a9d8e19110fc0) |
+| 22/12/2026 | PrimeTech Hub | [Hub: correções da revisão (mapa escuro na procura e nas fichas, clique no fim da abertura, horários lentos, cortina e teclas a meio da viagem)](https://github.com/sebas00nata/PrimeTechCorporate/commit/e017fe71bc069fb54112d5aab82b1ff46981db1a) |
+| 22/12/2026 | PrimeTech Hub | [Hub: Início em ecrãs pequenos, cortina que abre sem animações e teste da paragem sempre à vista](https://github.com/sebas00nata/PrimeTechCorporate/commit/75d2fc8230f6b67fb877debe620297b1be7685b4) |
+| 22/12/2026 | PrimeTech Hub | [Hub: o mapa abre depois da primeira imagem, crédito do OpenStreetMap sempre à vista e guia atualizado](https://github.com/sebas00nata/PrimeTechCorporate/commit/bd4bba460edb74e6c41486aa90df122d0a33a5d3) |
 <!-- novidades:fim -->
 
 ## Como funciona
