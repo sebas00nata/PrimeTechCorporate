@@ -9,10 +9,10 @@ O [`PrimeTech Hub.exe`](PrimeTech%20Hub.exe) está nesta pasta (`hub/`), ao lado
 - Abre sempre em **ecrã inteiro**. À esquerda está a **barra lateral**, sempre à vista: o logo da PrimeTech em cima (leva ao Início), a procura, as funcionalidades de cima para baixo e, no fundo, a conta e o modo programador. Os botões para minimizar e fechar estão no canto de cima, à direita.
 - O **cursor** é o pontinho azul do site, também dentro dos documentos. Nas caixas de texto fica o cursor de escrever.
 - O Hub acontece dentro do **mapa verdadeiro** das linhas da Ribatejana. O menu é a linha 901: cada página é uma paragem, e mudar de página é ir pela estrada até lá. Um clique ou uma tecla chegam já ao destino.
-- No **Início** vê-se a região toda, com os **autocarros que estão agora na estrada segundo o horário** (não por GPS). Carregar num leva a câmara até ele; Esc volta à região. Ao lado estão três atalhos: **Apresentar a PAP**, **Perceber o projeto** (o [guia rápido](../documentacao/guia-rapido.md), "O projeto em 5 minutos") e **Ver os sites**. Mais abaixo, o projeto como uma linha de autocarro, o vídeo de 30 segundos, **Em que ponto estamos** (lido da secção "Estado do projeto" do README principal) e os projetos em destaque.
+- No **Início** vê-se a região toda, com os **autocarros que estão agora na estrada segundo o horário** (não por GPS). Carregar num leva a câmara até ele; Esc volta à região. Ao lado estão três atalhos: **Apresentar a PAP**, **Perceber o projeto** (o [guia rápido](../documentacao/guia-rapido.md), "O projeto em 5 minutos") e **Ver os sites**. Mais abaixo, o projeto como uma linha de autocarro, o vídeo de 30 segundos (só com conta CEO), **Em que ponto estamos** (lido da secção "Estado do projeto" do README principal) e os projetos em destaque.
 - Em algumas paragens há mais do que cartões: na **App**, um telemóvel com os ecrãs verdadeiros; nos **Sites**, as duas páginas; na **Base de dados**, as tabelas ligadas entre si (carregar numa explica-a); na **Apresentação**, um palco com o botão para começar.
-- As **funcionalidades** da barra lateral (Sites, App, Base de dados, Apresentação, Documentação) agrupam os projetos. Cada cartão abre uma **ficha** com o que é, para que serve e como se vê.
-- Os **Vídeos** são os dez vídeos do BussTrack, de 12 a 20 segundos cada. Carrega numa capa para a ver em grande e com som: espaço para parar, setas para o anterior e o seguinte, **F** para o ecrã inteiro, **M** para o som e **Esc** para fechar. Alguns aparecem também no Início, na App, na Apresentação e na Empresa. Nenhum toca sozinho.
+- As **funcionalidades** da barra lateral (Sites, App, Base de dados, Apresentação, Documentação, Empresa) agrupam os projetos. Cada cartão abre uma **ficha** com o que é, para que serve e como se vê.
+- Os **Vídeos** só aparecem a quem entrou com uma conta CEO. São os dez vídeos do BussTrack, de 12 a 20 segundos cada. Carrega numa capa para a ver em grande e com som: espaço para parar, setas para o anterior e o seguinte, **F** para o ecrã inteiro, **M** para o som e **Esc** para fechar. Alguns aparecem também no Início, na App, na Apresentação, na Empresa e na procura. Nenhum toca sozinho. Isto só os esconde no Hub: os ficheiros estão neste repositório, que é público.
 - O separador **Glossário** explica as palavras técnicas (commit, branch, Supabase, RLS…).
 - **Procurar** (ou Ctrl+F) encontra projetos e palavras do glossário. Não é preciso escrever acentos.
 - O **leitor** mostra os documentos, a apresentação e os guiões dentro do Hub, ao lado da barra lateral (carregar noutra funcionalidade fecha o documento). Tem índice, letra maior ou menor (A−/A+, ou Ctrl e a roda do rato), imprimir e ligações entre documentos. Na apresentação, a tecla F põe-na em ecrã inteiro (sem a barra lateral; Esc volta).
@@ -42,9 +42,18 @@ Para organizar o trabalho dos CEOs da PrimeTech: reuniões, entregas, tarefas e 
 
 ## Empresa
 
-A funcionalidade **Empresa** junta o material da PrimeTech que se pode mostrar a toda a gente: o flyer, o cartão de visita, os fluxogramas dos sites e o guia da marca (em [`documentacao/empresa/`](../documentacao/empresa/)).
+A funcionalidade **Empresa** está arrumada por secções:
 
-Por baixo estão os **Documentos privados**: o plano de negócios, as projeções financeiras, a componente de gestão, o relatório, a orçamentação, o cronograma e o anteprojeto. **Não estão no GitHub** (o repositório é público). Cada PC escolhe uma vez a pasta onde eles estão (por exemplo, a pasta partilhada da equipa no OneDrive), com **Escolher a pasta**. O Hub procura lá os ficheiros pelo nome e mostra a versão mais recente de cada um (PDF primeiro). Os PDF abrem dentro do Hub, os outros no programa do Windows. Os documentos pessoais (pastas `individual`, mapas de férias e afins) nunca aparecem.
+| Secção | O que tem | Quem vê |
+|---|---|---|
+| **Para mostrar e entregar** | flyer e cartão de visita | toda a gente |
+| **As marcas** | guias da marca PrimeTech e da marca BussTrack | toda a gente |
+| **Negócio** | plano de negócios e a sua apresentação, projeções financeiras, orçamentação | só o PC que tiver a pasta |
+| **Trabalho da PAP** | relatório, componente de gestão, resultados do questionário, cronograma, anteprojeto | só o PC que tiver a pasta |
+
+Os fluxogramas dos sites estão na **Documentação**, em «Os sites por dentro».
+
+Os documentos das duas últimas secções são **privados** e **não estão no GitHub** (o repositório é público). Cada PC escolhe uma vez a pasta onde eles estão (por exemplo, a pasta partilhada da equipa no OneDrive), com **Escolher a pasta**. O Hub procura lá os ficheiros pelo nome e mostra a versão mais recente de cada um (PDF primeiro). Os PDF abrem dentro do Hub, os outros no programa do Windows. Os documentos pessoais (pastas `individual`, mapas de férias e afins) nunca aparecem.
 
 **Documentos na apresentação.** Ao apresentar a PAP no Hub, os slides que citam documentos têm um botão que os abre por cima do slide (a tecla **D** mostra todos, o **Esc** volta ao slide sem sair do ecrã inteiro). Os privados só aparecem se a pasta privada tiver uma subpasta `Documentos da apresentação` com estes nomes: `Plano de Negócios.pdf`, `Projeções Financeiras.pdf`, `Orçamentação.pdf`, `Cronograma da PAP.pdf`, `Relatório da PAP.pdf` e `Resultados do questionário.pdf`. Mais nenhum ficheiro da pasta privada pode ir parar ao projetor. Para atualizar um documento, basta trocar o PDF.
 
@@ -78,6 +87,7 @@ Acrescentar uma entrada ao [`projetos.json`](projetos.json), nesta pasta:
   "nome": "Nome no cartão",
   "descricao": "Uma frase curta.",
   "grupo": "Sites | App | Base de dados | Apresentação e guiões | Documentação | Empresa (ou outro)",
+  "seccao": "opcional: título por baixo do qual aparece na página do grupo",
   "tipo": "site | app | codigo | documento",
   "caminho": "pasta/ou/ficheiro (relativo à raiz, com /)",
   "abrir": "só na app: o .slnx a abrir no Visual Studio",
@@ -125,7 +135,7 @@ Para medir o arranque, `PRIMETECH_HUB_MEDIR=<ficheiro>` escreve lá os milissegu
 - **Mapa:** `Mapa/` é o motor (`Camara.cs` faz as contas da perspetiva, `Tela.cs` pinta, `Cena.cs` diz o que se desenha, `Trajeto.cs` e `Abertura.cs` são os movimentos, `Paginas.cs` diz que paragem é cada página). `Ui/Viagem.cs` mostra-o em movimento: o WPF por software não passa das 30 imagens por segundo com o ecrã todo a mexer, por isso, só durante a viagem, há uma janela por cima pintada por uma linha de execução própria. Parado, o mapa é uma imagem (`MainWindow.Mapa.cs`) e não gasta nada. Num PC fraco, ou sem animações, muda-se de página sem viagem.
 - **Dados do mapa:** `PrimeTechHub/mapa-dados/mapa.bin` vai dentro do `.exe` e faz-se com `node mapa/gerar.mjs`. Estradas, água, verde e edifícios são © contribuidores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (licença ODbL). As alturas dos edifícios são exageradas para se verem melhor, e estimadas quando o OpenStreetMap não as tem.
 - **Autocarros na estrada:** `Core/Horario.cs` lê os mesmos horários da app (`app/BussTrack/Resources/Raw/horarios_ribatejana.json`) e calcula onde vai cada um; `MainWindow.Estrada.cs` mostra-os. **Cenas das páginas:** `MainWindow.Cenas.cs`; as tabelas vêm de `base-dados/diagrama.mmd`.
-- **Aba Vídeos:** `Core/Videos.cs` (a lista: nome, frase, duração e em que páginas aparece), `MainWindow.VideosPagina.cs` (página, faixas e abrir), `Ui/CapaVideo.cs` e `Ui/LeitorVideo.cs` (o leitor). Os ficheiros estão em `videos/busstrack/` e fazem-se com `documentacao/videos-promocionais/para-hub.mjs`. Um vídeo sem ficheiro sai da lista. Os horizontais são de 1080 linhas: esticar a imagem por software tirava-lhes a fluidez em ecrã inteiro.
+- **Aba Vídeos:** `Core/Videos.cs` (a lista: nome, frase, duração, em que páginas aparece e quem os vê), `MainWindow.VideosPagina.cs` (página, faixas e abrir), `Ui/CapaVideo.cs` e `Ui/LeitorVideo.cs` (o leitor). Os ficheiros estão em `videos/busstrack/` e fazem-se com `documentacao/videos-promocionais/para-hub.mjs`. Um vídeo sem ficheiro sai da lista. Os horizontais são de 1080 linhas: esticar a imagem por software tirava-lhes a fluidez em ecrã inteiro.
 - **Vídeos no Início:** `MainWindow.Videos.cs`, `Ui/VideoVista.cs` e `Ui/VideoFicheiro.cs`. Ficam no Início, por baixo da linha do projeto (`PorVideoNoInicio`); esse lugar não aparece se a cópia do projeto não tiver os vídeos. Como se fazem: [`videos/README.md`](videos/README.md).
 - `DocViewer.cs`: o leitor (WebView2). As ligações dos documentos só abrem ficheiros do repositório (e os PDF da pasta privada escolhida). Nunca abrem pastas de rede nem programas. As páginas da internet abrem no browser.
 - `EmbeddedAssemblies.cs`: as DLLs do WebView2 vão dentro do `.exe`. O `WebView2Loader.dll` e os dados do visualizador ficam em `%LOCALAPPDATA%\PrimeTech Hub`, nunca na pasta do repositório.

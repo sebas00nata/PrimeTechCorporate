@@ -56,6 +56,34 @@ namespace PrimeTechHub.Tests
         }
 
         [Fact]
+        public void Cada_documento_diz_em_que_seccao_fica()
+        {
+            foreach (var f in new[] { "Plano de Negócios.pdf", "Projeções Financeiras.pdf", "Orçamentação.pdf", "Relatorio_PAP.pdf", "Componente de gestão.pdf", "Cronograma.xlsx", "Anteprojeto.docx" }) Criar(f);
+
+            var s = DocumentosPrivados.Procurar(_tmp).GroupBy(d => d.Seccao).Select(g => g.Key + ": " + string.Join(", ", g.Select(d => d.Titulo)));
+
+            Assert.Equal(new[]
+            {
+                "Negócio: Plano de negócios, Projeções financeiras, Exercício de orçamentação",
+                "Trabalho da PAP: Relatório da PAP, Componente de gestão, Cronograma da PAP, Minuta do anteprojeto",
+            }, s);
+        }
+
+        [Fact]
+        public void Conhece_os_nomes_da_pasta_da_apresentacao_sem_repetir_documentos()
+        {
+            Criar("Documentos da apresentação/Relatório da PAP.pdf");
+            Criar("words/Mod.PF.47.v3_Relatorio_PAP_PRIMETECH.docx");
+            Criar("Documentos da apresentação/Resultados do questionário.pdf");
+
+            var docs = DocumentosPrivados.Procurar(_tmp);
+
+            Assert.Equal(new[] { "Relatório da PAP", "Resultados do questionário" }, docs.Select(d => d.Titulo));
+            Assert.Equal(".pdf", docs[0].Extensao);
+            Assert.All(docs, d => Assert.Equal("Trabalho da PAP", d.Seccao));
+        }
+
+        [Fact]
         public void Procurar_ignora_dados_pessoais()
         {
             Criar("documentos/individual/sebas/RNPC_Mod1 pap sebas 2.pdf");

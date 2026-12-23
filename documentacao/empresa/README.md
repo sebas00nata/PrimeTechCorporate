@@ -1,6 +1,6 @@
 # Material da empresa (PrimeTech)
 
-Material de divulgação da PrimeTech, que também se abre no PrimeTech Hub, na secção **Empresa**:
+Material de divulgação da PrimeTech, que também se abre no PrimeTech Hub, na página **Empresa** (os fluxogramas estão na página **Documentação**):
 
 | Ficheiro | O que é |
 |---|---|
@@ -13,4 +13,4 @@ Os contactos que aparecem no flyer e no cartão são os mesmos do site da empres
 
 ## Documentos de negócio
 
-O plano de negócios, as projeções financeiras, a componente de gestão e o relatório da PAP **não estão aqui de propósito**: este repositório é público. No Hub aparecem em "Documentos privados", lidos de uma pasta escolhida em cada computador (por exemplo, a pasta partilhada da equipa no OneDrive). Nunca se copiam para o repositório.
+O plano de negócios, as projeções financeiras, a componente de gestão e o relatório da PAP **não estão aqui de propósito**: este repositório é público. No Hub aparecem na página **Empresa**, em «Negócio» e «Trabalho da PAP», lidos de uma pasta escolhida em cada computador (por exemplo, a pasta partilhada da equipa no OneDrive). Nunca se copiam para o repositório.

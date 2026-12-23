@@ -10,6 +10,8 @@ namespace PrimeTechHub.Core
     {
         public string Titulo { get; set; }
         public string Descricao { get; set; }
+        /// <summary>Título por baixo do qual aparece na página Empresa.</summary>
+        public string Seccao { get; set; }
         /// <summary>Caminho completo no PC.</summary>
         public string Caminho { get; set; }
         /// <summary>Em minúsculas, com o ponto (".pdf").</summary>
@@ -25,17 +27,21 @@ namespace PrimeTechHub.Core
     {
         public const int Profundidade = 4;
 
-        // (parte do nome sem acentos, título, descrição). A ordem conta: a primeira que coincidir ganha.
-        private static readonly (string Chave, string Titulo, string Descricao)[] Conhecidos =
+        private const string Negocio = "Negócio", Pap = "Trabalho da PAP";
+
+        // (secção, parte do nome sem acentos, título, descrição). A ordem conta: a primeira que coincidir ganha. O mesmo título pode ter vários nomes de ficheiro.
+        private static readonly (string Seccao, string Chave, string Titulo, string Descricao)[] Conhecidos =
         {
-            ("apresentacao plano negocios", "Apresentação do plano de negócios", "Os diapositivos do plano de negócios."),
-            ("plano de negocios", "Plano de negócios", "O plano de negócios do BussTrack e da PrimeTech."),
-            ("projecoes financeiras", "Projeções financeiras", "As contas para os próximos anos: vendas, custos e resultados."),
-            ("componente de gestao", "Componente de gestão", "A parte de gestão da PAP: a empresa, o mercado e as contas."),
-            ("relatorio pap", "Relatório da PAP", "O relatório final da Prova de Aptidão Profissional."),
-            ("orcamenta", "Exercício de orçamentação", "O orçamento e o plano de investimento."),
-            ("cronograma", "Cronograma da PAP", "O calendário de trabalho da equipa, em Excel."),
-            ("anteprojeto", "Minuta do anteprojeto", "O anteprojeto entregue no início da PAP."),
+            (Negocio, "apresentacao plano negocios", "Apresentação do plano de negócios", "Os diapositivos do plano de negócios."),
+            (Negocio, "plano de negocios", "Plano de negócios", "O plano de negócios do BussTrack e da PrimeTech."),
+            (Negocio, "projecoes financeiras", "Projeções financeiras", "As contas para os próximos anos: vendas, custos e resultados."),
+            (Negocio, "orcamenta", "Exercício de orçamentação", "O orçamento e o plano de investimento."),
+            (Pap, "relatorio da pap", "Relatório da PAP", "O relatório final da Prova de Aptidão Profissional."),
+            (Pap, "relatorio pap", "Relatório da PAP", "O relatório final da Prova de Aptidão Profissional."),
+            (Pap, "componente de gestao", "Componente de gestão", "A parte de gestão da PAP: a empresa, o mercado e as contas."),
+            (Pap, "resultados do questionario", "Resultados do questionário", "O que responderam as pessoas a quem perguntámos pelos autocarros."),
+            (Pap, "cronograma", "Cronograma da PAP", "O calendário de trabalho da equipa."),
+            (Pap, "anteprojeto", "Minuta do anteprojeto", "O anteprojeto entregue no início da PAP."),
         };
 
         // A primeira extensão da lista ganha quando o mesmo documento existe em vários formatos.
@@ -82,10 +88,10 @@ namespace PrimeTechHub.Core
                 DateTime data;
                 try { data = File.GetLastWriteTimeUtc(f); } catch (Exception) { data = DateTime.MinValue; }
                 var k2 = Conhecidos[ordem];
-                achados.Add((ordem, new DocPrivado { Titulo = k2.Titulo, Descricao = k2.Descricao, Caminho = f, Extensao = ext }, rank, data));
+                achados.Add((ordem, new DocPrivado { Seccao = k2.Seccao, Titulo = k2.Titulo, Descricao = k2.Descricao, Caminho = f, Extensao = ext }, rank, data));
             }
 
-            return achados.GroupBy(a => a.Ordem).OrderBy(g => g.Key)
+            return achados.GroupBy(a => a.Doc.Titulo).OrderBy(g => g.Min(a => a.Ordem))
                 .Select(g => g.OrderBy(a => a.Rank).ThenByDescending(a => a.Data).First().Doc)
                 .ToList();
         }

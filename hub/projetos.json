@@ -100,6 +100,7 @@
       "nome": "Guia rápido do projeto",
       "descricao": "O projeto em 5 minutos, para quem não programa.",
       "grupo": "Documentação",
+      "seccao": "Perceber o projeto",
       "tipo": "documento",
       "caminho": "documentacao/guia-rapido.md",
       "destaque": true,
@@ -112,22 +113,10 @@
       ]
     },
     {
-      "nome": "Guia da marca BussTrack",
-      "descricao": "Logótipos, cores e regras de uso da marca.",
-      "grupo": "Documentação",
-      "tipo": "documento",
-      "caminho": "documentacao/marca-busstrack/guia-da-marca.html",
-      "oQueE": "As regras da marca BussTrack: os logótipos, as cores, as letras e como (não) usar o logótipo.",
-      "paraQueServe": "Para que tudo o que fazemos (cartazes, slides, redes sociais) tenha o mesmo aspeto.",
-      "comoUsar": [
-        "Carrega em «Abrir» para o ver no Hub.",
-        "Os ficheiros dos logótipos estão na pasta do kit (modo programador → «Pasta»)."
-      ]
-    },
-    {
       "nome": "Sobre o repositório",
       "descricao": "O que há em cada pasta e como abrir.",
       "grupo": "Documentação",
+      "seccao": "Perceber o projeto",
       "tipo": "documento",
       "caminho": "README.md",
       "oQueE": "A página de entrada do projeto no GitHub: o que é, o que há em cada pasta, o estado e as novidades.",
@@ -137,9 +126,38 @@
       ]
     },
     {
+      "nome": "Fluxogramas dos sites",
+      "descricao": "Como se anda nos sites e como se entra na conta (PDF).",
+      "grupo": "Documentação",
+      "seccao": "Os sites por dentro",
+      "tipo": "documento",
+      "caminho": "documentacao/empresa/fluxogramas-primetech.pdf",
+      "oQueE": "Dois desenhos: o caminho entre as páginas dos dois sites e os passos para criar conta ou entrar.",
+      "paraQueServe": "Mostra de forma visual como os sites estão organizados, sem precisar do draw.io.",
+      "comoUsar": [
+        "Carrega em «Abrir»: abre dentro do Hub.",
+        "Usa A+ para aumentar."
+      ]
+    },
+    {
+      "nome": "Fluxogramas para editar",
+      "descricao": "Os mesmos dois desenhos, no formato do draw.io.",
+      "grupo": "Documentação",
+      "seccao": "Os sites por dentro",
+      "tipo": "documento",
+      "caminho": "documentacao/fluxograma-primetech.drawio",
+      "oQueE": "O ficheiro original dos fluxogramas dos sites, que se pode alterar no draw.io.",
+      "paraQueServe": "Para mudar os desenhos quando os sites mudarem. Para só os ver, usa os «Fluxogramas dos sites».",
+      "comoUsar": [
+        "Carrega em «Abrir»: abre no programa draw.io, se estiver instalado.",
+        "Sem o draw.io, abre-se em app.diagrams.net."
+      ]
+    },
+    {
       "nome": "Otimização dos sites",
       "descricao": "Notas sobre o desempenho dos sites.",
       "grupo": "Documentação",
+      "seccao": "Os sites por dentro",
       "tipo": "documento",
       "caminho": "documentacao/otimizacao-sites.md",
       "oQueE": "Notas sobre o que fizemos para os sites abrirem depressa, aparecerem bem no Google e serem fáceis de usar por todos.",
@@ -149,22 +167,10 @@
       ]
     },
     {
-      "nome": "Fluxograma",
-      "descricao": "Fluxograma da PrimeTech (abre no draw.io).",
-      "grupo": "Documentação",
-      "tipo": "documento",
-      "caminho": "documentacao/fluxograma-primetech.drawio",
-      "oQueE": "Um desenho com o caminho que uma pessoa faz nos sites: de página em página, até criar conta e entrar.",
-      "paraQueServe": "Explica de forma visual como os sites estão organizados.",
-      "comoUsar": [
-        "Carrega em «Abrir»: abre no programa draw.io, se estiver instalado.",
-        "Sem o draw.io, abre-se em app.diagrams.net."
-      ]
-    },
-    {
       "nome": "Flyer da PrimeTech",
       "descricao": "Folheto A4 da empresa e do BussTrack.",
       "grupo": "Empresa",
+      "seccao": "Para mostrar e entregar",
       "tipo": "documento",
       "caminho": "documentacao/empresa/flyer-primetech.pdf",
       "oQueE": "O folheto de apresentação da PrimeTech: o que fazemos e o nosso produto, o BussTrack.",
@@ -178,6 +184,7 @@
       "nome": "Cartão de visita",
       "descricao": "Frente e verso do cartão da empresa.",
       "grupo": "Empresa",
+      "seccao": "Para mostrar e entregar",
       "tipo": "documento",
       "caminho": "documentacao/empresa/cartao-de-visita-primetech.pdf",
       "oQueE": "O cartão de visita da PrimeTech, com o logótipo, o email, o site e a morada.",
@@ -187,28 +194,30 @@
       ]
     },
     {
-      "nome": "Fluxogramas dos sites",
-      "descricao": "Como se anda nos sites e como se entra na conta (PDF).",
-      "grupo": "Empresa",
-      "tipo": "documento",
-      "caminho": "documentacao/empresa/fluxogramas-primetech.pdf",
-      "oQueE": "Dois desenhos: o caminho entre as páginas dos dois sites e os passos para criar conta ou entrar.",
-      "paraQueServe": "Mostra de forma visual como os sites estão organizados, sem precisar do draw.io.",
-      "comoUsar": [
-        "Carrega em «Abrir»: abre dentro do Hub.",
-        "Usa A+ para aumentar."
-      ]
-    },
-    {
       "nome": "Guia da marca PrimeTech",
       "descricao": "Logótipo, cores e regras de uso.",
       "grupo": "Empresa",
+      "seccao": "As marcas",
       "tipo": "documento",
       "caminho": "documentacao/empresa/guia-da-marca-primetech.pdf",
       "oQueE": "A folha de regras do logótipo da PrimeTech: versões, cores, tamanhos mínimos e o que não fazer.",
       "paraQueServe": "Para que tudo o que fazemos (sites, apresentação, flyer) use o logótipo e as cores da mesma maneira.",
       "comoUsar": [
         "Carrega em «Abrir» para o ver no Hub."
+      ]
+    },
+    {
+      "nome": "Guia da marca BussTrack",
+      "descricao": "Logótipos, cores e regras de uso da marca.",
+      "grupo": "Empresa",
+      "seccao": "As marcas",
+      "tipo": "documento",
+      "caminho": "documentacao/marca-busstrack/guia-da-marca.html",
+      "oQueE": "As regras da marca BussTrack: os logótipos, as cores, as letras e como (não) usar o logótipo.",
+      "paraQueServe": "Para que tudo o que fazemos (cartazes, slides, redes sociais) tenha o mesmo aspeto.",
+      "comoUsar": [
+        "Carrega em «Abrir» para o ver no Hub.",
+        "Os ficheiros dos logótipos estão na pasta do kit (modo programador → «Pasta»)."
       ]
     }
   ]

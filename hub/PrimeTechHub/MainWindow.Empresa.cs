@@ -65,11 +65,11 @@ namespace PrimeTechHub
         private FrameworkElement BlocoPrivados()
         {
             var sp = new StackPanel();
-            sp.Children.Add(TituloSecao("Documentos privados", "Só neste PC · não vão para o GitHub"));
-
+            const string privado = "Privado · só neste PC";
             var pasta = PastaPrivadaAtual;
             if (string.IsNullOrWhiteSpace(pasta))
             {
+                sp.Children.Add(TituloSecao("Documentos privados", privado));
                 sp.Children.Add(CaixaPrivada(
                     "Os documentos de negócio ficam fora do GitHub",
                     "O plano de negócios, as projeções financeiras, a componente de gestão e o relatório da PAP não estão no repositório, " +
@@ -83,6 +83,7 @@ namespace PrimeTechHub
             try { existe = Directory.Exists(pasta); } catch (Exception) { existe = false; }
             if (!existe)
             {
+                sp.Children.Add(TituloSecao("Documentos privados", privado));
                 sp.Children.Add(CaixaPrivada(
                     "Não encontro a pasta dos documentos",
                     "A pasta «" + pasta + "» já não existe neste PC, ou está num disco que não está ligado.",
@@ -94,6 +95,7 @@ namespace PrimeTechHub
             var docs = DocumentosPrivados.Procurar(pasta);
             if (docs.Count == 0)
             {
+                sp.Children.Add(TituloSecao("Documentos privados", privado));
                 sp.Children.Add(CaixaPrivada(
                     "Nenhum documento conhecido nesta pasta",
                     "Procurei em «" + pasta + "» o plano de negócios, as projeções financeiras, a componente de gestão, o relatório da PAP " +
@@ -102,9 +104,13 @@ namespace PrimeTechHub
                 return sp;
             }
 
-            var g = Grelha(Colunas(380));
-            foreach (var d in docs) g.Children.Add(CartaoPrivado(d));
-            sp.Children.Add(g);
+            foreach (var seccao in docs.GroupBy(d => d.Seccao))
+            {
+                sp.Children.Add(TituloSecao(seccao.Key, privado));
+                var g = Grelha(Colunas(MapaAVista ? 300 : 380));
+                foreach (var d in seccao) g.Children.Add(CartaoPrivado(d));
+                sp.Children.Add(g);
+            }
 
             var rodape = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
             var mudar = new Button { Style = (Style)FindResource("BotaoTexto"), Content = "Mudar a pasta", Padding = new Thickness(8, 4, 8, 4) };

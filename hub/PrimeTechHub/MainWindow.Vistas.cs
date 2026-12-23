@@ -23,8 +23,8 @@ namespace PrimeTechHub
             ["App"] = ("device-mobile", "A aplicação de telemóvel do BussTrack."),
             ["Base de dados"] = ("database", "Onde ficam guardados os horários, as paragens e as contas."),
             ["Apresentação e guiões"] = ("presentation", "O que mostramos e o que dizemos no dia da prova."),
-            ["Empresa"] = ("briefcase", "O material da PrimeTech para mostrar e imprimir, e os documentos de negócio guardados neste PC."),
-            ["Documentação"] = ("book", "Guias e notas para perceber o projeto."),
+            ["Empresa"] = ("briefcase", "O que se mostra e entrega, as marcas e os documentos de negócio guardados neste PC."),
+            ["Documentação"] = ("book", "O projeto explicado e como os sites funcionam por dentro."),
         };
 
         // ---------- Peças pequenas ----------
@@ -508,11 +508,27 @@ namespace PrimeTechHub
             var cena = CenaDe(grupo, projetos);
             if (cena != null) root.Children.Add(cena);
             // Os da app já estão ao lado do telemóvel.
-            if (cena == null || grupo != "App") root.Children.Add(GrelhaDeProjetos(projetos));
-            JuntarVideos(root, grupo);
+            if (cena == null || grupo != "App") JuntarSeccoes(root, projetos);
             // Na Empresa, por baixo do material público, os documentos privados deste PC.
             if (grupo == "Empresa") root.Children.Add(BlocoPrivados());
+            JuntarVideos(root, grupo);
             return root;
+        }
+
+        /// <summary>Os cartões por baixo do título da secção de cada um ("seccao" no projetos.json). Um grupo sem secções fica numa grelha só.</summary>
+        private void JuntarSeccoes(Panel root, List<Project> projetos)
+        {
+            var seccoes = Catalog.Seccoes(projetos);
+            foreach (var s in seccoes)
+            {
+                if (seccoes.Count > 1 || s.Key.Length > 0)
+                {
+                    var t = TituloSecao(s.Key.Length > 0 ? s.Key : "Outros");
+                    if (s == seccoes[0]) t.Margin = new Thickness(0, 0, 0, 16); // logo a seguir ao cabeçalho
+                    root.Children.Add(t);
+                }
+                root.Children.Add(GrelhaDeProjetos(s));
+            }
         }
 
         // ---------- Ficha de um projeto ----------

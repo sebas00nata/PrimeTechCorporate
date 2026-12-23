@@ -53,7 +53,8 @@ Neste Hub cada coisa tem o seu separador:
 - **Sites**: os dois sites, que se veem no browser.
 - **App** e **Base de dados**: explicações de cada uma (o código fica para o modo programador).
 - **Apresentação e guiões**: a apresentação da PAP e o guião do que cada um diz.
-- **Documentação**: este guia, o guia da marca, o fluxograma e as notas técnicas.
+- **Documentação**: este guia, os fluxogramas dos sites e as notas técnicas.
+- **Empresa**: o flyer, o cartão de visita, os guias das marcas e os documentos de negócio deste PC.
 
 ## Como apresentar
 

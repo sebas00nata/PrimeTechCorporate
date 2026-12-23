@@ -54,6 +54,14 @@ namespace PrimeTechHub.Tests
         }
 
         [Fact]
+        public void SoOsCeosVeemOsVideos()
+        {
+            var v = Videos.Ler(Raiz());
+            Assert.Empty(Videos.Para(v, ceo: false));
+            Assert.Equal(v, Videos.Para(v, ceo: true));
+        }
+
+        [Fact]
         public void SemFicheiroSaiDaLista()
         {
             var raiz = Path.Combine(Path.GetTempPath(), "videos-" + Guid.NewGuid().ToString("N"));

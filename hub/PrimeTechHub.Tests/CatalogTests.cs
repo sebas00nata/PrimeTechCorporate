@@ -49,6 +49,24 @@ namespace PrimeTechHub.Tests
             foreach (var g in new[] { "Sites", "App", "Base de dados", "Apresentação e guiões", "Documentação", "Empresa" })
                 Assert.Contains(g, grupos);
         }
+
+        [Fact]
+        public void Seccoes_junta_por_titulo_pela_ordem_da_lista()
+        {
+            var c = Catalog.Parse(@"{ ""projetos"": [
+                { ""nome"": ""A"", ""caminho"": ""a"", ""seccao"": ""Um"" }, { ""nome"": ""B"", ""caminho"": ""b"", ""seccao"": ""Dois"" },
+                { ""nome"": ""C"", ""caminho"": ""c"", ""seccao"": "" Um "" }, { ""nome"": ""D"", ""caminho"": ""d"" } ] }");
+            var s = Catalog.Seccoes(c.Projetos).Select(x => x.Key + ":" + string.Join("", x.Select(p => p.Nome)));
+            Assert.Equal(new[] { "Um:AC", "Dois:B", ":D" }, s);
+        }
+
+        [Fact]
+        public void Empresa_e_Documentacao_estao_arrumadas_por_seccoes()
+        {
+            string Ver(string grupo) => string.Join(" / ", Catalog.Seccoes(Catalog.LoadDefault().Projetos.Where(p => p.Grupo == grupo)).Select(s => s.Key + ": " + string.Join(", ", s.Select(p => p.Nome))));
+            Assert.Equal("Para mostrar e entregar: Flyer da PrimeTech, Cartão de visita / As marcas: Guia da marca PrimeTech, Guia da marca BussTrack", Ver("Empresa"));
+            Assert.Equal("Perceber o projeto: Guia rápido do projeto, Sobre o repositório / Os sites por dentro: Fluxogramas dos sites, Fluxogramas para editar, Otimização dos sites", Ver("Documentação"));
+        }
     }
 
     public class RepoLocatorTests : IDisposable

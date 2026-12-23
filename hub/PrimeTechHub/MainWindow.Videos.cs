@@ -8,7 +8,7 @@ using PrimeTechHub.Ui;
 namespace PrimeTechHub
 {
     /// <summary>
-    /// Os vídeos do Início (hub/videos): vê-se o logótipo da abertura, parado, e um botão toca a apresentação do BussTrack no mesmo sítio. A peça é uma só: quando o Início se redesenha, muda-se de lugar sem parar.
+    /// Os vídeos do Início (hub/videos), só com uma conta CEO: vê-se o logótipo da abertura, parado, e um botão toca a apresentação do BussTrack no mesmo sítio. A peça é uma só: quando o Início se redesenha, muda-se de lugar sem parar.
     /// </summary>
     public partial class MainWindow
     {
@@ -18,7 +18,7 @@ namespace PrimeTechHub
         private Grid _videoCaixa;
 
         /// <summary>O lugar à direita na faixa de cima do Início (ver MainWindow.Vistas.cs).</summary>
-        partial void PorVideoNoInicio(ContentControl lugar) => lugar.Content = VideoInicio();
+        partial void PorVideoNoInicio(ContentControl lugar) => lugar.Content = VeVideos ? VideoInicio() : null;
 
         /// <summary>A peça do vídeo para o Início, ou null se esta cópia do projeto não tiver os vídeos.</summary>
         private FrameworkElement VideoInicio()

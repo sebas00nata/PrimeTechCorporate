@@ -11,13 +11,16 @@ namespace PrimeTechHub
 {
     /// <summary>
     /// Os vídeos do BussTrack: a página Vídeos, as faixas nas outras páginas (Início, App, Apresentação, Empresa, procura)
-    /// e o leitor que abre por cima de tudo. As capas são imagens paradas: nada toca sem se carregar.
+    /// e o leitor que abre por cima de tudo. Só com uma conta CEO: sem ela, não há separador, faixas nem resultados na procura. As capas são imagens paradas: nada toca sem se carregar.
     /// </summary>
     public partial class MainWindow
     {
         private const string PaginaVideos = "videos";
 
-        private List<Video> _videos = new List<Video>();
+        private List<Video> _videosTodos = new List<Video>();
+        /// <summary>Os vídeos que quem está a usar o Hub pode ver. Tudo o que os mostra passa por aqui.</summary>
+        private List<Video> _videos => Videos.Para(_videosTodos, VeVideos);
+        private bool VeVideos => _conta != EstadoConta.SemConta;
         private LeitorVideo _leitorVideo;
         private IInputElement _focoAntesDoVideo;
         private string _chaveAntesDoVideo;

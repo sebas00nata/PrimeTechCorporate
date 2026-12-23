@@ -64,6 +64,9 @@ namespace PrimeTechHub.Core
             }).Where(v => v.Mp4 != null && v.Capa != null).ToList();
         }
 
+        /// <summary>Só quem entrou com uma conta CEO vê os vídeos; para os outros é como se não existissem.</summary>
+        public static List<Video> Para(List<Video> todos, bool ceo) => ceo ? todos : new List<Video>();
+
         /// <summary>Os vídeos de uma página do Hub (vazio se não tiver nenhum).</summary>
         public static List<Video> Da(IEnumerable<Video> lista, string pagina) =>
             Paginas.TryGetValue(pagina ?? "", out var ids)

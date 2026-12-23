@@ -155,7 +155,8 @@ namespace PrimeTechHub
             _dadosEquipa = null;
             Cofre.Apagar(Cofre.SessaoPath);
             Cofre.Apagar(Cofre.EquipaPath);
-            if (_separador == "equipa" || _separador == Conta) IrPara("inicio");
+            if (VideoAberto) _leitorVideo.Fechar();
+            if (_separador == "equipa" || _separador == Conta || _separador == PaginaVideos) IrPara("inicio");
             AtualizarConta();
         }
 
@@ -169,7 +170,8 @@ namespace PrimeTechHub
             ContaCirculo.Visibility = dentro ? Visibility.Visible : Visibility.Collapsed;
             ContaIcone.Visibility = dentro ? Visibility.Collapsed : Visibility.Visible;
             System.Windows.Automation.AutomationProperties.SetName(ContaBotao, dentro ? "Conta: " + nome : "Entrar");
-            EquipaSeparador.Visibility = dentro ? Visibility.Visible : Visibility.Collapsed;
+            bool mudou = dentro != (EquipaSeparador.Visibility == Visibility.Visible);
+            EquipaSeparador.Visibility = VideosSeparador.Visibility = dentro ? Visibility.Visible : Visibility.Collapsed;
 
             if (_conta == EstadoConta.SemInternet)
             {
@@ -186,6 +188,8 @@ namespace PrimeTechHub
             MoverTraco(false);
             // Volta a desenhar o Início ("Esta semana") ou a Equipa, sem mexer na procura nem nas fichas.
             if (!_aProcurar && _ficha == null && (_separador == "inicio" || _separador == "equipa" || _separador == Conta)) RedesenharComCalma();
+            // Ao entrar ou sair, os vídeos aparecem ou desaparecem também da procura e das outras páginas que os têm.
+            else if (mudou && (_aProcurar || (_ficha == null && Videos.Da(_videosTodos, _separador).Count > 0))) RedesenharComCalma();
         }
 
         private async void SemInternetTentar_Click(object sender, RoutedEventArgs e) => await LigarAsync();

@@ -12,6 +12,8 @@ namespace PrimeTechHub.Core
         public string Nome { get; set; }
         public string Descricao { get; set; }
         public string Grupo { get; set; }
+        /// <summary>Título por baixo do qual aparece na página do grupo (opcional).</summary>
+        public string Seccao { get; set; }
         /// <summary>site, app, codigo ou documento.</summary>
         public string Tipo { get; set; }
         /// <summary>Pasta ou ficheiro, relativo à raiz do repositório (com /).</summary>
@@ -67,6 +69,7 @@ namespace PrimeTechHub.Core
             foreach (var p in projetos)
             {
                 if (string.IsNullOrWhiteSpace(p.Grupo)) p.Grupo = "Outros";
+                p.Seccao = (p.Seccao ?? "").Trim();
                 p.Tipo = (p.Tipo ?? "codigo").Trim().ToLowerInvariant();
                 p.ComoUsar = (p.ComoUsar ?? new List<string>()).Where(s => !string.IsNullOrWhiteSpace(s)).ToList();
             }
@@ -78,6 +81,9 @@ namespace PrimeTechHub.Core
                 Projetos = projetos,
             };
         }
+
+        /// <summary>Os projetos juntos pela secção, pela ordem em que aparecem na lista. Os que não têm secção ficam com o título vazio.</summary>
+        public static List<IGrouping<string, Project>> Seccoes(IEnumerable<Project> projetos) => projetos.GroupBy(p => p.Seccao ?? "").ToList();
 
         /// <summary>O projeto ligado a um botão grande do Início ("apresentar", "perceber"), ou null.</summary>
         public Project FindInicio(string acao) =>

@@ -158,7 +158,7 @@ namespace PrimeTechHub
             _glossario = d.Glossario;
             _cronograma = d.Cronograma;
             _estado = d.Estado;
-            _videos = d.Videos;
+            _videosTodos = d.Videos;
             _viewer.Raiz = _repo.Root;
 
             AvisoTexto.Text = d.Aviso ?? "";
