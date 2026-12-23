@@ -19,6 +19,7 @@ public partial class HomePage : TabView
 	const int LaterCount = 2;           // quantos autocarros seguintes ("Depois às …") por cidade
 	const int QuickDestinationCount = 6;
 	const int SuggestionCount = 5;
+	const uint FirstRevealMs = 800;     // a linha a desenhar-se, ao abrir a app
 
 	static readonly CompareInfo Compare = new CultureInfo("pt-PT").CompareInfo;
 	static readonly StringComparer PortugueseOrder = StringComparer.Create(new CultureInfo("pt-PT"), ignoreCase: true);
@@ -101,6 +102,9 @@ public partial class HomePage : TabView
 	{
 		_clock?.Stop();
 		_sketchClock?.Stop();
+		// Escondido, o Início não fica com nada a correr.
+		Sketch.FinishReveal();
+		Motion.FinishEntrance(this);
 		SearchEntry.Unfocus();
 		// A escolha não se guarda: ao voltar, a linha mostra outra vez o primeiro.
 		if (_selected is not null)
@@ -130,6 +134,7 @@ public partial class HomePage : TabView
 			return;
 		_shownMinute = minute;
 		_shownFavoritesVersion = FavoriteLines.Version;
+		Theme.ApplyDayTint();
 
 		ShowNextDepartures();
 		ShowFavorites();
@@ -138,57 +143,19 @@ public partial class HomePage : TabView
 		{
 			_firstRender = false;
 			if (!Motion.IsReduced)
-				_ = AnimateEntranceAsync();
-		}
-	}
-
-	/// <summary>
-	/// A única entrada do Início, na primeira vez: a linha desenhada e depois os cartões sobem e aparecem,
-	/// um a seguir ao outro. Só opacidade e deslocação (nada é medido).
-	/// </summary>
-	async Task AnimateEntranceAsync()
-	{
-		var views = new List<VisualElement> { Sketch };
-		views.AddRange(_departureCards.Select(c => c.View));
-		foreach (var view in views)
-		{
-			view.Opacity = 0;
-			view.TranslationY = 12;
-		}
-		foreach (var view in views)
-		{
-			_ = view.FadeToAsync(1, 260, Easing.CubicOut);
-			_ = view.TranslateToAsync(0, 0, 340, Easing.CubicOut);
-			await Task.Delay(45);
+			{
+				// A única entrada do Início, na primeira vez: a linha desenha-se e os cartões sobem e aparecem.
+				Sketch.PlayReveal(FirstRevealMs);
+				_ = Motion.Enter(this, _departureCards.Select(c => c.View));
+			}
 		}
 	}
 
 	// ===== Horários =====
 
-	/// <summary>Um autocarro a sair de uma localidade, com o destino final.</summary>
-	record Departure(BusTrip Trip, TripStop Stop, string Destination)
-	{
-		public TimeSpan Time => Stop.Time;
-	}
-
 	/// <summary>Os autocarros que saem de Samora Correia para outra localidade, num tipo de dia, por ordem de hora.</summary>
-	List<Departure> DeparturesOn(DateTime date)
-	{
-		// Feriados em dia útil usam o horário de fim de semana.
-		var days = SchoolCalendar.ServiceDaysFor(date);
-		var period = SchoolCalendar.For(date);
-		var list = new List<Departure>();
-		foreach (var trip in _lines.SelectMany(l => l.Trips))
-		{
-			if (trip.Days != days || !trip.RunsOn(date, period))
-				continue;
-			var stop = trip.Stops.FirstOrDefault(s => s.Town == HomeTown);
-			if (stop is null || trip.Last.Town == HomeTown)
-				continue; // não passa cá, ou acaba cá (não é uma "saída")
-			list.Add(new Departure(trip, stop, trip.Last.Town));
-		}
-		return list.OrderBy(d => d.Time).ToList();
-	}
+	List<Departure> DeparturesOn(DateTime date) =>
+		TownDepartures.On(_lines.SelectMany(l => l.Trips), date, HomeTown);
 
 	void ShowNextDepartures()
 	{
@@ -695,22 +662,13 @@ public partial class HomePage : TabView
 	};
 
 	/// <summary>
-	/// Toque com resposta curta: encolhe um pouco e volta (só transformações, nada é medido),
-	/// para se perceber que o toque contou. Com "reduzir movimento", só a ação.
+	/// Toque com a resposta curta de toda a app (<see cref="PressFeedback"/>).
 	/// </summary>
 	static void OnTap(View view, Action action)
 	{
 		var tap = new TapGestureRecognizer();
-		tap.Tapped += async (_, _) =>
-		{
-			if (!Motion.IsReduced)
-			{
-				view.AbortAnimation("ScaleTo");
-				await view.ScaleToAsync(0.97, 70, Easing.CubicOut);
-				_ = view.ScaleToAsync(1, 220, Easing.CubicOut);
-			}
-			action();
-		};
+		tap.Tapped += (_, _) => action();
+		PressFeedback.SetIsEnabled(view, true);
 		view.GestureRecognizers.Add(tap);
 	}
 }

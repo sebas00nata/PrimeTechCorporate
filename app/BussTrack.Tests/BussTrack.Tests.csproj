@@ -31,6 +31,11 @@
     <Compile Include="..\BussTrack\Models\AppLink.cs" Link="Models\AppLink.cs" />
     <Compile Include="..\BussTrack\Models\AccountMessages.cs" Link="Models\AccountMessages.cs" />
     <Compile Include="..\BussTrack\Models\WelcomeGate.cs" Link="Models\WelcomeGate.cs" />
+    <Compile Include="..\BussTrack\Models\SketchReveal.cs" Link="Models\SketchReveal.cs" />
+    <Compile Include="..\BussTrack\Models\DayTint.cs" Link="Models\DayTint.cs" />
+    <Compile Include="..\BussTrack\Models\TownDepartures.cs" Link="Models\TownDepartures.cs" />
+    <Compile Include="..\BussTrack\Models\Initials.cs" Link="Models\Initials.cs" />
+    <None Include="..\BussTrack\Resources\Styles\Colors.xaml" Link="Colors.xaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

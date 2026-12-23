@@ -24,6 +24,9 @@ public static class FavoriteLines
 	/// <summary>Quando a pessoa marca ou desmarca uma linha (com sessão, vai para a conta: ver FavoritesSync).</summary>
 	public static event Action? Changed;
 
+	/// <summary>Quando a lista vem da conta (depois de entrar): o Perfil atualiza-se se estiver à vista.</summary>
+	public static event Action? Replaced;
+
 	/// <summary>Marca ou desmarca a linha. Devolve true se ficou favorita.</summary>
 	public static bool Toggle(string lineNumber)
 	{
@@ -47,6 +50,7 @@ public static class FavoriteLines
 		Version++;
 		_numbers = next;
 		Save();
+		Replaced?.Invoke();
 	}
 
 	static void Save() => Preferences.Default.Set(Key, string.Join(',', Numbers));

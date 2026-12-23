@@ -19,7 +19,7 @@
                    Style="{StaticResource BtGreeting}" Margin="0,2,0,18" />
 
             <!-- Dias úteis / fim de semana -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Grid x:Name="DaysRow" ColumnDefinitions="*,*" ColumnSpacing="10">
                 <Border x:Name="WeekdaysButton" Style="{StaticResource BtToggle}">
                     <Label x:Name="WeekdaysLabel" Text="Dias úteis" Style="{StaticResource BtToggleText}" />
                     <Border.GestureRecognizers>

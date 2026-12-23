@@ -19,13 +19,21 @@
                 <Shadow Brush="Black" Opacity="0.55" Radius="18" Offset="0,6" />
             </Border.Shadow>
             <VerticalStackLayout Spacing="12">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                    <Border Style="{StaticResource BtLineBadge}" Padding="8">
-                        <Image Source="ic_bus_dark.png" WidthRequest="22" HeightRequest="22" />
+                <Grid x:Name="NextBusCard" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <!-- O número da linha, na cor dela (sem autocarros: o ícone, em azul). Largura certa para não saltar. -->
+                    <Border x:Name="NextBusBadge" Style="{StaticResource BtLineBadge}" Padding="8" MinimumWidthRequest="56">
+                        <Grid HorizontalOptions="Center">
+                            <Image x:Name="NextBusIcon" Source="ic_bus_dark.png" WidthRequest="22" HeightRequest="22" />
+                            <Label x:Name="NextBusNumber" Style="{StaticResource BtLineBadgeText}" FontSize="18" IsVisible="False" />
+                        </Grid>
                     </Border>
+                    <!-- O próximo autocarro (da linha escolhida, ou de todas): ver UpdateNextBus. -->
                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                        <Label Text="Paragens da Ribatejana" Style="{StaticResource BtCardTitle}" FontSize="16" />
-                        <Label x:Name="StopsCountLabel" Text="Samora Correia" Style="{StaticResource BtCardSubtitle}" />
+                        <Label x:Name="NextBusPlace" Text="Samora Correia" Style="{StaticResource BtCardSubtitle}" FontSize="12" />
+                        <Label x:Name="NextBusTitle" Text="Linhas da Ribatejana" Style="{StaticResource BtCardTitle}"
+                               LineBreakMode="WordWrap" />
+                        <Label x:Name="NextBusDetail" Style="{StaticResource BtCardSubtitle}"
+                               FontSize="14" FontFamily="OpenSansSemibold" LineBreakMode="WordWrap" />
                     </VerticalStackLayout>
                 </Grid>
 
@@ -154,7 +162,7 @@
         <Border x:Name="DropHint" InputTransparent="True" IsVisible="False"
                 HorizontalOptions="Center" VerticalOptions="End" Margin="16,0,16,124"
                 Padding="18,12" StrokeThickness="0" StrokeShape="RoundRectangle 18"
-                BackgroundColor="#F2132A3C">
+                BackgroundColor="#F20F2A42">
             <Border.Shadow>
                 <Shadow Brush="Black" Opacity="0.5" Radius="16" Offset="0,4" />
             </Border.Shadow>

@@ -14,10 +14,11 @@ namespace BussTrack.Views;
 /// </summary>
 public partial class MapPage
 {
-	const string StarColor = "#FBBF24";      // amarelo da estrela das favoritas
+	const string StarColor = "#FFC21A";      // amarelo da estrela das favoritas
 	const double PanelHiddenOffset = 24;     // o painel esconde-se um pouco além da sua largura
 
 	readonly Dictionary<BusRoute, View> _routeChipViews = [];
+	int _shownFavoritesVersion = -1; // as favoritas podem mudar no Perfil: ver OnTabAppearing
 	int _panelAnimation;      // muda sempre que o painel começa a abrir ou a fechar
 	DateTime _starTappedAt;   // um toque na estrela não conta como toque na linha
 
@@ -233,14 +234,13 @@ public partial class MapPage
 					FontFamily = "OpenSansSemibold",
 					FontSize = 14,
 					TextColor = Theme.Get<MauiColor>("BtTextPrimary"),
-					MaxLines = 2,
 					LineBreakMode = LineBreakMode.WordWrap,
 				},
 				new Label
 				{
 					Text = selected ? $"No mapa · {route.Stops.Count} paragens" : $"{route.Stops.Count} paragens",
 					FontSize = 12,
-					TextColor = selected ? color : Theme.Get<MauiColor>("BtTextSoft"),
+					TextColor = Theme.Get<MauiColor>(selected ? "BtTextLight" : "BtTextSoft"),
 				},
 			},
 		};
@@ -261,7 +261,7 @@ public partial class MapPage
 			StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
 			StrokeThickness = selected ? 2 : 1,
 			Stroke = selected ? color : Theme.Get<MauiColor>("BtCardBorder"),
-			BackgroundColor = selected ? color.WithAlpha(0.16f) : MauiColor.FromArgb("#1F0B1B2A"),
+			BackgroundColor = selected ? color.WithAlpha(0.16f) : MauiColor.FromArgb("#66050E19"),
 			Padding = new Thickness(10, 10, 2, 10),
 			Content = grid,
 		};
@@ -332,6 +332,7 @@ public partial class MapPage
 	/// <summary>Só os botões das rotas do cartão de cima (sem mexer no mapa).</summary>
 	void RebuildRouteChips()
 	{
+		_shownFavoritesVersion = FavoriteLines.Version;
 		RouteChips.Children.Clear();
 		_routeChipViews.Clear();
 		foreach (var route in RoutesFavoritesFirst())
@@ -495,7 +496,7 @@ public partial class MapPage
 	/// <summary>O texto de cima: escuro enquanto não se pode largar, na cor da linha quando se pode.</summary>
 	void SetDropHintActive(bool active, MauiColor color)
 	{
-		DropHint.BackgroundColor = active ? color : MauiColor.FromArgb("#F2132A3C");
+		DropHint.BackgroundColor = active ? color : MauiColor.FromArgb("#F20F2A42");
 		DropHintLabel.TextColor = Theme.Get<MauiColor>(active ? "BtOnAccent" : "BtTextPrimary");
 		DropHint.CancelAnimations();
 		DropHint.Scale = active ? 1.08 : 1;
@@ -534,7 +535,6 @@ public partial class MapPage
 			FontFamily = "OpenSansSemibold",
 			FontSize = 14,
 			TextColor = dark,
-			MaxLines = 2,
 			LineBreakMode = LineBreakMode.TailTruncation,
 			VerticalOptions = LayoutOptions.Center,
 		}, 1);

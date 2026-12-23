@@ -5,7 +5,8 @@
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:BussTrack.Views">
 
     <!-- ===== Textos ===== -->
     <Style x:Key="BtGreeting" TargetType="Label">
@@ -116,6 +117,7 @@
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 12" />
         <Setter Property="Padding" Value="14,10" />
+        <Setter Property="views:PressFeedback.IsEnabled" Value="True" />
     </Style>
 
     <Style x:Key="BtToggleText" TargetType="Label">
@@ -129,6 +131,31 @@
         <Setter Property="HorizontalTextAlignment" Value="Center" />
     </Style>
 
+    <!-- O botão principal de cada ecrã (só um): cheio de azul, letra escura. -->
+    <Style x:Key="BtPrimaryButton" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource BtAccent}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="MinimumHeightRequest" Value="52" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="views:PressFeedback.IsEnabled" Value="True" />
+    </Style>
+
+    <Style x:Key="BtPrimaryButtonText" TargetType="Label" BasedOn="{StaticResource BtToggleText}">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{StaticResource BtOnAccent}" />
+    </Style>
+
+    <!-- Campo de escrever da conta: contorno claro; fica azul enquanto se escreve (AccountPage.xaml.cs). -->
+    <Style x:Key="BtField" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource BtSurface}" />
+        <Setter Property="Stroke" Value="{StaticResource BtTextSoft}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="14,2" />
+        <Setter Property="MinimumHeightRequest" Value="56" />
+    </Style>
+
     <!-- Contentor de um botão segmentado (ex.: Dias úteis | Fim de semana). As opções são
          controls:IconToggle; a escolhida fica azul dentro deste "trilho" escuro. -->
     <Style x:Key="BtSegmented" TargetType="Border">
@@ -140,9 +167,9 @@
     </Style>
 
     <!-- ===== Mapa: botões de zoom (+ e −) ===== -->
-    <!-- #F2132A3C = a cor BtSurface a 95% (por cima do mapa). -->
+    <!-- #F20F2A42 = a cor BtSurface a 95% (por cima do mapa). -->
     <Style x:Key="BtZoomButton" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="#F2132A3C" />
+        <Setter Property="BackgroundColor" Value="#F20F2A42" />
         <Setter Property="Stroke" Value="{StaticResource BtCardBorder}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 14" />
