@@ -1,6 +1,7 @@
-// Faz o som dos dez vídeos, só com contas: nenhum ficheiro nem amostra de terceiros.
+// Faz o som dos vídeos, só com contas: nenhum ficheiro nem amostra de terceiros.
+// Só o comercial (11) junta o som que veio com a cena gerada.
 // Uso: node som.mjs            (escreve public/som/*.wav)
-import {mkdirSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 
 const TAXA = 44100, FPS = 30, TAU = Math.PI * 2;
 const hz = (n) => 440 * 2 ** ((n - 69) / 12); // número MIDI para frequência
@@ -54,6 +55,18 @@ const I = {
   buzina: (F, f, v = 1) => [0, 5].forEach((k) => F.poe(f + k, 0.13, 0.17 * v, (t) => { const l = serra(349, t) + serra(440, t); return l * 0.6; }, {eco: 0.3})),
   portas: (F, f, v = 1) => { const a = filtro(4200), b = filtro(1400); F.poe(f, 0.45, 0.5 * v, (t) => { const r = ruido(); return (a(r) - b(r)) * cai(t, 6); }); },
 };
+
+/** Som gravado de uma cena (WAV estéreo a 44,1 kHz), somado a partir do início. */
+const cena = (F, ficheiro, vol, fim) => {
+  const b = readFileSync(ficheiro), i0 = b.indexOf('data') + 8, n = Math.min(F.n, (b.length - i0) >> 2, Math.round(fim * TAXA));
+  for (let i = 0; i < n; i++) { const p = vol * Math.min(1, i / 2000, (n - i) / (0.8 * TAXA)); F.e[i] += (b.readInt16LE(i0 + i * 4) / 32768) * p; F.d[i] += (b.readInt16LE(i0 + i * 4 + 2) / 32768) * p; }
+};
+/** Chávena pousada no pires: três parciais que não fazem acorde, e um segundo toque mais fraco. */
+const chavena = (F, f) => [[0, 1], [3.2, 0.4]].forEach(([k, v]) => F.poe(f + k, 0.5, 0.3 * v, (t) => Math.sin(TAU * 1870 * t) * cai(t, 17) + 0.7 * Math.sin(TAU * 3140 * t) * cai(t, 24) + 0.45 * Math.sin(TAU * 5230 * t) * cai(t, 38), {lado: 0.2, eco: 0.35}));
+const vapor = (F, f, dura, v) => { const a = filtro(5200), b = filtro(2300); F.poe(f, dura, 0.32 * v, (t) => { const r = ruido(); return (a(r) - b(r)) * Math.sin(Math.PI * Math.min(1, t / dura)) ** 0.7; }, {lado: -0.35, eco: 0.2}); };
+
+/** Conversa ao longe numa sala: vozes sem palavras, só o balanço da fala abafado. */
+const sala = (F, f, dura, v) => [[330, 2.1, -0.6], [430, 2.9, 0.5], [270, 1.7, 0.1]].forEach(([corte, ritmo, lado], k) => { const a = filtro(corte * 2), b = filtro(corte * 0.6); F.poe(f, dura, 0.5 * v, (t) => { const r = ruido(); return (a(r) - b(r)) * (0.35 + 0.65 * Math.max(0, Math.sin(TAU * ritmo * t + k * 2 + 2 * Math.sin(t * 1.3 + k))) ** 1.5) * Math.min(1, t / 0.4, Math.max(0, dura - t) / 0.5); }, {lado, eco: 0.5}); });
 
 /* ---------- acompanhamento ---------- */
 /** Repete `acordes` (um por compasso de 4 tempos) entre os fotogramas dados, com as camadas pedidas. */
@@ -152,12 +165,67 @@ const VIDEOS = [
     [82, 104, 126].forEach((f, i) => I.salta(F, f, 0.8, 74 + i * 3)); I.vento(F, 168, 0.6, 0.45); I.baque(F, 180, 0.7);
     banda(F, {de: 180, ate: 342, tempo: 15, acordes: [SIb, FA, DO], com: {bombo: 2, palma: 1, prato: 1, baixo: 1, tecla: 2}}); I.sino(F, 344, 77, 0.9); fecho(F, 360, FA, 450);
   }],
+  // O comercial filmado corre a 24 imagens por segundo: aqui os tempos vão em segundos.
+  ['11-treze-minutos', 660, (F) => {
+    const s = (t) => t * FPS;
+    cena(F, 'public/cenas/paragem.wav', 3.2, 10.8);
+    I.manto(F, s(4.1), [45, 57, 64], 6.4, 0.75); I.tecla(F, s(4.7), 69, 0.4); I.tecla(F, s(7.2), 72, 0.4, 0.2);
+    I.vento(F, s(9.7), 0.7, 0.35); I.baque(F, s(10.6), 0.4); I.salta(F, s(11.8), 0.6, 79);
+    banda(F, {de: s(11), ate: s(16.4), tempo: 20, acordes: [FA, DO], com: {tecla: 2, baixo: 1, manto: 0.7}, forca: 0.75});
+    I.sino(F, s(11.9), 77, 0.5);
+    chavena(F, s(13.95)); vapor(F, s(14.35), 1.1, 0.5); chavena(F, s(15.6));
+    I.motor(F, s(15.2), 2.6, 1); I.portas(F, s(17.15), 0.9); fecho(F, s(17), DO, 660);
+  }],
+  // A versão completa. Um compasso são 2,667 s e começa aos 10,9: o autocarro (21,57) e o fecho (29,57) caem no primeiro tempo.
+  ['12-treze-minutos-completo', 1050, (F) => {
+    const s = (t) => t * FPS, c = (n) => s(10.9) + n * 80;
+    cena(F, 'public/cenas/paragem.wav', 3.2, 10.8);
+    I.manto(F, s(4.1), [45, 57, 64], 6.4, 0.75); I.tecla(F, s(4.7), 69, 0.4); I.tecla(F, s(7.2), 72, 0.4, 0.2);
+    I.vento(F, s(9.7), 0.7, 0.35); I.baque(F, s(10.6), 0.4); I.salta(F, s(11.8), 0.6, 79); I.sino(F, s(11.9), 77, 0.5);
+    banda(F, {de: c(0), ate: c(1.25), tempo: 20, acordes: [FA, DO], com: {tecla: 2, baixo: 1, manto: 0.7}, forca: 0.7});
+    // café: a chávena pousa, a máquina sopra, a música fica com menos gente
+    sala(F, s(14.05), 7.6, 0.5); chavena(F, s(14.25)); vapor(F, s(14.7), 1.5, 0.45); chavena(F, s(17.5)); chavena(F, s(19.55));
+    banda(F, {de: c(1.25), ate: c(4), tempo: 20, acordes: [FA, SOL, LAm], com: {corda: 2, baixo: 1, manto: 0.5}, forca: 0.7});
+    // autocarro: cresce com ele na estrada
+    I.vento(F, s(21), 0.8, 0.35); I.motor(F, s(21.7), 4.2, 0.9); I.portas(F, s(25.2), 0.8);
+    banda(F, {de: c(4), ate: c(5.5), tempo: 20, acordes: [FA, SOL], com: {corda: 2, baixo: 1, bombo: 1, prato: 1, manto: 0.8}, forca: 0.75});
+    // viagem: tudo aberto
+    I.motor(F, s(25.7), 4.1, 0.45);
+    banda(F, {de: c(5.5), ate: c(7), tempo: 20, acordes: [SOL, LAm, FA], com: {corda: 2, tecla: 4, baixo: 1, bombo: 2, prato: 1, manto: 1}, forca: 0.85});
+    [[5.5, 79], [5.875, 76], [6, 77], [6.375, 81], [6.625, 79]].forEach(([k, n]) => I.sino(F, c(k), n, 0.55));
+    fecho(F, c(7) - 8, DO, 1050);
+  }],
+  // A versão da estrada vazia. Cada minuto da app é um tempo (13 fotogramas do filme, 16,25 daqui) e o compasso 1 começa aos 14,667 s.
+  ['13-treze-minutos-estrada', 1087, (F) => {
+    const s = (t) => t * FPS, T = 16.25, c = (n) => s(14.6667) + n * T * 4;
+    cena(F, 'public/cenas/paragem.wav', 3.2, 10.9);
+    I.manto(F, s(4.1), [45, 57, 64], 6.4, 0.75); I.tecla(F, s(4.7), 69, 0.4); I.tecla(F, s(7.2), 72, 0.4, 0.2);
+    // a resposta: o telemóvel entra e a música assenta
+    I.vento(F, s(9.7), 0.7, 0.35); I.baque(F, s(10.6), 0.35); I.salta(F, s(11.45), 0.5, 76); I.salta(F, s(12.0), 0.6, 81);
+    I.manto(F, c(-2), FA, 4.6, 0.8); I.sino(F, s(12.0), 77, 0.45);
+    // a espera: um toque por minuto, cada vez com mais gente
+    cada(0, 12, 1, (k) => { I.tique(F, c(0) + k * T, 0.55 + k * 0.03); I.tecla(F, c(0) + k * T, [69, 72, 76, 72, 65, 69, 72, 69, 67, 71, 74, 79][k], 0.55 + k * 0.03, k % 2 ? 0.25 : -0.25); });
+    banda(F, {de: c(0), ate: c(1), tempo: T, acordes: [LAm], com: {baixo: 1, manto: 0.7}, forca: 0.6});
+    banda(F, {de: c(1), ate: c(3) - 4, tempo: T, acordes: [FA, SOL], com: {baixo: 1, manto: 0.9, corda: 2, prato: 1}, forca: 0.7});
+    // o foco salta para a estrada: tudo pára, só o vento e os faróis
+    I.vento(F, c(3) - 14, 0.9, 0.45); I.sino(F, c(3), 72, 0.8); I.sino(F, c(3) + T, 79, 0.6); I.manto(F, c(3), DO, 2.6, 0.9); I.motor(F, c(3) + 10, 6.1, 0.65);
+    banda(F, {de: c(3.5), ate: c(4), tempo: T, acordes: [DO], com: {corda: 2}, forca: 0.6});
+    // o autocarro chega
+    banda(F, {de: c(4), ate: c(6), tempo: T, acordes: [FA, SOL], com: {corda: 2, baixo: 1, bombo: 1, prato: 1, manto: 0.9}, forca: 0.8});
+    I.portas(F, c(6) - 11, 0.8);
+    // a viagem
+    I.motor(F, c(6), 3.6, 0.45);
+    banda(F, {de: c(6), ate: c(7.5), tempo: T, acordes: [LAm, FA], com: {corda: 2, tecla: 4, baixo: 1, bombo: 2, prato: 1, manto: 1}, forca: 0.85});
+    [[6, 76], [6.5, 81], [7, 77], [7.25, 79]].forEach(([k, n]) => I.sino(F, c(k), n, 0.5));
+    fecho(F, c(7.5) - 8, DO, 1087);
+  }],
 ];
 
 /* ---------- acabamento ---------- */
 const ALVO = 10 ** (-17 / 20), TETO = 10 ** (-1.5 / 20); // volume médio igual em todos; picos abaixo de -1,5 dB
 mkdirSync('public/som', {recursive: true});
 for (const [nome, fotogramas, compor] of VIDEOS) {
+  if (nome.includes('treze-minutos') && !existsSync('public/cenas/paragem.wav')) { console.log(nome, 'sem a cena em public/cenas: saltado'); continue; }
   const F = new Faixa(fotogramas); compor(F); F.sala();
   let soma = 0; for (let i = 0; i < F.n; i++) soma += F.e[i] ** 2 + F.d[i] ** 2;
   const g = ALVO / Math.sqrt(soma / (2 * F.n)), dobra = (x) => TETO * Math.tanh(x / TETO); // os picos arredondam-se, não se cortam
