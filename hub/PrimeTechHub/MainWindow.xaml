@@ -83,6 +83,12 @@
                                         <TextBlock Text="Apresentação" Margin="14,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
+                                <RadioButton Style="{StaticResource Separador}" Tag="videos" AutomationProperties.Name="Vídeos" Checked="Separador_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:IconeVetor Nome="movie" Tamanho="20" />
+                                        <TextBlock Text="Vídeos" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
                                 <RadioButton Style="{StaticResource Separador}" Tag="Documentação" AutomationProperties.Name="Documentação" Checked="Separador_Checked">
                                     <StackPanel Orientation="Horizontal">
                                         <ui:IconeVetor Nome="book" Tamanho="20" />

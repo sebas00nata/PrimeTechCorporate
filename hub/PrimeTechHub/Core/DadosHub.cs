@@ -17,6 +17,8 @@ namespace PrimeTechHub.Core
         public Cronograma Cronograma { get; private set; }
         /// <summary>A secção "Estado do projeto" do README (vazia se não houver).</summary>
         public StatusInfo Estado { get; private set; }
+        /// <summary>Os vídeos do BussTrack que esta cópia tem.</summary>
+        public List<Video> Videos { get; private set; }
 
         public static DadosHub Ler(string root)
         {
@@ -26,6 +28,7 @@ namespace PrimeTechHub.Core
                 Glossario = Glossary.LoadFrom(root),
                 Cronograma = Cronograma.LoadFrom(root),
                 Estado = LerEstado(Path.Combine(root, "README.md")),
+                Videos = Core.Videos.Ler(root),
             };
             d.Aviso = aviso;
             return d;
