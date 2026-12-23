@@ -70,6 +70,8 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
+| 23/12/2026 | PrimeTech Hub, Documentação | [Hub: vídeos só para contas CEO, Empresa e Documentação arrumadas por secções](https://github.com/sebas00nata/PrimeTechCorporate/commit/b77bf13a1bf523e37caa9e170ad73b94ce41580c) |
+| 23/12/2026 | PrimeTech Hub | [Hub: o script de velocidade mostra o erro quando uma medição falha](https://github.com/sebas00nata/PrimeTechCorporate/commit/8f89aaa07beb19d8700979ada88b9f565c7c3c53) |
 | 23/12/2026 | Site da empresa | [Códigos QR novos dos dois sites, com o logótipo e os endereços atuais](https://github.com/sebas00nata/PrimeTechCorporate/commit/25c2bb214502c4c5d5a73f3f6a2d11481aa90b79) |
 | 23/12/2026 | Repositório | [README: descrição atualizada das pastas do Hub e da documentação](https://github.com/sebas00nata/PrimeTechCorporate/commit/fa92455c0cdf39886f29cfd103bf68ec39819c45) |
 | 23/12/2026 | PrimeTech Hub | [Hub: painéis mais fluidos ao abrir e script para medir a velocidade](https://github.com/sebas00nata/PrimeTechCorporate/commit/5f90f60c695088cf8232f7f9300c20a861393d9a) |
@@ -78,8 +80,6 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 | 23/12/2026 | PrimeTech Hub | [Hub: aba Vídeos com os dez vídeos do BussTrack e leitor próprio](https://github.com/sebas00nata/PrimeTechCorporate/commit/d6d6421383f424fe53e2d672ac6cdd295c5f7b00) |
 | 23/12/2026 | Documentação | [Vídeos promocionais: código dos dez vídeos do BussTrack](https://github.com/sebas00nata/PrimeTechCorporate/commit/7b15550cfe4a69de8f25f1e12df509aa3bfca65c) |
 | 22/12/2026 | PrimeTech Hub | [Hub: no Início, os nomes do mapa nunca passam para cima do texto](https://github.com/sebas00nata/PrimeTechCorporate/commit/e4ceaf00e83e1f036c37d451b15a9d8e19110fc0) |
-| 22/12/2026 | PrimeTech Hub | [Hub: correções da revisão (mapa escuro na procura e nas fichas, clique no fim da abertura, horários lentos, cortina e teclas a meio da viagem)](https://github.com/sebas00nata/PrimeTechCorporate/commit/e017fe71bc069fb54112d5aab82b1ff46981db1a) |
-| 22/12/2026 | PrimeTech Hub | [Hub: Início em ecrãs pequenos, cortina que abre sem animações e teste da paragem sempre à vista](https://github.com/sebas00nata/PrimeTechCorporate/commit/75d2fc8230f6b67fb877debe620297b1be7685b4) |
 <!-- novidades:fim -->
 
 ## Como funciona
