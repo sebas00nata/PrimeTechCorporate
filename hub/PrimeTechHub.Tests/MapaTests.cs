@@ -296,7 +296,8 @@ namespace PrimeTechHub.Tests
         {
             Assert.Equal(0, Paginas.Indice("inicio"));
             Assert.Equal(1, Paginas.Indice("Sites"));
-            Assert.Equal(9, Paginas.Indice("conta"));
+            Assert.Equal(Paginas.Indice("equipa"), Paginas.Indice("conta"));
+            Assert.Equal(Mapa.Principal.Paragens.Length - 1, Paginas.Indice("glossario"));
             Assert.Equal(-1, Paginas.Indice("outra"));
         }
 

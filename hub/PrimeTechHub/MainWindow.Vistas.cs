@@ -317,6 +317,7 @@ namespace PrimeTechHub
                 root.Children.Add(TituloSecao("Em destaque"));
                 root.Children.Add(GrelhaDeProjetos(destaque));
             }
+            JuntarVideos(root, "inicio");
             return root;
         }
 
@@ -508,6 +509,7 @@ namespace PrimeTechHub
             if (cena != null) root.Children.Add(cena);
             // Os da app já estão ao lado do telemóvel.
             if (cena == null || grupo != "App") root.Children.Add(GrelhaDeProjetos(projetos));
+            JuntarVideos(root, grupo);
             // Na Empresa, por baixo do material público, os documentos privados deste PC.
             if (grupo == "Empresa") root.Children.Add(BlocoPrivados());
             return root;
@@ -729,7 +731,9 @@ namespace PrimeTechHub
             var projetos = _catalog.Projetos.Where(p => TextSearch.Matches(q, p.Nome, p.Descricao, p.Grupo, p.OQueE, p.ParaQueServe)).ToList();
             var termos = _glossario.Where(t => Glossary.Matches(t, q)).ToList();
 
-            if (projetos.Count == 0 && termos.Count == 0)
+            var videos = _videos.Where(v => Videos.Matches(v, q)).ToList();
+
+            if (projetos.Count == 0 && termos.Count == 0 && videos.Count == 0)
             {
                 var vazio = new StackPanel { Margin = new Thickness(0, 20, 0, 0) };
                 vazio.Children.Add(Texto("Não encontrei nada.", 18, "Texto", FontWeights.SemiBold));
@@ -745,6 +749,11 @@ namespace PrimeTechHub
                 t.Margin = new Thickness(0, 0, 0, 16);
                 root.Children.Add(t);
                 root.Children.Add(GrelhaDeProjetos(projetos));
+            }
+            if (videos.Count > 0)
+            {
+                root.Children.Add(TituloSecao(videos.Count == 1 ? "1 vídeo" : videos.Count + " vídeos"));
+                root.Children.Add(FaixaDeVideos(videos));
             }
             if (termos.Count > 0)
             {

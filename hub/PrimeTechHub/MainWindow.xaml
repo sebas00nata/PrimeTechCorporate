@@ -86,6 +86,12 @@
                                         <TextBlock Text="Apresentação" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
+                                <RadioButton Style="{StaticResource Separador}" Tag="videos" AutomationProperties.Name="Vídeos" Checked="Separador_Checked">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="Vídeos" Margin="16,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </RadioButton>
                                 <RadioButton Style="{StaticResource Separador}" Tag="Documentação" AutomationProperties.Name="Documentação" Checked="Separador_Checked">
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse Style="{StaticResource ParagemMenu}" />

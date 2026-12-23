@@ -17,11 +17,10 @@ namespace PrimeTechHub.Tests
         private static string Pasta([CallerFilePath] string eu = "") =>
             Path.GetFullPath(Path.Combine(Path.GetDirectoryName(eu), "..", "PrimeTechHub"));
 
-        /// <summary>Os ficheiros da interface (sem os do vídeo, que são de outra parte do projeto).</summary>
+        /// <summary>Os ficheiros da interface.</summary>
         private static IEnumerable<(string Nome, string Texto)> Fontes() =>
             Directory.GetFiles(Pasta()).Concat(Directory.GetFiles(Path.Combine(Pasta(), "Ui")))
                 .Where(f => f.EndsWith(".cs") || f.EndsWith(".xaml"))
-                .Where(f => !Path.GetFileName(f).Contains("Video"))
                 .Select(f => (Path.GetFileName(f), File.ReadAllText(f)));
 
         [Fact]
@@ -31,7 +30,7 @@ namespace PrimeTechHub.Tests
             foreach (var (nome, texto) in Fontes())
             {
                 foreach (Match m in Regex.Matches(texto, @"IconeVetor[^>]*?\sNome=""([^""{]+)""")) usados.Add((nome, m.Groups[1].Value));
-                foreach (Match m in Regex.Matches(texto, @"(?:Icone|QuadradoIcone|BotaoIconeTexto|BotaoSeta|EstadoVazio|LinhaPc|BotaoInicio)\(""([^""]*)""")) usados.Add((nome, m.Groups[1].Value));
+                foreach (Match m in Regex.Matches(texto, @"(?:Icone|QuadradoIcone|BotaoDeIcone|BotaoIconeTexto|BotaoSeta|EstadoVazio|LinhaPc|BotaoInicio)\(""([^""]*)""")) usados.Add((nome, m.Groups[1].Value));
             }
             Assert.True(usados.Count > 40, "só encontrei " + usados.Count);
             var faltam = usados.Where(u => !IconesDados.Tracos.ContainsKey(u.Icone)).ToList();

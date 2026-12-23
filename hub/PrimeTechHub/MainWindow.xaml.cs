@@ -158,6 +158,7 @@ namespace PrimeTechHub
             _glossario = d.Glossario;
             _cronograma = d.Cronograma;
             _estado = d.Estado;
+            _videos = d.Videos;
             _viewer.Raiz = _repo.Root;
 
             AvisoTexto.Text = d.Aviso ?? "";
@@ -220,6 +221,7 @@ namespace PrimeTechHub
             else if (_ficha != null) vista = VistaFicha(_ficha);
             else if (_separador == "inicio") vista = VistaInicio();
             else if (_separador == "glossario") vista = VistaGlossario();
+            else if (_separador == PaginaVideos) vista = VistaVideos();
             else if (_separador == "equipa") vista = VistaEquipa();
             else if (_separador == Conta) vista = VistaConta();
             else vista = VistaGrupo(_separador);
@@ -326,6 +328,7 @@ namespace PrimeTechHub
         private void Janela_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (EntradaPorCima) { SaltarEntrada(); e.Handled = true; return; }
+            if (VideoAberto) { _leitorVideo.Tecla(e); return; }
             if (EmViagem && TeclaSaltaViagem(e)) return;
             bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
             if (_painelAberto)

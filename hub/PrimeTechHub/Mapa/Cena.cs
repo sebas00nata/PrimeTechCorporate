@@ -56,8 +56,6 @@ namespace PrimeTechHub.Mapa
 
         private struct Colado { public Selo S; public float X, Y, Escala; public int Opaca; public bool PorCima; }
 
-        /// <param name="nomes">O nome já desenhado de cada terra.</param>
-        /// <param name="credito">A linha com a origem dos dados, que fica sempre no canto.</param>
         /// <summary>Onde ficou o centro de um selo na última imagem (para os testes); null se não se desenhou.</summary>
         internal (float X, float Y)? OndeFicou(Selo s)
         {
@@ -65,6 +63,8 @@ namespace PrimeTechHub.Mapa
             return null;
         }
 
+        /// <param name="nomes">O nome já desenhado de cada terra.</param>
+        /// <param name="credito">A linha com a origem dos dados, que fica sempre no canto.</param>
         public Cena(MapaDados m, Dictionary<string, Selo> nomes, Selo credito)
         {
             _m = m;

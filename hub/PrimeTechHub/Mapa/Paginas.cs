@@ -5,9 +5,10 @@ namespace PrimeTechHub.Mapa
     /// <summary>Onde fica cada página no mapa: a ordem do menu é a ordem das paragens da linha 901.</summary>
     public static class Paginas
     {
-        private static readonly string[] Ordem = { "inicio", "Sites", "App", "Base de dados", "Apresentação e guiões", "Documentação", "Empresa", "equipa", "glossario", "conta" };
+        private static readonly string[] Ordem = { "inicio", "Sites", "App", "Base de dados", "Apresentação e guiões", "videos", "Documentação", "Empresa", "equipa", "glossario" };
 
-        public static int Indice(string pagina) => Array.IndexOf(Ordem, pagina);
+        /// <summary>A 901 tem dez paragens e são todas usadas: «A minha conta» fica na da Equipa.</summary>
+        public static int Indice(string pagina) => Array.IndexOf(Ordem, pagina == "conta" ? "equipa" : pagina);
 
         /// <summary>A região toda, com as cinco linhas à vista à direita do texto.</summary>
         public static Pose Regiao(MapaDados m, bool aoLado)
