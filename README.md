@@ -70,6 +70,9 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
+| 23/12/2026 | PrimeTech Hub | [Hub: comercial «Treze minutos» em destaque na aba Vídeos](https://github.com/sebas00nata/PrimeTechCorporate/commit/76940b11a1deb861857b79dde6699e20ea896382) |
+| 23/12/2026 | Documentação | [Vídeos promocionais: comercial «Treze minutos» em três versões](https://github.com/sebas00nata/PrimeTechCorporate/commit/eca1b8a79371e88cd003cc2c50f6003a6631ca22) |
+| 23/12/2026 | App | [App: mais imersiva, com alto contraste, e Mapa e conta melhores](https://github.com/sebas00nata/PrimeTechCorporate/commit/074151b6b527401fea8aeafe631630be63f3c86a) |
 | 23/12/2026 | Site BussTrack, Site da empresa | [Sites mais leves e fluidos, com detalhes discretos e telemóvel arrumado](https://github.com/sebas00nata/PrimeTechCorporate/commit/c7fe943264a05ed8f88be597c9f92b74ef0903ec) |
 | 23/12/2026 | PrimeTech Hub, Documentação | [Hub: vídeos só para contas CEO, Empresa e Documentação arrumadas por secções](https://github.com/sebas00nata/PrimeTechCorporate/commit/b77bf13a1bf523e37caa9e170ad73b94ce41580c) |
 | 23/12/2026 | PrimeTech Hub | [Hub: o script de velocidade mostra o erro quando uma medição falha](https://github.com/sebas00nata/PrimeTechCorporate/commit/8f89aaa07beb19d8700979ada88b9f565c7c3c53) |
@@ -77,9 +80,6 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 | 23/12/2026 | Repositório | [README: descrição atualizada das pastas do Hub e da documentação](https://github.com/sebas00nata/PrimeTechCorporate/commit/fa92455c0cdf39886f29cfd103bf68ec39819c45) |
 | 23/12/2026 | PrimeTech Hub | [Hub: painéis mais fluidos ao abrir e script para medir a velocidade](https://github.com/sebas00nata/PrimeTechCorporate/commit/5f90f60c695088cf8232f7f9300c20a861393d9a) |
 | 23/12/2026 | Site da empresa | [Site da empresa: código QR com o logótipo e o endereço atual](https://github.com/sebas00nata/PrimeTechCorporate/commit/b470094e77ecd30decf1c110deb5f1a76d321643) |
-| 23/12/2026 | App | [App: barra e ícones novos, mapa mais nítido e páginas que deslizam ao tocar na barra](https://github.com/sebas00nata/PrimeTechCorporate/commit/2dbc2294e16dd5ee1ec30e65d6b4615b57db1ee7) |
-| 23/12/2026 | PrimeTech Hub | [Hub: aba Vídeos com os dez vídeos do BussTrack e leitor próprio](https://github.com/sebas00nata/PrimeTechCorporate/commit/d6d6421383f424fe53e2d672ac6cdd295c5f7b00) |
-| 23/12/2026 | Documentação | [Vídeos promocionais: código dos dez vídeos do BussTrack](https://github.com/sebas00nata/PrimeTechCorporate/commit/7b15550cfe4a69de8f25f1e12df509aa3bfca65c) |
 <!-- novidades:fim -->
 
 ## Como funciona
