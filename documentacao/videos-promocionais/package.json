@@ -1,0 +1,23 @@
+{
+  "name": "busstrack-videos-promocionais",
+  "private": true,
+  "version": "1.0.0",
+  "license": "UNLICENSED",
+  "scripts": {
+    "estudio": "node som.mjs && remotion studio --no-open",
+    "tipos": "tsc --noEmit",
+    "finais": "node som.mjs && node finais.mjs"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/paths": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "@types/react": "19.3.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "typescript": "5.9.3"
+  }
+}
