@@ -12,12 +12,12 @@ namespace PrimeTechHub.Tests
         private static string Raiz([CallerFilePath] string eu = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(eu), "..", ".."));
 
         [Fact]
-        public void OsDezEstaoNoProjetoSemRepetidos()
+        public void EstaoTodosNoProjetoSemRepetidos()
         {
             var v = Videos.Ler(Raiz());
-            Assert.Equal(10, v.Count);
-            Assert.Equal(10, v.Select(x => x.Id).Distinct().Count());
-            Assert.Equal(10, v.Select(x => x.Nome).Distinct().Count());
+            Assert.Equal(11, v.Count);
+            Assert.Equal(11, v.Select(x => x.Id).Distinct().Count());
+            Assert.Equal(11, v.Select(x => x.Nome).Distinct().Count());
             Assert.All(v, x => Assert.False(string.IsNullOrWhiteSpace(x.Frase)));
             Assert.All(v, x => Assert.Equal(x.Horizontal, x.CapaLarga != null));
         }
@@ -31,6 +31,17 @@ namespace PrimeTechHub.Tests
                 Assert.True(Math.Abs(segundos - v.Segundos) < 0.3, v.Id + ": " + segundos);
                 Assert.Equal(v.Horizontal ? (1920, 1080) : (720, 1280), (largura, altura));
             }
+        }
+
+        /// <summary>O comercial abre a página, em destaque, com a capa larga; os dez vídeos curtos enchem a grelha.</summary>
+        [Fact]
+        public void OComercialVemEmDestaque()
+        {
+            var v = Videos.Ler(Raiz());
+            Assert.Equal("treze-minutos", Videos.Destaque(v)?.Id);
+            Assert.NotNull(v[0].CapaLarga);
+            Assert.Null(Videos.Destaque(v.Skip(1).ToList())); // sem o comercial, a página fica só com a grelha
+            Assert.Null(Videos.Destaque(v.Take(0).ToList()));
         }
 
         /// <summary>Vão para o GitHub e para a cópia local de cada PC: têm de continuar pequenos.</summary>
@@ -86,8 +97,8 @@ namespace PrimeTechHub.Tests
             var v = Videos.Ler(Raiz());
             Assert.Null(Videos.Vizinho(v, v[0], -1));
             Assert.Same(v[1], Videos.Vizinho(v, v[0], 1));
-            Assert.Same(v[8], Videos.Vizinho(v, v[9], -1));
-            Assert.Null(Videos.Vizinho(v, v[9], 1));
+            Assert.Same(v[9], Videos.Vizinho(v, v[10], -1));
+            Assert.Null(Videos.Vizinho(v, v[10], 1));
         }
 
         [Theory]
@@ -102,6 +113,7 @@ namespace PrimeTechHub.Tests
         [InlineData("corrida", "a-corrida")]
         [InlineData("numeros", "os-numeros")]
         [InlineData("lezíria", "um-dia-na-leziria")]
+        [InlineData("comercial", "treze-minutos")]
         public void AProcuraEncontraOs(string q, string id) => Assert.Contains(Videos.Ler(Raiz()), v => v.Id == id && Videos.Matches(v, q));
 
         [Fact]

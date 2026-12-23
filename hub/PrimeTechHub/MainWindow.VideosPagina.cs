@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -30,14 +31,16 @@ namespace PrimeTechHub
         private FrameworkElement VistaVideos()
         {
             var root = new StackPanel();
-            root.Children.Add(CabecalhoVista(null, "Vídeos", "O BussTrack em menos de meio minuto de cada vez. Carrega num para o ver, com som.", "movie"));
+            root.Children.Add(CabecalhoVista(null, "Vídeos", "O BussTrack em menos de um minuto de cada vez. Carrega num para o ver, com som.", "movie"));
             if (_videos.Count == 0)
             {
                 root.Children.Add(EstadoVazio("mood-empty", "Esta cópia do projeto não tem os vídeos (pasta hub/videos/busstrack)."));
                 return root;
             }
+            var destaque = Videos.Destaque(_videos);
+            if (destaque != null) root.Children.Add(FaixaDeVideos(new List<Video> { destaque }));
             var g = Grelha(Math.Min(5, Colunas(190)));
-            foreach (var v in _videos) g.Children.Add(CartaoVideo(v));
+            foreach (var v in _videos.Where(v => v != destaque)) g.Children.Add(CartaoVideo(v));
             root.Children.Add(g);
             return root;
         }
