@@ -16,6 +16,9 @@ Todos são verticais (1080×1920, 30 imagens por segundo). O 1, o 8 e o 9 têm t
 | 8 | O produto | 20 s | A app em 3D, com os ecrãs verdadeiros |
 | 9 | Feito cá | 18 s | Quem fez isto e porquê |
 | 10 | A seguir | 15 s | O autocarro no mapa em tempo real, **em desenvolvimento** |
+| 11 | Treze minutos | 22 s | Comercial filmado: uma pessoa na paragem, 13 minutos e um café. Só horizontal, 24 imagens por segundo |
+| 12 | Treze minutos, completo | 35 s | O mesmo comercial com a história toda: o café que se bebe, o autocarro na estrada e a viagem |
+| 13 | Treze minutos, a estrada | 36 s | A versão recomendada: a estrada está vazia, mas a app mostra o autocarro a caminho, minuto a minuto |
 
 Os MP4 não ficam no repositório: são grandes e gravam-se de novo quando for preciso.
 
@@ -28,6 +31,7 @@ npm run finais                                   # som + os 13 MP4, em out/finai
 node ver.mjs 07-a-corrida=0,120,300              # fotogramas soltos, em out/07-a-corrida
 node finais.mjs out/finais 07-a-corrida          # gravar só um
 node verificar.mjs                               # conferir os MP4 gravados
+node para-hub.mjs ../../hub                      # cópias leves e capas para a aba Vídeos do Hub (o comercial é o 13)
 ```
 
 ## O que está onde
@@ -48,4 +52,9 @@ node verificar.mjs                               # conferir os MP4 gravados
 - Percursos e rios: © contribuidores do OpenStreetMap (ODbL).
 - Horários: horários públicos da Ribatejana.
 - Som e desenhos: originais, feitos neste código.
+- Comercial (11): a cena da paragem foi gerada por IA no Canva (pessoa e lugar inventados) e isso está escrito no fim do vídeo.
+  O ficheiro da cena não está no repositório: sem `public/cenas/paragem.mp4`, `paragem.wav`, `paragem-fim.png` e `paragem-ultimo.png`, o 11, o 12 e o 13 não se gravam.
+- Comerciais 12 e 13: o café, a espera na estrada, o autocarro e a viagem são desenhados por código na placa gráfica (`cenas3d/`), sem imagens de terceiros.
+  Para os refazer: `node cenas3d/gravar.mjs` (precisa do Chrome ou do Edge e da cena da paragem). O resultado fica em `public/cenas`, fora do repositório.
+- `public/app/minutos`: treze capturas verdadeiras do ecrã Início, uma por minuto, das 11:47 às 11:59 de 21 de dezembro de 2026.
 - Remotion: tem [licença própria](https://www.remotion.dev/license), gratuita para pessoas e empresas até três pessoas.
