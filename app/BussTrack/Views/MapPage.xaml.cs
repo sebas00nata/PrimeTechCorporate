@@ -360,11 +360,22 @@ public partial class MapPage : TabView
 		}
 	}
 
-	/// <summary>Camada de mosaicos nova para as linhas, com a densidade do ecrã (só em memória).</summary>
+	/// <summary>
+	/// Camada de mosaicos nova para as linhas, com a densidade do ecrã (só em memória).
+	/// Cada mosaico guarda o desenho das linhas (formato SKP do Skia) e não uma imagem PNG: fazê-lo é
+	/// quase instantâneo (não há píxeis para pintar nem PNG para comprimir e descomprimir), por isso o
+	/// zoom já não fica à espera dos mosaicos novos, e as linhas ficam nítidas mesmo esticadas.
+	/// (Medido no Redmi A5: com PNG, as tarefas de fundo gastavam ~10 vezes mais processador do que o
+	/// próprio desenho do mapa durante o zoom.)
+	/// A densidade fica a 1: um desenho não tem píxeis, por isso é nítido em qualquer ecrã. Com a
+	/// densidade do ecrã, o Mapsui aplicava-a duas vezes (linhas com o dobro da grossura, cortadas
+	/// nos limites de cada mosaico).
+	/// </summary>
 	static RasterizingTileLayer CreateRouteLinesTiles(IEnumerable<IFeature> lines) =>
 		new(new MemoryLayer("Rotas") { Style = null, Features = lines },
-			pixelDensity: (float)DeviceDisplay.Current.MainDisplayInfo.Density,
+			pixelDensity: 1,
 			persistentCache: null,
+			renderFormat: Mapsui.Rendering.RenderFormat.Skp,
 			tileSchema: RouteLinesTileSchema.Value)
 		{
 			Name = "Rotas (mosaicos)",

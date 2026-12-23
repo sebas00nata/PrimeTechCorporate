@@ -38,15 +38,15 @@ public class TabHostPage : ContentPage
 
 	public static TabHostPage? Current { get; private set; }
 
-	/// <summary>Vai para o separador indicado (ex.: "mapa"). Para usar a partir das vistas.</summary>
-	public static void Go(string route) => Current?.Show(route);
+	/// <summary>Vai para o separador indicado (ex.: "mapa"), com a página a deslizar. Para usar a partir das vistas.</summary>
+	public static void Go(string route) => Current?.SlideTo(route);
 
 	public TabHostPage(IServiceProvider services)
 	{
 		Current = this;
 		_services = services;
 
-		_bar.TabTapped += (_, route) => Show(route);
+		_bar.TabTapped += (_, route) => SlideTo(route);
 		_root.Add(_bar);
 		Content = _root;
 
@@ -79,6 +79,47 @@ public class TabHostPage : ContentPage
 		// A barra fica sempre por cima: as vistas entram antes dela.
 		_root.Children.Insert(_root.Children.Count - 1, view);
 		return view;
+	}
+
+	/// <summary>
+	/// Troca de separador com a página nova a entrar pelo lado (toque na barra ou <see cref="Go"/>).
+	/// Vem da direita se o separador está à direita na barra, e da esquerda se está à esquerda; mesmo
+	/// que fique longe (Início → Perfil) só se mexem as duas páginas, a que sai e a que entra.
+	/// Usa a mesma animação do fim de um deslize: só muda o <see cref="VisualElement.TranslationX"/>,
+	/// por isso o Android não volta a medir nem a desenhar as páginas. O destaque da barra desliza ao
+	/// mesmo tempo e com a mesma duração. O separador novo só "aparece" (<see cref="TabView.OnTabAppearing"/>)
+	/// no fim, para o trabalho dele não atrasar as imagens da animação.
+	/// </summary>
+	public void SlideTo(string route)
+	{
+		FinishSettle(); // outro toque a meio de uma animação: acaba a anterior primeiro
+		var from = CurrentIndex;
+		var to = Array.IndexOf(Order, route);
+		if (route == _current.Route || to < 0)
+			return;
+		if (Motion.IsReduced || Width <= 0 || from < 0)
+		{
+			Show(route);
+			return;
+		}
+
+		var next = GetOrCreate(route);
+		_ = next.EnsurePreparedAsync();
+		_swipeNext = next;
+		_swipeWidth = Width;
+		var direction = to > from ? 1 : -1;
+		_bar.Selected = route; // o destaque começa já a deslizar
+
+		(_settleNext, _settleCommit) = (next, true);
+		_settling = true;
+		var target = -direction * _swipeWidth;
+		new Animation(t => PlacePages(target * t, direction), 0, 1, Easing.CubicOut)
+			.Commit(this, SettleAnimation, 16, GlassTabBar.SlideMs,
+				finished: (_, _) =>
+				{
+					if (_settling)
+						FinishSwipe();
+				});
 	}
 
 	/// <summary>Troca de separador na mesma imagem: só desloca vistas, não mede nada.</summary>
@@ -206,10 +247,16 @@ public class TabHostPage : ContentPage
 
 	void PlaceSwipe(double offset, int direction)
 	{
+		PlacePages(offset, direction);
+		_bar.ShowProgress(TabSwipeMath.IndicatorProgress(CurrentIndex, offset, _swipeWidth, Order.Length));
+	}
+
+	/// <summary>Põe a página atual em <paramref name="offset"/> e a do lado colada a ela.</summary>
+	void PlacePages(double offset, int direction)
+	{
 		_current.TranslationX = offset;
 		if (_swipeNext is not null)
 			_swipeNext.TranslationX = offset + direction * _swipeWidth;
-		_bar.ShowProgress(TabSwipeMath.IndicatorProgress(CurrentIndex, offset, _swipeWidth, Order.Length));
 	}
 
 	void FinishSwipe()

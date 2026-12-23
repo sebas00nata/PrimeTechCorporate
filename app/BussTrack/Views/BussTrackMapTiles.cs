@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using BruTile;
 using BruTile.Predefined;
 using BruTile.Web;
@@ -52,7 +51,7 @@ sealed class BussTrackMapTiles : IHttpTileSource
 				name: "OpenStreetMap com as cores do BussTrack",
 				attribution: new BruTile.Attribution("© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
 				configureHttpRequestMessage: request => request.Headers.UserAgent.ParseAdd(userAgent));
-			_cacheFolder = Path.Combine(FileSystem.CacheDirectory, "mapa-busstrack-v2");
+			_cacheFolder = Path.Combine(FileSystem.CacheDirectory, "mapa-busstrack-v3");
 			_paint = MapPalette.RecolorOpenStreetMap;
 		}
 		_ = OldCachesCleanup.Value; // arranca a limpeza (uma só vez), sem ficar à espera
@@ -156,7 +155,9 @@ sealed class BussTrackMapTiles : IHttpTileSource
 	static readonly Lazy<Task> OldCachesCleanup = new(() => Task.Run(() =>
 	{
 		// Sem chave da CARTO, os mapas dela que tenham ficado guardados também têm de ir embora (regras da CARTO).
-		string[] oldFolders = UseCarto ? ["mapa-busstrack-v1"] : ["mapa-busstrack-v1", "mapa-carto-v1"];
+		string[] oldFolders = UseCarto
+			? ["mapa-busstrack-v1", "mapa-busstrack-v2"]
+			: ["mapa-busstrack-v1", "mapa-busstrack-v2", "mapa-carto-v1"];
 		foreach (var old in oldFolders)
 		{
 			try
@@ -242,23 +243,7 @@ static class MapPalette
 	];
 
 	/// <summary>Tabela já feita: para cada cinzento (0 a 255), a cor final.</summary>
-	static readonly Lazy<SKColor[]> DarkMatterTable = new(() =>
-	{
-		var table = new SKColor[256];
-		for (var gray = 0; gray < 256; gray++)
-		{
-			var upper = Array.FindIndex(DarkMatterSteps, s => s.Gray >= gray);
-			if (upper <= 0)
-			{
-				table[gray] = DarkMatterSteps[Math.Max(upper, 0)].Color;
-				continue;
-			}
-			var (fromGray, from) = DarkMatterSteps[upper - 1];
-			var (toGray, to) = DarkMatterSteps[upper];
-			table[gray] = Lerp(from, to, (gray - fromGray) / (double)(toGray - fromGray));
-		}
-		return table;
-	});
+	static readonly Lazy<SKColor[]> DarkMatterTable = new(() => BuildTable(DarkMatterSteps));
 
 	/// <summary>Recebe um PNG do Dark Matter e devolve-o com os cinzentos trocados pelo azul do BussTrack.</summary>
 	public static byte[] TintDarkMatter(byte[] png)
@@ -286,8 +271,25 @@ static class MapPalette
 
 	// ===== OpenStreetMap =====
 
-	/// <summary>Muitos píxeis repetem a mesma cor: guarda as contas já feitas.</summary>
-	static readonly ConcurrentDictionary<uint, SKColor> Cache = new();
+	/// <summary>
+	/// Escada de claridade do OpenStreetMap: o texto (escuro) fica claro, os edifícios (cinzento,
+	/// ~210), o terreno (bege, ~239) e as ruas (branco, 255) passam para os tons escuros do BussTrack.
+	/// É contínua de propósito: os píxeis da borda de uma rua (meio branco, meio bege) ficam com a cor
+	/// a meio caminho. Antes cada píxel caía numa classe ou noutra e as bordas ficavam aos degraus,
+	/// com um contorno escuro aos pontinhos.
+	/// </summary>
+	static readonly (byte Gray, SKColor Color)[] OpenStreetMapSteps =
+	[
+		(0, TextLight),     // texto preto
+		(150, TextDark),    // linhas finas e texto fraco
+		(195, Building),    // contornos das ruas
+		(214, Building),    // edifícios
+		(228, Land),        // zonas residenciais
+		(244, Land),        // terreno
+		(255, MinorRoad),   // ruas (branco)
+	];
+
+	static readonly Lazy<SKColor[]> OpenStreetMapTable = new(() => BuildTable(OpenStreetMapSteps));
 
 	/// <summary>
 	/// Recebe um PNG do OpenStreetMap (256x256) e devolve-o pintado com as cores do BussTrack e
@@ -301,18 +303,18 @@ static class MapPalette
 			return png;
 
 		using var bitmap = decoded.Copy(SKColorType.Rgba8888);
+		var table = OpenStreetMapTable.Value;
 		var pixels = bitmap.Pixels;
 		for (var i = 0; i < pixels.Length; i++)
 		{
 			var original = pixels[i];
 			if (original.Alpha == 0)
 				continue;
-			pixels[i] = Cache.GetOrAdd((uint)original, _ => Map(original));
+			pixels[i] = Map(original, table).WithAlpha(original.Alpha);
 		}
 		bitmap.Pixels = pixels;
 
-		// Pinta primeiro (cores exatas do OSM) e só depois amplia: assim a suavização mistura
-		// as cores já certas e não confunde a classificação abaixo.
+		// Pinta primeiro e só depois amplia: a suavização mistura as cores já certas.
 		using var larger = bitmap.Resize(
 			new SKImageInfo(bitmap.Width * 2, bitmap.Height * 2, SKColorType.Rgba8888, SKAlphaType.Premul),
 			new SKSamplingOptions(SKCubicResampler.Mitchell));
@@ -320,32 +322,57 @@ static class MapPalette
 		return data.ToArray();
 	}
 
-	/// <summary>Decide o que é cada píxel (texto, água, verde, estrada, terreno) pela cor que tem no OSM.</summary>
-	static SKColor Map(SKColor c)
+	/// <summary>
+	/// A cor nova de um píxel do OSM: parte da escada de claridade e puxa para a água, o verde ou as
+	/// estradas principais conforme o tom do píxel. Tudo aos poucos (sem cortes), para as bordas
+	/// continuarem suaves.
+	/// </summary>
+	static SKColor Map(SKColor c, SKColor[] table)
 	{
 		int r = c.Red, g = c.Green, b = c.Blue;
-		var lightness = 0.299 * r + 0.587 * g + 0.114 * b;
+		var lightness = (int)(0.299 * r + 0.587 * g + 0.114 * b);
+		var color = table[Math.Clamp(lightness, 0, 255)];
 
-		// Texto e linhas escuras -> claros (quanto mais escuro era, mais claro fica).
-		if (lightness < 150)
-			return Lerp(TextLight, TextDark, lightness / 150);
-
-		// Água (o azul claro do OSM, #AAD3DF).
-		if (b - r > 25 && g - r > 15)
-			return Lerp(WaterText, Water, (lightness - 150) / 50);
-
-		// Verde (parques, matas, relvados).
-		if (g - r > 12 && g - b > 8)
-			return Green;
+		// O texto e as linhas escuras ficam como estão (claros), mesmo que sejam coloridos.
+		var notText = Math.Clamp((lightness - 140) / 25.0, 0, 1);
+		if (notText == 0)
+			return color;
 
 		// Estradas principais (amarelo, laranja e rosa do OSM).
-		if (r - b > 35)
-			return MajorRoad;
+		var major = Math.Clamp((r - b - 30) / 25.0, 0, 1) * notText;
+		if (major > 0)
+			color = Lerp(color, MajorRoad, major);
 
-		// Ruas (branco), edifícios (cinzento) e terreno (bege claro).
-		if (lightness >= 248)
-			return MinorRoad;
-		return lightness < 222 ? Building : Land;
+		// Verde (parques, matas, relvados).
+		var green = Math.Clamp(Math.Min(g - r - 6, g - b - 4) / 16.0, 0, 1) * notText;
+		if (green > 0)
+			color = Lerp(color, Green, green);
+
+		// Água (o azul claro do OSM, #AAD3DF); os nomes dos rios são um azul mais escuro.
+		var water = Math.Clamp(Math.Min(b - r - 12, g - r - 8) / 20.0, 0, 1) * notText;
+		if (water > 0)
+			color = Lerp(color, Lerp(WaterText, Water, (lightness - 150) / 50.0), water);
+
+		return color;
+	}
+
+	/// <summary>Tabela já feita a partir de uma escada: para cada claridade (0 a 255), a cor final.</summary>
+	static SKColor[] BuildTable((byte Gray, SKColor Color)[] steps)
+	{
+		var table = new SKColor[256];
+		for (var gray = 0; gray < 256; gray++)
+		{
+			var upper = Array.FindIndex(steps, s => s.Gray >= gray);
+			if (upper <= 0)
+			{
+				table[gray] = upper < 0 ? steps[^1].Color : steps[0].Color;
+				continue;
+			}
+			var (fromGray, from) = steps[upper - 1];
+			var (toGray, to) = steps[upper];
+			table[gray] = Lerp(from, to, (gray - fromGray) / (double)(toGray - fromGray));
+		}
+		return table;
 	}
 
 	static SKColor Lerp(SKColor from, SKColor to, double t)

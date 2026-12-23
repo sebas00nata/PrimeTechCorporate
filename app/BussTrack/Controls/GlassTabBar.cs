@@ -47,8 +47,12 @@ public class GlassTabBar : ContentView
 	public const double ReservedHeight = 100;
 
 	const double BarHeight = 68;
+	const double TitleFontSize = 11;
+	const double IndicatorSideMargin = 1;  // o destaque ocupa quase a coluna toda
+	const double TitleSidePadding = 6;     // espaço mínimo entre o nome e a borda do destaque
 	const double FadeHeight = 128;   // altura do degradê que esbate o conteúdo por trás da barra
-	const uint SlideMs = 240;
+	/// <summary>Duração do deslize do destaque; a troca de página num toque usa a mesma.</summary>
+	public const uint SlideMs = 240;
 
 	/// <summary>Tocou-se num separador que não é o atual (o argumento é a rota, ex.: "mapa").</summary>
 	public event EventHandler<string>? TabTapped;
@@ -75,7 +79,7 @@ public class GlassTabBar : ContentView
 			Stroke = accent.WithAlpha(0.45f),
 			BackgroundColor = accent.WithAlpha(0.18f),
 			StrokeShape = new RoundRectangle { CornerRadius = 22 },
-			Margin = new Thickness(2, 8), // estreito dos lados: "Autocarros" é o nome mais comprido e tem de caber dentro
+			Margin = new Thickness(IndicatorSideMargin, 8),
 			HorizontalOptions = LayoutOptions.Fill,
 			InputTransparent = true,
 		};
@@ -90,22 +94,25 @@ public class GlassTabBar : ContentView
 			// Ícone branco e ícone azul sobrepostos: o escolhido mostra o azul (só muda a opacidade, como o texto).
 			var image = new Image { Source = $"{icon}.png", WidthRequest = 24, HeightRequest = 24, HorizontalOptions = LayoutOptions.Center };
 			var selectedImage = new Image { Source = $"{icon}_on.png", WidthRequest = 24, HeightRequest = 24, HorizontalOptions = LayoutOptions.Center, Opacity = 0 };
-			// Dois textos sobrepostos, um normal e um em negrito: o escolhido mostra o negrito.
-			// Trocar só a opacidade não muda o tamanho de nada; pôr o texto em negrito mudava a largura
+			// Dois textos sobrepostos, um normal e um em seminegrito: o escolhido mostra o seminegrito.
+			// Trocar só a opacidade não muda o tamanho de nada; mudar a letra do texto mudava a largura
 			// dele e obrigava o Android a medir os 5 separadores em cada troca.
 			var label = new Label
 			{
 				Text = title,
-				FontSize = 12,
-				FontFamily = "OpenSansSemibold",
+				FontSize = TitleFontSize,
+				FontFamily = "OpenSansRegular",
+				LineBreakMode = LineBreakMode.NoWrap,
 				HorizontalOptions = LayoutOptions.Center,
 			};
 			var boldLabel = new Label
 			{
 				Text = title,
-				FontSize = 12,
+				FontSize = TitleFontSize,
+				// Seminegrito verdadeiro: a app não tem letra negrita, e o negrito que o Android inventa
+				// desenha as letras mais largas do que a medida (o "s" de "Autocarros" saía do destaque).
 				FontFamily = "OpenSansSemibold",
-				FontAttributes = FontAttributes.Bold,
+				LineBreakMode = LineBreakMode.NoWrap,
 				HorizontalOptions = LayoutOptions.Center,
 				Opacity = 0,
 			};
@@ -145,8 +152,11 @@ public class GlassTabBar : ContentView
 			Background = new LinearGradientBrush(
 				[
 					new GradientStop(page.WithAlpha(0f), 0f),
-					new GradientStop(page.WithAlpha(0.82f), 0.5f),
-					new GradientStop(page.WithAlpha(0.96f), 1f),
+					new GradientStop(page.WithAlpha(0.85f), 0.4f),
+					// Da altura da cápsula para baixo é opaco: entre a cápsula e o fundo do ecrã
+					// não se pode ver o texto que passa por trás.
+					new GradientStop(page.WithAlpha(1f), 0.62f),
+					new GradientStop(page.WithAlpha(1f), 1f),
 				],
 				new Point(0, 0), new Point(0, 1)),
 		};
@@ -157,7 +167,7 @@ public class GlassTabBar : ContentView
 		{
 			HeightRequest = BarHeight,
 			VerticalOptions = LayoutOptions.End,
-			Margin = new Thickness(16, 0, 16, 16),
+			Margin = new Thickness(12, 0, 12, 16),
 			StrokeShape = new RoundRectangle { CornerRadius = BarHeight / 2 },
 			StrokeThickness = 1.2,
 			// Borda que "apanha a luz" em cima e desaparece em baixo.
@@ -179,8 +189,32 @@ public class GlassTabBar : ContentView
 		Content = new Grid { Children = { fade, capsule } };
 
 		// O destaque só se pode posicionar depois de se saber a largura dos separadores.
-		_items.SizeChanged += (_, _) => PlaceIndicator(SelectedIndex);
+		_items.SizeChanged += (_, _) =>
+		{
+			PlaceIndicator(SelectedIndex);
+			FitTitles();
+		};
 		UpdateSelection();
+	}
+
+	/// <summary>
+	/// Encolhe o nome que não cabe dentro do destaque (num ecrã estreito, "Autocarros" passava das
+	/// bordas). Usa <see cref="VisualElement.Scale"/>, que só muda o desenho: nada volta a ser medido
+	/// quando se troca de separador. Corre só quando a largura da barra muda.
+	/// </summary>
+	void FitTitles()
+	{
+		if (_items.Width <= 0)
+			return;
+		var room = _items.Width / Tabs.Length - 2 * (IndicatorSideMargin + TitleSidePadding);
+		foreach (var (_, _, title, boldTitle, _) in _views)
+		{
+			// Mede-se o seminegrito, que é o mais largo dos dois.
+			var width = boldTitle.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
+			var scale = width > room && room > 0 ? room / width : 1;
+			title.Scale = scale;
+			boldTitle.Scale = scale;
+		}
 	}
 
 	int SelectedIndex => IndexOf(Selected);
