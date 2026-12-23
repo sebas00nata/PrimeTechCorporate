@@ -92,6 +92,7 @@ public class IconToggle : ContentView
 		var tap = new TapGestureRecognizer();
 		tap.Tapped += (_, _) => Tapped?.Invoke(this, EventArgs.Empty);
 		GestureRecognizers.Add(tap);
+		PressFeedback.SetIsEnabled(this, true);
 
 		Paint();
 	}

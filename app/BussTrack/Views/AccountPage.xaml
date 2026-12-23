@@ -4,6 +4,7 @@
     A lógica está no AccountService; esta página só mostra e recolhe o que se escreve.
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:views="clr-namespace:BussTrack.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="BussTrack.Views.AccountPage"
              Background="{StaticResource BtPageBackground}"
@@ -47,18 +48,20 @@
             <!-- Só no "Criar conta" -->
             <VerticalStackLayout x:Name="NameField" Spacing="6">
                 <Label Text="Nome" Style="{StaticResource BtSectionLabel}" Margin="0" />
-                <Border Style="{StaticResource BtSearchBox}">
+                <Border Style="{StaticResource BtField}">
                     <Entry x:Name="NameEntry" Placeholder="O teu nome" PlaceholderColor="{StaticResource BtTextSoft}"
-                           TextColor="{StaticResource BtTextPrimary}" BackgroundColor="Transparent" FontSize="16"
+                           TextColor="{StaticResource BtTextPrimary}" BackgroundColor="Transparent" FontSize="17"
+                           Focused="OnFieldFocused" Unfocused="OnFieldUnfocused"
                            Keyboard="Text" ReturnType="Next" SemanticProperties.Description="Nome" />
                 </Border>
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
                 <Label Text="Email" Style="{StaticResource BtSectionLabel}" Margin="0" />
-                <Border Style="{StaticResource BtSearchBox}">
+                <Border Style="{StaticResource BtField}">
                     <Entry x:Name="EmailEntry" Placeholder="nome@email.com" PlaceholderColor="{StaticResource BtTextSoft}"
-                           TextColor="{StaticResource BtTextPrimary}" BackgroundColor="Transparent" FontSize="16"
+                           TextColor="{StaticResource BtTextPrimary}" BackgroundColor="Transparent" FontSize="17"
+                           Focused="OnFieldFocused" Unfocused="OnFieldUnfocused"
                            Keyboard="Email" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
                            ReturnType="Next" SemanticProperties.Description="Email" />
                 </Border>
@@ -66,10 +69,22 @@
 
             <VerticalStackLayout Spacing="6">
                 <Label Text="Palavra-passe" Style="{StaticResource BtSectionLabel}" Margin="0" />
-                <Border Style="{StaticResource BtSearchBox}">
-                    <Entry x:Name="PasswordEntry" IsPassword="True" PlaceholderColor="{StaticResource BtTextSoft}"
-                           TextColor="{StaticResource BtTextPrimary}" BackgroundColor="Transparent" FontSize="16"
+                <Border Style="{StaticResource BtField}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Entry x:Name="PasswordEntry" IsPassword="True" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" PlaceholderColor="{StaticResource BtTextSoft}"
+                           TextColor="{StaticResource BtTextPrimary}" BackgroundColor="Transparent" FontSize="17"
+                           Focused="OnFieldFocused" Unfocused="OnFieldUnfocused"
                            ReturnType="Done" Completed="OnSubmitTapped" SemanticProperties.Description="Palavra-passe" />
+                    <Border x:Name="ShowPasswordButton" Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent"
+                            MinimumHeightRequest="48" MinimumWidthRequest="48" Padding="10,0" Margin="0,0,-10,0"
+                            views:PressFeedback.IsEnabled="True" SemanticProperties.Description="Mostrar a palavra-passe">
+                        <Label x:Name="ShowPasswordText" Text="Mostrar" FontSize="14" FontFamily="OpenSansSemibold" FontAttributes="Bold"
+                               TextColor="{StaticResource BtAccent}" VerticalOptions="Center" />
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnShowPasswordTapped" />
+                        </Border.GestureRecognizers>
+                    </Border>
+                  </Grid>
                 </Border>
                 <Label x:Name="PasswordHelp" Text="Pelo menos 8 caracteres." Style="{StaticResource BtCardSubtitle}" />
             </VerticalStackLayout>
@@ -104,12 +119,10 @@
             <Label x:Name="StatusLabel" Style="{StaticResource BtBody}" TextColor="{StaticResource BtDanger}"
                    LineBreakMode="WordWrap" IsVisible="False" SemanticProperties.Description="Erro" />
 
-            <Border x:Name="SubmitButton" StrokeThickness="0" StrokeShape="RoundRectangle 14"
-                    BackgroundColor="{StaticResource BtAccent}" MinimumHeightRequest="52" Padding="16,14" Margin="0,6,0,0"
+            <Border x:Name="SubmitButton" Style="{StaticResource BtPrimaryButton}" Margin="0,6,0,0"
                     SemanticProperties.Description="Entrar">
                 <Grid>
-                    <Label x:Name="SubmitText" Text="Entrar" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="16"
-                           TextColor="{StaticResource BtOnAccent}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Label x:Name="SubmitText" Text="Entrar" Style="{StaticResource BtPrimaryButtonText}" />
                     <ActivityIndicator x:Name="Busy" IsRunning="False" IsVisible="False" Color="{StaticResource BtOnAccent}"
                                        HeightRequest="22" WidthRequest="22" HorizontalOptions="End" VerticalOptions="Center" />
                 </Grid>

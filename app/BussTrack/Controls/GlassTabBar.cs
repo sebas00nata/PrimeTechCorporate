@@ -76,8 +76,8 @@ public class GlassTabBar : ContentView
 		_indicator = new Border
 		{
 			StrokeThickness = 1,
-			Stroke = accent.WithAlpha(0.45f),
-			BackgroundColor = accent.WithAlpha(0.18f),
+			Stroke = accent.WithAlpha(0.8f),
+			BackgroundColor = accent.WithAlpha(0.24f),
 			StrokeShape = new RoundRectangle { CornerRadius = 22 },
 			Margin = new Thickness(IndicatorSideMargin, 8),
 			HorizontalOptions = LayoutOptions.Fill,
@@ -170,16 +170,16 @@ public class GlassTabBar : ContentView
 			Margin = new Thickness(12, 0, 12, 16),
 			StrokeShape = new RoundRectangle { CornerRadius = BarHeight / 2 },
 			StrokeThickness = 1.2,
-			// Borda que "apanha a luz" em cima e desaparece em baixo.
+			// Borda que "apanha a luz" em cima e fica mais fraca em baixo.
 			Stroke = new LinearGradientBrush(
-				[new GradientStop(Colors.White.WithAlpha(0.38f), 0f), new GradientStop(Colors.White.WithAlpha(0.06f), 1f)],
+				[new GradientStop(Colors.White.WithAlpha(0.45f), 0f), new GradientStop(Colors.White.WithAlpha(0.16f), 1f)],
 				new Point(0, 0), new Point(0, 1)),
 			// Vidro escuro: um pouco mais claro em cima, como um reflexo.
 			Background = new LinearGradientBrush(
 				[
-					new GradientStop(Color.FromArgb("#FF24425E"), 0f),
-					new GradientStop(Color.FromArgb("#FF132A3C"), 0.45f),
-					new GradientStop(Color.FromArgb("#FF0D1F2E"), 1f),
+					new GradientStop(Color.FromArgb("#FF1D4568"), 0f),
+					new GradientStop(Color.FromArgb("#FF0F2A42"), 0.45f),
+					new GradientStop(Color.FromArgb("#FF081A2B"), 1f),
 				],
 				new Point(0, 0), new Point(0, 1)),
 			Padding = new Thickness(6, 0),
@@ -258,7 +258,7 @@ public class GlassTabBar : ContentView
 			_views[i].Title.Opacity = selected ? 0 : 1;
 			_views[i].BoldTitle.TextColor = accent;
 			_views[i].BoldTitle.Opacity = selected ? 1 : 0;
-			_views[i].Icon.Opacity = selected ? 0 : 0.7;
+			_views[i].Icon.Opacity = selected ? 0 : 0.85;
 			_views[i].SelectedIcon.Opacity = selected ? 1 : 0;
 			SemanticProperties.SetHint(_views[i].Item, selected ? "Selecionado" : "");
 		}

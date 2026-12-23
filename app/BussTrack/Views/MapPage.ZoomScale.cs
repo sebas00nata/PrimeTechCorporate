@@ -503,6 +503,7 @@ public partial class MapPage
 		readonly MauiColor _accent = Theme.Get<MauiColor>("BtAccent");
 		readonly MauiColor _onAccent = Theme.Get<MauiColor>("BtOnAccent");
 		readonly MauiColor _track = Theme.Get<MauiColor>("BtCardBorder");
+		readonly MauiColor _button = Theme.Get<MauiColor>("BtBgBottom"); // + e −: azul sobre quase preto
 		readonly MauiColor _light = Theme.Get<MauiColor>("BtTextLight");
 		readonly MauiColor _soft = Theme.Get<MauiColor>("BtTextSoft");
 
@@ -568,7 +569,7 @@ public partial class MapPage
 
 		void DrawGlyph(ICanvas canvas, float y, bool plus, bool enabled, bool pressed)
 		{
-			canvas.FillColor = pressed && enabled ? _accent.WithAlpha(0.3f) : _track;
+			canvas.FillColor = pressed && enabled ? _accent.WithAlpha(0.35f) : _button;
 			canvas.FillCircle(TrackX, y, GlyphRadius);
 			canvas.StrokeColor = enabled ? _accent : _soft.WithAlpha(0.4f);
 			canvas.StrokeSize = 2.5f;

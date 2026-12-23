@@ -18,6 +18,7 @@ public partial class App : Application
 
 		// O BussTrack usa sempre o tema escuro, seja qual for o tema do telemóvel.
 		UserAppTheme = AppTheme.Dark;
+		Views.Theme.ApplyDayTint();
 
 		// Prepara o mapa em segundo plano para o separador "Mapa" abrir mais depressa.
 		Services.MapWarmUp.Start();
@@ -31,6 +32,9 @@ public partial class App : Application
 		// Primeira abertura ou depois de sair da conta: começa nas boas-vindas, que trocam a página
 		// da janela para o AppShell quando a pessoa escolhe. Assim o Início não pisca por trás.
 		Page first = _welcome.ShouldShow ? _services.GetRequiredService<Views.WelcomePage>() : new AppShell();
-		return new Window(first);
+		var window = new Window(first);
+		// Ao voltar à app, o fundo acerta-se pela hora (o Início também o faz, minuto a minuto).
+		window.Resumed += (_, _) => Views.Theme.ApplyDayTint();
+		return window;
 	}
 }

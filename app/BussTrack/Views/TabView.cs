@@ -60,6 +60,38 @@ public abstract class TabView : ContentView
 		}
 	}
 
+	/// <summary>
+	/// As vistas que entram uma a seguir à outra na primeira visita (poucas: só as que cabem no ecrã).
+	/// Vazio = o separador não tem entrada (o Mapa) ou trata dela (o Início).
+	/// </summary>
+	protected virtual IEnumerable<VisualElement> EntranceViews => [];
+
+	bool _entered;
+
+	/// <summary>A entrada a correr (acabada se não houver nenhuma): esperar por ela antes de mexer nos cartões.</summary>
+	protected Task Entrance { get; private set; } = Task.CompletedTask;
+
+	/// <summary>
+	/// Faz a entrada, só na primeira visita. A <see cref="TabHostPage"/> chama isto com a vista ainda fora
+	/// do ecrã, para os cartões não piscarem, e a entrada corre enquanto a página desliza.
+	/// </summary>
+	internal void PlayEntrance()
+	{
+		if (_entered)
+			return;
+		_entered = true;
+		Entrance = Motion.Enter(this, EntranceViews);
+	}
+
+	/// <summary>O deslize voltou para trás: acaba a entrada (fora do ecrã nada corre) e guarda-a para a visita a sério.</summary>
+	internal void CancelEntrance()
+	{
+		if (Entrance.IsCompleted)
+			return;
+		Motion.FinishEntrance(this);
+		_entered = false;
+	}
+
 	/// <summary>O separador passou a ver-se (substitui o OnAppearing das páginas).</summary>
 	public virtual void OnTabAppearing() { }
 

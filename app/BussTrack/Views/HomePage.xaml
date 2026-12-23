@@ -52,9 +52,11 @@
                 <VerticalStackLayout x:Name="SuggestionsList" />
             </Border>
 
-            <!-- Destinos rápidos: as localidades com mais autocarros a partir de Samora Correia. -->
+            <!-- Destinos rápidos: as localidades com mais autocarros a partir de Samora Correia.
+                 A altura fica guardada desde o início, para o resto não descer quando aparecem. -->
             <ScrollView x:Name="QuickDestinationsScroller" Orientation="Horizontal"
-                        HorizontalScrollBarVisibility="Never" Margin="-20,12,-20,0">
+                        HorizontalScrollBarVisibility="Never" Margin="-20,12,-20,0"
+                        MinimumHeightRequest="48">
                 <HorizontalStackLayout x:Name="QuickDestinations" Spacing="8" Padding="20,0" />
             </ScrollView>
 

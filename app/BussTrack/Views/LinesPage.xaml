@@ -20,7 +20,7 @@
                    Style="{StaticResource BtGreeting}" Margin="0,2,0,18" />
 
             <!-- De onde → para onde, com o botão de trocar à direita -->
-            <Border Style="{StaticResource BtCard}" Padding="16,8">
+            <Border x:Name="RouteCard" Style="{StaticResource BtCard}" Padding="16,8">
                 <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14">
 
                     <!-- Bolinha oca (partida), traço e bolinha cheia (chegada), como nos mapas -->
@@ -92,7 +92,7 @@
                                    DateSelected="OnCalendarDateSelected" />
 
             <!-- Dias úteis / fim de semana: escolher um muda o dia para o próximo desse tipo. -->
-            <Border Style="{StaticResource BtSegmented}" Margin="0,10,0,0">
+            <Border x:Name="DaysRow" Style="{StaticResource BtSegmented}" Margin="0,10,0,0">
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                     <controls:IconToggle x:Name="WeekdaysButton" Icon="ic_briefcase" Text="Dias úteis"
                                          Tapped="OnWeekdaysTapped" />

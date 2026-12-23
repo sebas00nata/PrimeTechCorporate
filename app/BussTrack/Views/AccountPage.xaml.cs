@@ -44,8 +44,29 @@ public partial class AccountPage : ContentPage
 
 	static void Highlight(Border box, Label text, bool on)
 	{
+		box.BackgroundColor = Theme.Get<Color>(on ? "BtSurfaceFav" : "BtSurface");
 		box.Stroke = Theme.Get<Color>(on ? "BtAccent" : "BtCardBorder");
 		text.TextColor = Theme.Get<Color>(on ? "BtAccent" : "BtTextLight");
+	}
+
+	/// <summary>O campo onde se está a escrever fica com o contorno azul.</summary>
+	void OnFieldFocused(object? sender, FocusEventArgs e) => SetFieldStroke(sender, "BtAccent");
+	void OnFieldUnfocused(object? sender, FocusEventArgs e) => SetFieldStroke(sender, "BtTextSoft");
+
+	static void SetFieldStroke(object? entry, string color)
+	{
+		// O Border do campo: o pai do Entry, ou o avô (a palavra-passe divide o campo com o "Mostrar").
+		var parent = (entry as Element)?.Parent;
+		if ((parent as Border ?? parent?.Parent as Border) is { } field)
+			field.Stroke = Theme.Get<Color>(color);
+	}
+
+	void OnShowPasswordTapped(object? sender, TappedEventArgs e)
+	{
+		PasswordEntry.IsPassword = !PasswordEntry.IsPassword;
+		ShowPasswordText.Text = PasswordEntry.IsPassword ? "Mostrar" : "Esconder";
+		SemanticProperties.SetDescription(ShowPasswordButton, PasswordEntry.IsPassword ? "Mostrar a palavra-passe" : "Esconder a palavra-passe");
+		PasswordEntry.CursorPosition = PasswordEntry.Text?.Length ?? 0; // o Android punha o cursor no início
 	}
 
 	void OnSignInTabTapped(object? sender, TappedEventArgs e) => SetMode(false);

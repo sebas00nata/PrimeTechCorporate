@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Perfil: a zona da app, as linhas favoritas, acessibilidade e de onde vêm os dados.
-    Os números (linhas, paragens, favoritas, versão) são preenchidos no ProfilePage.xaml.cs.
+    Perfil: a conta, as linhas favoritas, acessibilidade e de onde vêm os dados.
+    Os números, a lista das favoritas e a versão são preenchidos no ProfilePage.xaml.cs.
 -->
 <views:TabView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -10,77 +10,87 @@
 
   <Grid>
     <ScrollView>
-        <VerticalStackLayout Padding="20,28,20,110">
+        <VerticalStackLayout x:Name="Sections" Padding="20,28,20,110">
             <Label Text="Perfil" Style="{StaticResource BtHeadline}" />
-            <Label Text="A tua zona, as tuas linhas e como a app funciona"
-                   Style="{StaticResource BtGreeting}" Margin="0,2,0,6" />
+            <Label Text="Samora Correia · linhas da Ribatejana"
+                   Style="{StaticResource BtGreeting}" Margin="0,2,0,14" />
 
-            <!-- Conta (a mesma do site) -->
-            <Label Text="A tua conta" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
-            <Border Style="{StaticResource BtCard}">
-                <VerticalStackLayout Spacing="2">
-                    <Label x:Name="AccountTitle" Text="Sem sessão iniciada" Style="{StaticResource BtCardTitle}" />
+            <!-- Quem é, o plano e os números. A conta é a mesma do site. -->
+            <Border Style="{StaticResource BtFavCard}" Padding="18" StrokeThickness="1.5">
+                <VerticalStackLayout Spacing="16">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <Border WidthRequest="64" HeightRequest="64" StrokeThickness="0" StrokeShape="RoundRectangle 32"
+                                BackgroundColor="{StaticResource BtAccent}" VerticalOptions="Start">
+                            <Grid>
+                                <!-- FontAutoScalingEnabled: a letra não pode crescer para fora do círculo. -->
+                                <Label x:Name="AccountInitial" FontSize="28" FontFamily="OpenSansSemibold" FontAttributes="Bold"
+                                       FontAutoScalingEnabled="False" TextColor="{StaticResource BtOnAccent}"
+                                       HorizontalOptions="Center" VerticalOptions="Center" IsVisible="False"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Image x:Name="AccountIcon" Source="ic_person_dark.png" WidthRequest="34" HeightRequest="34" />
+                            </Grid>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="6">
+                            <Label x:Name="AccountTitle" Text="Sem sessão iniciada" Style="{StaticResource BtCardTitle}"
+                                   FontSize="20" LineBreakMode="WordWrap" />
+                            <Border x:Name="PlanBadge" StrokeShape="RoundRectangle 10" StrokeThickness="1.5" Padding="10,3"
+                                    Stroke="{StaticResource BtTextSoft}" BackgroundColor="Transparent"
+                                    HorizontalOptions="Start" IsVisible="False">
+                                <Label x:Name="PlanText" FontSize="13" FontFamily="OpenSansSemibold" FontAttributes="Bold"
+                                       TextColor="{StaticResource BtTextLight}" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
                     <Label x:Name="AccountDetails" Style="{StaticResource BtBody}" LineBreakMode="WordWrap"
                            Text="Entra para guardar as tuas linhas favoritas na conta (a mesma do site)." />
-                    <Grid x:Name="SignedOutButtons" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0">
-                        <Border Style="{StaticResource BtToggle}" Stroke="{StaticResource BtAccent}"
-                                SemanticProperties.Description="Entrar">
-                            <Label Text="Entrar" Style="{StaticResource BtToggleText}" TextColor="{StaticResource BtAccent}" />
+
+                    <Grid x:Name="SignedOutButtons" ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border Style="{StaticResource BtPrimaryButton}" SemanticProperties.Description="Entrar">
+                            <Label Text="Entrar" Style="{StaticResource BtPrimaryButtonText}" />
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnSignInTapped" />
                             </Border.GestureRecognizers>
                         </Border>
-                        <Border Grid.Column="1" Style="{StaticResource BtToggle}"
+                        <Border Grid.Column="1" Style="{StaticResource BtToggle}" Stroke="{StaticResource BtAccent}"
+                                BackgroundColor="Transparent" StrokeShape="RoundRectangle 14" StrokeThickness="1.5"
                                 SemanticProperties.Description="Criar conta">
-                            <Label Text="Criar conta" Style="{StaticResource BtToggleText}" />
+                            <Label Text="Criar conta" Style="{StaticResource BtToggleText}" FontSize="16" TextColor="{StaticResource BtAccent}" />
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnSignUpTapped" />
                             </Border.GestureRecognizers>
                         </Border>
                     </Grid>
-                    <Grid x:Name="SignedInButtons" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,12,0,0" IsVisible="False">
-                        <Border Style="{StaticResource BtToggle}" SemanticProperties.Description="Terminar sessão">
-                            <Label Text="Sair" Style="{StaticResource BtToggleText}" />
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnSignOutTapped" />
-                            </Border.GestureRecognizers>
-                        </Border>
-                        <Border Grid.Column="1" Style="{StaticResource BtToggle}"
-                                SemanticProperties.Description="Apagar a conta">
-                            <Label Text="Apagar conta" Style="{StaticResource BtToggleText}" TextColor="{StaticResource BtDanger}" />
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnDeleteAccountTapped" />
-                            </Border.GestureRecognizers>
-                        </Border>
+
+                    <Border HeightRequest="1" StrokeThickness="0" BackgroundColor="{StaticResource BtFavBorder}" />
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <VerticalStackLayout x:Name="FavoritesStat">
+                            <Label x:Name="FavoritesCount" Text="0" Style="{StaticResource BtMinutes}" HorizontalOptions="Center" />
+                            <Label Text="favoritas" Style="{StaticResource BtCardSubtitle}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout x:Name="LinesStat" Grid.Column="1">
+                            <Label x:Name="LinesCount" Text="–" Style="{StaticResource BtMinutes}" HorizontalOptions="Center" />
+                            <Label Text="linhas" Style="{StaticResource BtCardSubtitle}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout x:Name="StopsStat" Grid.Column="2">
+                            <Label x:Name="StopsCount" Text="–" Style="{StaticResource BtMinutes}" HorizontalOptions="Center" />
+                            <Label Text="paragens" Style="{StaticResource BtCardSubtitle}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
                     </Grid>
                 </VerticalStackLayout>
-            </Border>
-
-            <!-- Zona -->
-            <Label Text="A tua zona" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
-            <Border Style="{StaticResource BtFavCard}">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                    <Border Style="{StaticResource BtLineBadge}" Padding="10">
-                        <Image Source="ic_bus_dark.png" WidthRequest="22" HeightRequest="22" />
-                    </Border>
-                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
-                        <Label Text="Samora Correia" Style="{StaticResource BtCardTitle}" />
-                        <Label x:Name="ZoneDetails" Text="Linhas da Ribatejana que passam cá"
-                               Style="{StaticResource BtCardSubtitle}" LineBreakMode="WordWrap" />
-                    </VerticalStackLayout>
-                </Grid>
             </Border>
 
             <!-- Favoritas -->
             <Label Text="As tuas linhas" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
             <Border Style="{StaticResource BtCard}">
-                <VerticalStackLayout Spacing="2">
-                    <Label x:Name="FavoritesTitle" Text="Sem linhas favoritas" Style="{StaticResource BtCardTitle}" />
-                    <Label x:Name="FavoritesDetails" Style="{StaticResource BtBody}" LineBreakMode="WordWrap"
-                           Text="No Mapa, abre o painel Linhas e toca na estrela de uma linha." />
-                    <Border Style="{StaticResource BtToggle}" HorizontalOptions="Start" Margin="0,12,0,0" Padding="18,10"
+                <VerticalStackLayout Spacing="4">
+                    <Label x:Name="FavoritesEmpty" Style="{StaticResource BtBody}" LineBreakMode="WordWrap"
+                           Text="Ainda não tens linhas favoritas. No Mapa, abre o painel Linhas e toca na estrela de uma linha." />
+                    <VerticalStackLayout x:Name="FavoritesList" />
+                    <Border Style="{StaticResource BtPrimaryButton}" Margin="0,10,0,2"
                             SemanticProperties.Description="Gerir linhas favoritas no Mapa">
-                        <Label Text="Gerir no Mapa" Style="{StaticResource BtToggleText}" TextColor="{StaticResource BtAccent}" />
+                        <Label Text="Gerir no Mapa" Style="{StaticResource BtPrimaryButtonText}" />
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnOpenMapTapped" />
                         </Border.GestureRecognizers>
@@ -149,6 +159,26 @@
                            Text="Projeto PAP: os autocarros da Ribatejana em Samora Correia, num só sítio." />
                 </VerticalStackLayout>
             </Border>
+
+            <!-- Sair e apagar: no fim e separados, para não se tocar sem querer. Só com sessão iniciada. -->
+            <VerticalStackLayout x:Name="AccountActions" IsVisible="False">
+                <Label Text="Conta" Style="{StaticResource BtSectionLabel}" SemanticProperties.HeadingLevel="Level2" />
+                <Border Style="{StaticResource BtToggle}" StrokeShape="RoundRectangle 14" MinimumHeightRequest="56"
+                        SemanticProperties.Description="Terminar sessão neste telemóvel">
+                    <Label Text="Terminar sessão" Style="{StaticResource BtToggleText}" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSignOutTapped" />
+                    </Border.GestureRecognizers>
+                </Border>
+                <Border Style="{StaticResource BtToggle}" StrokeShape="RoundRectangle 14" MinimumHeightRequest="56"
+                        BackgroundColor="Transparent" Stroke="{StaticResource BtDanger}" Margin="0,24,0,0"
+                        SemanticProperties.Description="Apagar a conta para sempre">
+                    <Label Text="Apagar conta" Style="{StaticResource BtToggleText}" TextColor="{StaticResource BtDanger}" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDeleteAccountTapped" />
+                    </Border.GestureRecognizers>
+                </Border>
+            </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 

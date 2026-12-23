@@ -40,7 +40,7 @@ sealed class BussTrackMapTiles : IHttpTileSource
 				name: "CARTO Dark Matter com as cores do BussTrack",
 				attribution: new BruTile.Attribution("© OpenStreetMap contributors © CARTO", "https://carto.com/attributions"),
 				configureHttpRequestMessage: request => request.Headers.UserAgent.ParseAdd(userAgent));
-			_cacheFolder = Path.Combine(FileSystem.CacheDirectory, "mapa-carto-v1");
+			_cacheFolder = Path.Combine(FileSystem.CacheDirectory, "mapa-carto-v2");
 			_paint = MapPalette.TintDarkMatter;
 		}
 		else
@@ -51,7 +51,7 @@ sealed class BussTrackMapTiles : IHttpTileSource
 				name: "OpenStreetMap com as cores do BussTrack",
 				attribution: new BruTile.Attribution("© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
 				configureHttpRequestMessage: request => request.Headers.UserAgent.ParseAdd(userAgent));
-			_cacheFolder = Path.Combine(FileSystem.CacheDirectory, "mapa-busstrack-v3");
+			_cacheFolder = Path.Combine(FileSystem.CacheDirectory, "mapa-busstrack-v4");
 			_paint = MapPalette.RecolorOpenStreetMap;
 		}
 		_ = OldCachesCleanup.Value; // arranca a limpeza (uma só vez), sem ficar à espera
@@ -156,8 +156,8 @@ sealed class BussTrackMapTiles : IHttpTileSource
 	{
 		// Sem chave da CARTO, os mapas dela que tenham ficado guardados também têm de ir embora (regras da CARTO).
 		string[] oldFolders = UseCarto
-			? ["mapa-busstrack-v1", "mapa-busstrack-v2"]
-			: ["mapa-busstrack-v1", "mapa-busstrack-v2", "mapa-carto-v1"];
+			? ["mapa-busstrack-v1", "mapa-busstrack-v2", "mapa-busstrack-v3", "mapa-carto-v1"]
+			: ["mapa-busstrack-v1", "mapa-busstrack-v2", "mapa-busstrack-v3", "mapa-carto-v1", "mapa-carto-v2"];
 		foreach (var old in oldFolders)
 		{
 			try
@@ -214,15 +214,15 @@ sealed class BussTrackMapTiles : IHttpTileSource
 /// </summary>
 static class MapPalette
 {
-	static readonly SKColor Land = new(0x10, 0x22, 0x34);       // terreno (o fundo)
-	static readonly SKColor Building = new(0x1B, 0x33, 0x4A);   // edifícios e contornos
-	static readonly SKColor MinorRoad = new(0x3A, 0x5C, 0x7A);  // ruas e estradas pequenas
-	static readonly SKColor MajorRoad = new(0x2E, 0x5A, 0x78);  // estradas nacionais (discreto, para não parecer uma rota)
-	static readonly SKColor Water = new(0x06, 0x2A, 0x4A);      // rio Tejo, Sorraia, mar
-	static readonly SKColor WaterText = new(0x6F, 0xB4, 0xE6);  // nomes dos rios
-	static readonly SKColor Green = new(0x11, 0x33, 0x34);      // parques, matas, campos
-	static readonly SKColor TextDark = new(0x8A, 0x9C, 0xB0);   // linhas finas e texto fraco
-	static readonly SKColor TextLight = new(0xE2, 0xE8, 0xF0);  // nomes das terras e das ruas
+	static readonly SKColor Land = new(0x0A, 0x1C, 0x2E);       // terreno (o fundo)
+	static readonly SKColor Building = new(0x1C, 0x3A, 0x56);   // edifícios e contornos
+	static readonly SKColor MinorRoad = new(0x4F, 0x75, 0x96);  // ruas e estradas pequenas
+	static readonly SKColor MajorRoad = new(0x3C, 0x78, 0xA0);  // estradas nacionais (discreto, para não parecer uma rota)
+	static readonly SKColor Water = new(0x0E, 0x5C, 0x96);      // rio Tejo, Sorraia, mar
+	static readonly SKColor WaterText = new(0xB8, 0xE2, 0xFF);  // nomes dos rios
+	static readonly SKColor Green = new(0x14, 0x55, 0x3A);      // parques, matas, campos
+	static readonly SKColor TextDark = new(0xA9, 0xBC, 0xCF);   // linhas finas e texto fraco
+	static readonly SKColor TextLight = new(0xF6, 0xFA, 0xFF);  // nomes das terras e das ruas
 
 	// ===== CARTO Dark Matter =====
 

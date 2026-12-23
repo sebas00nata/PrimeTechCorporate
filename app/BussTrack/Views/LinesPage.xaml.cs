@@ -78,6 +78,9 @@ public partial class LinesPage : TabView
 			ShowResults();
 	}
 
+	protected override IEnumerable<VisualElement> EntranceViews =>
+		[RouteCard, DateButton, DaysRow, PeriodRow, LineChipsScroller, .. ResultsList.Children.OfType<VisualElement>().Take(3)];
+
 	public override async void OnTabAppearing()
 	{
 		await EnsurePreparedAsync();
@@ -117,7 +120,9 @@ public partial class LinesPage : TabView
 			await Scroller.ScrollToAsync(0, 0, false);
 		}
 
-		RefreshCards();
+		await Entrance; // os cartões mudam de opacidade (os que já partiram): só depois de entrarem
+		if (IsShown)
+			RefreshCards();
 	}
 
 	public override void OnTabDisappearing() => _clock?.Stop();
@@ -557,6 +562,7 @@ public partial class LinesPage : TabView
 
 			var tap = new TapGestureRecognizer();
 			tap.Tapped += (_, _) => onTapped(this);
+			PressFeedback.SetIsEnabled(this, true);
 			GestureRecognizers.Add(tap);
 		}
 

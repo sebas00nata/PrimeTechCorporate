@@ -10,6 +10,16 @@ namespace BussTrack.Views;
 /// </summary>
 public partial class WelcomePage : ContentPage
 {
+	/// <summary>A altura a partir da qual a linha cabe entre os textos e os botões. A letra grande do telemóvel pede mais.</summary>
+	static double MinHeightForRoad => 640 + 400 * Math.Max(0, FontScale - 1);
+
+	static double FontScale =>
+#if ANDROID
+		Android.App.Application.Context.Resources?.Configuration?.FontScale ?? 1;
+#else
+		1;
+#endif
+
 	readonly AccountService _account;
 	readonly WelcomeGate _gate;
 	bool _done;
@@ -22,6 +32,8 @@ public partial class WelcomePage : ContentPage
 		_account = account;
 		_gate = gate;
 		InitializeComponent();
+		// Em ecrãs baixos, ou com letra grande, o espaço é para os textos e os botões.
+		SizeChanged += (_, _) => Road.IsVisible = Height >= MinHeightForRoad;
 	}
 
 	protected override void OnAppearing()
@@ -114,6 +126,7 @@ public partial class WelcomePage : ContentPage
 	{
 		if (Motion.IsReduced)
 			return;
+		Road.Play();
 		Root.Opacity = 0;
 		Root.TranslationY = 12;
 		await Task.WhenAll(

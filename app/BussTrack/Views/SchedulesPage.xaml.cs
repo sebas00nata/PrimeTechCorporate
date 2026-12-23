@@ -29,6 +29,9 @@ public partial class SchedulesPage : TabView
 		ShowSelection();
 	}
 
+	protected override IEnumerable<VisualElement> EntranceViews =>
+		[DaysRow, PeriodRow, LinesBar, LineNameLabel, .. BusList.Children.OfType<VisualElement>().Take(5)];
+
 	public override async void OnTabAppearing()
 	{
 		await EnsurePreparedAsync();
@@ -257,6 +260,7 @@ public partial class SchedulesPage : TabView
 
 			var tap = new TapGestureRecognizer();
 			tap.Tapped += (_, _) => onTapped(this);
+			PressFeedback.SetIsEnabled(this, true);
 			GestureRecognizers.Add(tap);
 		}
 

@@ -53,15 +53,15 @@ public partial class MapPage : TabView
 	const string StopIconSvg = """
 		svg-content://<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
 		  <rect x="4" y="6.5" width="32" height="32" rx="11" fill="#000000" opacity="0.35"/>
-		  <rect x="4" y="4" width="32" height="32" rx="11" fill="#38BDF8" stroke="#0B1B2A" stroke-width="2.5"/>
+		  <rect x="4" y="4" width="32" height="32" rx="11" fill="#1FC8FF" stroke="#04111C" stroke-width="2.5"/>
 		  <rect x="7" y="6.5" width="26" height="10" rx="5" fill="#FFFFFF" opacity="0.18"/>
-		  <g fill="none" stroke="#0B1B2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+		  <g fill="none" stroke="#04111C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
 		    <rect x="12" y="10" width="16" height="15" rx="3"/>
 		    <path d="M12 18h16"/>
 		    <path d="M14.5 25v3"/><path d="M25.5 25v3"/>
 		  </g>
-		  <circle cx="16" cy="21.5" r="1.2" fill="#0B1B2A"/>
-		  <circle cx="24" cy="21.5" r="1.2" fill="#0B1B2A"/>
+		  <circle cx="16" cy="21.5" r="1.2" fill="#04111C"/>
+		  <circle cx="24" cy="21.5" r="1.2" fill="#04111C"/>
 		</svg>
 		""";
 	const double StopIconScale = 0.85;
@@ -101,7 +101,7 @@ public partial class MapPage : TabView
 		var map = new Mapsui.Map
 		{
 			// Cor que aparece enquanto o fundo do mapa ainda está a carregar (igual ao terreno).
-			BackColor = MapColor.FromString("#102234"),
+			BackColor = MapColor.FromString("#0A1C2E"),
 		};
 		// Fundo do OpenStreetMap pintado com as cores do BussTrack (ver BussTrackMapTiles.cs).
 		map.Layers.Add(new TileLayer(_tiles) { Name = "Mapa BussTrack" });
@@ -133,6 +133,68 @@ public partial class MapPage : TabView
 	{
 		_ = EnsurePreparedAsync();
 		StartPulse(); // se havia uma paragem escolhida, volta a pulsar
+		if (_routes.Count > 0 && _shownFavoritesVersion != FavoriteLines.Version)
+		{
+			RebuildRouteChips(); // mudaram no Perfil (ou vieram da conta)
+			RefreshLinesPanel();
+		}
+		UpdateNextBus();
+		_clock ??= CreateClock();
+		_clock.Start();
+	}
+
+	IDispatcherTimer? _clock; // acerta o "em 12 min" do cartão de cima (só com o Mapa à vista)
+
+	IDispatcherTimer CreateClock()
+	{
+		var clock = Dispatcher.CreateTimer();
+		clock.Interval = TimeSpan.FromSeconds(20);
+		clock.Tick += (_, _) => UpdateNextBus();
+		return clock;
+	}
+
+	/// <summary>
+	/// O cartão de cima: o próximo autocarro a sair de Samora Correia (como no Início) ou, com uma linha
+	/// escolhida, a próxima passagem dela, também quando acaba cá.
+	/// Pôr num Label o texto que já lá está não faz nada, por isso só mexe no ecrã quando muda o minuto.
+	/// </summary>
+	void UpdateNextBus()
+	{
+		if (_timetables.Count == 0)
+			return; // os dados ainda não chegaram
+
+		var now = DateTime.Now;
+		var trips = _timetables
+			.Where(line => _selectedRoute is null || line.Number == _selectedRoute.Number)
+			.SelectMany(line => line.Trips)
+			.ToList();
+		var town = TownDepartures.TownOf(trips, TripRequest.HomeTown);
+		var today = _selectedRoute is null
+			? TownDepartures.On(trips, now.Date, town)
+			: TownDepartures.PassingBy(trips, now.Date, town);
+		var next = today.FirstOrDefault(d => d.Time >= now.TimeOfDay);
+
+		var number = _selectedRoute?.Number ?? next?.Trip.LineNumber;
+		var route = _routes.FirstOrDefault(r => r.Number == number);
+		NextBusNumber.Text = number;
+		NextBusNumber.IsVisible = number is not null;
+		NextBusIcon.IsVisible = number is null;
+		NextBusBadge.BackgroundColor = route is null ? AccentColor : MauiColor.FromArgb(route.Color);
+
+		NextBusPlace.Text = next is null ? town : $"Próximo em {town}";
+		NextBusTitle.Text = _selectedRoute?.Name ?? (next is null ? "Linhas da Ribatejana" : $"Para {next.Destination}");
+		NextBusDetail.Text =
+			next is null ? (_selectedRoute is null ? "Já não há partidas hoje" : today.Count == 0 ? "Hoje não passa" : "Hoje já não passa mais")
+			: $"{next.Stop.TimeText} · {TownDepartures.WaitText(next.Time - now.TimeOfDay)}"
+				+ (_selectedRoute is null ? "" : (next.Destination == town ? " · termina aqui" : $" · para {next.Destination}"));
+		NextBusDetail.TextColor = Theme.Get<MauiColor>(
+			next is null ? "BtTextSoft"
+			: (next.Time - now.TimeOfDay).TotalMinutes <= 10 ? "BtSuccess"
+			: "BtTextPrimary");
+
+		// O TalkBack lê o cartão de uma vez, em vez de um número solto e três textos.
+		SemanticProperties.SetDescription(NextBusCard,
+			(number is null ? "" : $"Linha {number}. ") + $"{NextBusPlace.Text}: {NextBusTitle.Text}, {NextBusDetail.Text}");
 	}
 
 	/// <summary>Uma só vez, de preferência antes de o separador se ver (ver TabHostPage).</summary>
@@ -267,9 +329,7 @@ public partial class MapPage : TabView
 		_stopsLayer.Enabled = _selectedRoute is null;
 		FadeVeil(show: _selectedRoute is not null);
 
-		StopsCountLabel.Text = _selectedRoute is null
-			? $"Samora Correia · {_samoraStops.Count} paragens · {_routes.Count} rotas"
-			: $"Rota {_selectedRoute.Number} · {_selectedRoute.Name} · {_selectedRoute.Stops.Count} paragens";
+		UpdateNextBus();
 
 		// Botões das rotas (as favoritas primeiro) e o painel das linhas (ver MapPage.LinesPanel.cs).
 		RebuildRouteChips();
@@ -462,38 +522,39 @@ public partial class MapPage : TabView
 		{
 			Text = route.Number,
 			Style = Theme.Get<Microsoft.Maui.Controls.Style>("BtToggleText"),
-			TextColor = Theme.Get<Microsoft.Maui.Graphics.Color>(selected ? "BtOnAccent" : "BtTextLight"),
+			FontSize = 16,
+			TextColor = Theme.Get<Microsoft.Maui.Graphics.Color>("BtOnAccent"),
 		};
-		// Bolinha com a cor da rota. É um Border e não um BoxView: com a placa gráfica do
-		// emulador ligada, o BoxView aparecia como um quadrado cinzento.
-		var dot = new Border
-		{
-			WidthRequest = 10,
-			HeightRequest = 10,
-			StrokeThickness = 0,
-			StrokeShape = new Microsoft.Maui.Controls.Shapes.Ellipse(),
-			BackgroundColor = selected ? Theme.Get<Microsoft.Maui.Graphics.Color>("BtOnAccent") : routeColor,
-			VerticalOptions = LayoutOptions.Center,
-		};
+		var content = new HorizontalStackLayout { Spacing = 6, Children = { label } };
+		// A escolhida leva um "×": tocar outra vez tira-a do mapa.
+		if (selected)
+			content.Children.Add(new Microsoft.Maui.Controls.Image { Source = "ic_close_dark.png", WidthRequest = 14, HeightRequest = 14, VerticalOptions = LayoutOptions.Center });
 
 		var chip = new Border
 		{
 			Style = Theme.Get<Microsoft.Maui.Controls.Style>("BtToggle"),
 			Padding = new Thickness(14, 8),
-			BackgroundColor = selected ? routeColor : Theme.Get<Microsoft.Maui.Graphics.Color>("BtSurface"),
-			Stroke = selected ? routeColor : Theme.Get<Microsoft.Maui.Graphics.Color>("BtCardBorder"),
-			Content = new HorizontalStackLayout { Spacing = 8, Children = { dot, label } },
+			// Todas na cor da linha; a escolhida tem o contorno branco, como a linha dela no mapa.
+			BackgroundColor = routeColor,
+			Stroke = selected ? Microsoft.Maui.Graphics.Colors.White : routeColor,
+			StrokeThickness = 3,
+			Content = content,
 		};
+		SemanticProperties.SetDescription(chip, selected
+			? $"Linha {route.Number}, no mapa. Tocar para a tirar"
+			: $"Ver a linha {route.Number} no mapa");
 
 		var tap = new TapGestureRecognizer();
 		tap.Tapped += (_, _) => SelectRoute(route);
+		PressFeedback.SetIsEnabled(chip, false); // o Mapa fica sem animações novas, para não perder fluidez
 		chip.GestureRecognizers.Add(tap);
 		return chip;
 	}
 
 	/// <summary>
 	/// A linha da rota pelas estradas: um contorno escuro por baixo e a cor da rota por cima.
-	/// A rota escolhida fica bem mais grossa e com um "brilho" à volta; as outras quase desaparecem.
+	/// A rota escolhida fica bem mais grossa, com o contorno branco e um "brilho" à volta; as outras
+	/// quase desaparecem. (Cada traço custa tempo a desenhar: não juntar mais.)
 	/// </summary>
 	static IEnumerable<IFeature> CreateRouteLine(BusRoute route, bool selected, bool dimmed)
 	{
@@ -514,12 +575,12 @@ public partial class MapPage : TabView
 		}
 		feature.Styles.Add(new VectorStyle
 		{
-			Line = RoundPen(MapColor.FromString("#0B1B2A"), selected ? 14 : 7),
-			Opacity = dimmed ? 0.1f : 0.85f,
+			Line = RoundPen(selected ? MapColor.White : MapColor.FromString("#04111C"), selected ? 14 : 8),
+			Opacity = selected ? 1f : dimmed ? 0.1f : 0.9f,
 		});
 		feature.Styles.Add(new VectorStyle
 		{
-			Line = RoundPen(color, selected ? 9 : 4),
+			Line = RoundPen(color, selected ? 9 : 5),
 			Opacity = dimmed ? 0.18f : 1f,
 		});
 		return [feature];
@@ -603,15 +664,15 @@ public partial class MapPage : TabView
 		});
 		feature.Styles.Add(new LabelStyle
 		{
-			// Etiqueta na cor da rota, com letra escura: destaca-se bem no mapa escuro.
+			// Letra branca sobre preto, com o contorno na cor da rota: lê-se por cima de qualquer coisa.
 			Text = stop.Name,
-			ForeColor = MapColor.FromString("#0B1B2A"),
-			BackColor = new Mapsui.Styles.Brush(MapColor.FromString(route.Color)),
+			ForeColor = MapColor.White,
+			BackColor = new Mapsui.Styles.Brush(MapColor.FromString("#050E19")),
 			// (Com letra 12 o espaço entre as letras ficava torto, ex.: "Samo ra Co rre ia".)
 			Font = new Mapsui.Styles.Font { Size = emphasized ? 14 : 13, Bold = true },
 			CornerRounding = 7, // etiqueta em forma de pastilha
-			BorderColor = MapColor.FromString("#0B1B2A"),
-			BorderThickness = 1.5,
+			BorderColor = MapColor.FromString(route.Color),
+			BorderThickness = 2,
 			Offset = new Mapsui.Styles.Offset(0, emphasized ? -24 : -20),
 			MaxVisible = labelMinZoom > 0 ? ResolutionForZoom(labelMinZoom) : double.MaxValue,
 		});
@@ -700,7 +761,7 @@ public partial class MapPage : TabView
 				var text = withLine ? $"{bus.LineNumber} · {bus.TimeText}" : bus.TimeText;
 				// O primeiro autocarro fica em destaque, com quanto tempo falta.
 				return i == 0
-					? CreateStopChip($"{text} · {TimeUntilText(bus.Time - now)}", lineColor, highlighted: true)
+					? CreateStopChip($"{text} · {TownDepartures.WaitText(bus.Time - now)}", lineColor, highlighted: true)
 					: CreateStopChip(text, lineColor);
 			})
 			.ToList();
@@ -718,28 +779,23 @@ public partial class MapPage : TabView
 			minZoom: null);
 	}
 
-	/// <summary>"agora", "em 12 min" ou "em 1 h 05".</summary>
-	static string TimeUntilText(TimeSpan wait) =>
-		wait.TotalMinutes < 1 ? "agora"
-		: wait.TotalMinutes < 60 ? $"em {(int)wait.TotalMinutes} min"
-		: $"em {(int)wait.TotalHours} h {wait.Minutes:00}";
-
 	/// <summary>
 	/// As próximas 3 passagens de hoje, tiradas dos horários. Recebe pares (linha, nome da paragem nessa linha),
-	/// porque a mesma paragem pode ter nomes diferentes em linhas diferentes.
+	/// porque a mesma paragem pode ter nomes diferentes em linhas diferentes. As regras dos dias são as do
+	/// Início: feriados e férias contam.
 	/// </summary>
 	List<(string LineNumber, string TimeText, TimeSpan Time)> NextBuses(IReadOnlyList<(string LineNumber, string StopName)> stops)
 	{
-		var today = DateTime.Now.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
-			? ServiceDays.Weekends
-			: ServiceDays.Weekdays;
+		var date = DateTime.Today;
+		var days = SchoolCalendar.ServiceDaysFor(date);
+		var period = SchoolCalendar.For(date);
 		var now = DateTime.Now.TimeOfDay;
 		var numbers = stops.Select(s => s.LineNumber).ToHashSet();
 
 		return _timetables
 			.Where(line => numbers.Contains(line.Number))
 			.SelectMany(line => line.Trips)
-			.Where(trip => trip.Days == today)
+			.Where(trip => trip.Days == days && trip.RunsOn(date, period))
 			.SelectMany(trip => trip.Stops
 				.Where(s => s.Time >= now && stops.Contains((trip.LineNumber, s.Name)))
 				.Select(s => (trip.LineNumber, s.TimeText, s.Time)))
@@ -785,7 +841,7 @@ public partial class MapPage : TabView
 			StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
 			StrokeThickness = highlighted ? 0 : 1,
 			Stroke = Theme.Get<MauiColor>("BtCardBorder"),
-			BackgroundColor = highlighted ? color : MauiColor.FromArgb("#1F0B1B2A"),
+			BackgroundColor = highlighted ? color : MauiColor.FromArgb("#66050E19"),
 			Padding = new Thickness(11, 6),
 			Margin = new Thickness(0, 0, 8, 8),
 			Content = content,
@@ -1093,6 +1149,7 @@ public partial class MapPage : TabView
 
 	public override void OnTabDisappearing()
 	{
+		_clock?.Stop();
 		HideZoomScale(instantly: true);
 		this.AbortAnimation(PulseAnimation); // noutro separador não vale a pena gastar bateria
 		// A meio de um voo da câmara: volta já aos mosaicos (o atraso de ShowLiveRouteLines fica sem efeito).

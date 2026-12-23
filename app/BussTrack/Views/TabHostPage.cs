@@ -105,6 +105,7 @@ public class TabHostPage : ContentPage
 
 		var next = GetOrCreate(route);
 		_ = next.EnsurePreparedAsync();
+		next.PlayEntrance();
 		_swipeNext = next;
 		_swipeWidth = Width;
 		var direction = to > from ? 1 : -1;
@@ -137,8 +138,10 @@ public class TabHostPage : ContentPage
 		var old = _current;
 		var next = GetOrCreate(route);
 		_ = next.EnsurePreparedAsync();
+		next.PlayEntrance();
 
 		old.IsShown = false;
+		Motion.FinishEntrance(old);
 		old.OnTabDisappearing();
 		HideKeyboard();
 
@@ -198,10 +201,16 @@ public class TabHostPage : ContentPage
 		{
 			// Mudou de sentido (ou chegou à ponta): a página que estava a entrar volta para fora do ecrã.
 			if (_swipeNext is not null)
+			{
 				_swipeNext.TranslationX = HiddenOffset;
+				_swipeNext.CancelEntrance();
+			}
 			_swipeNext = neighbour is null ? null : GetOrCreate(neighbour);
 			if (_swipeNext is not null)
+			{
 				_ = _swipeNext.EnsurePreparedAsync();
+				_swipeNext.PlayEntrance();
+			}
 		}
 
 		PlaceSwipe(offset, direction);
@@ -271,7 +280,10 @@ public class TabHostPage : ContentPage
 			return;
 		}
 		if (next is not null && next != _current)
+		{
 			next.TranslationX = HiddenOffset;
+			next.CancelEntrance();
+		}
 		_current.TranslationX = 0;
 		_bar.EndProgress();
 	}

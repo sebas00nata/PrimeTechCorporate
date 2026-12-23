@@ -6,6 +6,7 @@
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:BussTrack.Views"
              x:Class="BussTrack.Views.WelcomePage"
              Background="{StaticResource BtPageBackground}"
              Shell.NavBarIsVisible="False">
@@ -23,12 +24,15 @@
                    TextColor="{StaticResource BtTextPrimary}" />
             <Label Text="Com conta, as tuas linhas favoritas seguem-te no site e noutro telemóvel."
                    Style="{StaticResource BtBody}" LineBreakMode="WordWrap" Margin="0,6,0,0" />
+            <!-- A linha que se desenha à entrada, com o autocarro a chegar. Escondida em ecrãs baixos (.xaml.cs). -->
+            <views:WelcomeRoadView x:Name="Road" Margin="0,22,0,0" />
         </VerticalStackLayout>
 
         <!-- Botões em baixo, onde chega o polegar -->
         <VerticalStackLayout Grid.Row="1" Spacing="12">
             <Border x:Name="SignInButton" StrokeThickness="0" StrokeShape="RoundRectangle 14"
                     BackgroundColor="{StaticResource BtAccent}" MinimumHeightRequest="52" Padding="16,14"
+                    views:PressFeedback.IsEnabled="True"
                     SemanticProperties.Description="Entrar com uma conta que já existe">
                 <Label Text="Entrar" FontFamily="OpenSansSemibold" FontAttributes="Bold" FontSize="16"
                        TextColor="{StaticResource BtOnAccent}" HorizontalOptions="Center" VerticalOptions="Center" />
@@ -50,6 +54,7 @@
             <Label x:Name="GuestButton" Text="Continuar sem conta" FontFamily="OpenSansSemibold" FontSize="15"
                    TextColor="{StaticResource BtTextLight}" HorizontalOptions="Center"
                    VerticalTextAlignment="Center" MinimumHeightRequest="48" Padding="16,0"
+                   views:PressFeedback.IsEnabled="True"
                    SemanticProperties.Description="Continuar sem conta"
                    SemanticProperties.Hint="Podes criar conta mais tarde no Perfil">
                 <Label.GestureRecognizers>
