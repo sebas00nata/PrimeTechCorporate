@@ -34,6 +34,11 @@ namespace PrimeTechHub
             var saida = Environment.GetEnvironmentVariable("PRIMETECH_HUB_MEDIR_ANIMACOES");
             if (string.IsNullOrEmpty(saida)) return;
             CalibrarMedidor();
+            MedidasViagem = v =>
+            {
+                var t = v.Tempos.OrderBy(x => x).DefaultIfEmpty(0).ToList();
+                _medidas.Add(string.Format(CultureInfo.InvariantCulture, "viagem para {0};{1};0;{2:0.0};{3:0.0};{4:0.0};0;0;0", _separador, t.Count, t.Average(), t[(int)(t.Count * 0.95)], t.Last()));
+            };
             _ = Medir("arranque", () => { }, 1600, 0);
             ContentRendered += async (s, e) =>
             {
@@ -126,15 +131,21 @@ namespace PrimeTechHub
         {
             _medidas.Insert(0, "cenario;fotogramas;construir_ms;media_ms;p95_ms;pior_ms;ui_ms/f;render_ms/f;cpu_total_ms");
             await MedirRepouso("inicio");
+            foreach (var s in new[] { "Sites", "Empresa", "App", "glossario", "inicio", "Documentação", "Sites", "glossario", "inicio" })
+            {
+                IrPara(s);
+                await Task.Delay(_passeio == null ? 700 : (int)_passeio.Duracao + 700);
+            }
+            if (Environment.GetEnvironmentVariable("PRIMETECH_HUB_MEDIR_SO") == "viagem") return;
             var proj = _catalog.Projetos.First(p => p.Grupo == "Sites");
             for (int i = 0; i < 2; i++)
             {
-                await Medir("inicio>Sites", () => IrPara("Sites"));
+                await Medir("inicio>Sites", () => IrPara("Sites"), 2200);
                 await Medir("Sites>ficha", () => AbrirFicha(proj, _cartoes[proj]));
                 await Medir("ficha>Sites", () => FecharFicha());
-                await Medir("Sites>Documentacao", () => IrPara("Documentação"));
-                await Medir("Doc>Glossario", () => IrPara("glossario"));
-                await Medir("Gloss>Equipa", () => IrPara("equipa"));
+                await Medir("Sites>Documentacao", () => IrPara("Documentação"), 2200);
+                await Medir("Doc>Glossario", () => IrPara("glossario"), 2200);
+                await Medir("Gloss>Equipa", () => IrPara("equipa"), 2200);
                 await Medir("mes seguinte", () => MudarMes(_mesVisto.AddMonths(1)));
                 await Medir("tarefas", () => IrParaEquipa("tarefas"));
                 var tarefa = Dados.Tarefas.FirstOrDefault(t => t.Estado != EstadoTarefa.Feito);
@@ -143,7 +154,7 @@ namespace PrimeTechHub
                 await Medir("painel abre", () => AbrirEditorEvento(null, HojeLisboa));
                 await Medir("painel fecha", () => FecharPainel());
                 await Medir("nota aparece", () => Mensagem("Isto é uma nota de teste do medidor de animações.", TipoNota.Aviso));
-                await Medir("Equipa>inicio", () => IrPara("inicio"), 1400);
+                await Medir("Equipa>inicio", () => IrPara("inicio"), 3000);
                 await Medir("rolar o inicio", () =>
                 {
                     double y = 0;

@@ -43,78 +43,82 @@
                 <TextBox x:Name="Procura" Grid.Row="1" Style="{StaticResource CaixaProcura}" Height="40" Margin="0,22,0,14" Tag="Procurar…   Ctrl+F" AutomationProperties.Name="Procurar"
                          TextChanged="Procura_TextChanged" PreviewKeyDown="Procura_PreviewKeyDown" />
 
-                <!-- Funcionalidades, de cima para baixo, com a marca azul que desliza -->
+                <!-- Funcionalidades: as paragens de uma linha de autocarro -->
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                    <Grid>
+                    <Grid VerticalAlignment="Top">
                         <!-- O fundo e a marca do item escolhido: um só de cada, que deslizam para o novo. -->
                         <Border x:Name="FundoEscolhido" Height="46" VerticalAlignment="Top" CornerRadius="8" Background="{StaticResource DestaqueFundo}" IsHitTestVisible="False">
                             <Border.RenderTransform>
                                 <TranslateTransform x:Name="FundoY" />
                             </Border.RenderTransform>
                         </Border>
+                        <!-- A linha 901: cada funcionalidade é uma paragem. -->
+                        <Border Width="3" CornerRadius="1.5" Margin="25.5,23,0,27" HorizontalAlignment="Left"
+                                Background="{StaticResource Carril}" IsHitTestVisible="False" />
                         <StackPanel x:Name="Separadores">
                                 <RadioButton Style="{StaticResource Separador}" Tag="inicio" AutomationProperties.Name="Início" Checked="Separador_Checked" IsChecked="True">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:IconeVetor Nome="home" Tamanho="20" />
-                                        <TextBlock Text="Início" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="Início" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton Style="{StaticResource Separador}" Tag="Sites" AutomationProperties.Name="Sites" Checked="Separador_Checked">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:IconeVetor Nome="world" Tamanho="20" />
-                                        <TextBlock Text="Sites" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="Sites" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton Style="{StaticResource Separador}" Tag="App" AutomationProperties.Name="App" Checked="Separador_Checked">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:IconeVetor Nome="device-mobile" Tamanho="20" />
-                                        <TextBlock Text="App" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="App" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton Style="{StaticResource Separador}" Tag="Base de dados" AutomationProperties.Name="Base de dados" Checked="Separador_Checked">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:IconeVetor Nome="database" Tamanho="20" />
-                                        <TextBlock Text="Base de dados" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="Base de dados" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton Style="{StaticResource Separador}" Tag="Apresentação e guiões" AutomationProperties.Name="Apresentação" Checked="Separador_Checked">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:IconeVetor Nome="presentation" Tamanho="20" />
-                                        <TextBlock Text="Apresentação" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="Apresentação" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton Style="{StaticResource Separador}" Tag="Documentação" AutomationProperties.Name="Documentação" Checked="Separador_Checked">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:IconeVetor Nome="book" Tamanho="20" />
-                                        <TextBlock Text="Documentação" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="Documentação" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton Style="{StaticResource Separador}" Tag="Empresa" AutomationProperties.Name="Empresa" Checked="Separador_Checked">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:IconeVetor Nome="briefcase" Tamanho="20" />
-                                        <TextBlock Text="Empresa" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="Empresa" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton x:Name="EquipaSeparador" Style="{StaticResource Separador}" Tag="equipa" AutomationProperties.Name="Equipa" Checked="Separador_Checked" Visibility="Collapsed">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:IconeVetor Nome="users" Tamanho="20" />
-                                        <TextBlock Text="Equipa" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="Equipa" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton Style="{StaticResource Separador}" Tag="glossario" AutomationProperties.Name="Glossário" Checked="Separador_Checked">
                                     <StackPanel Orientation="Horizontal">
-                                        <ui:IconeVetor Nome="vocabulary" Tamanho="20" />
-                                        <TextBlock Text="Glossário" Margin="14,0,0,0" VerticalAlignment="Center" />
+                                        <Ellipse Style="{StaticResource ParagemMenu}" />
+                                        <TextBlock Text="Glossário" Margin="16,0,0,0" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </RadioButton>
                         </StackPanel>
-                        <Canvas x:Name="TracoCanvas" Width="3" HorizontalAlignment="Left" IsHitTestVisible="False">
-                            <Border x:Name="Traco" Width="3" Height="0" CornerRadius="1.5" Background="{StaticResource Destaque}">
-                                <Border.RenderTransform>
-                                    <TranslateTransform x:Name="TracoY" />
-                                </Border.RenderTransform>
-                            </Border>
-                        </Canvas>
+                        <!-- O autocarro, que anda até à paragem escolhida ao mesmo tempo que a câmara anda no mapa. -->
+                        <Border x:Name="Autocarro" Width="30" Height="26" CornerRadius="8" Margin="12,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                Background="{StaticResource Destaque}" IsHitTestVisible="False">
+                            <ui:IconeVetor Nome="bus" Tamanho="19" Foreground="{StaticResource SobreDestaque}" />
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="AutocarroY" />
+                            </Border.RenderTransform>
+                        </Border>
                     </Grid>
                 </ScrollViewer>
 
@@ -165,6 +169,9 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="Migalhas" FontSize="14" Foreground="{StaticResource TextoSuave}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <!-- A licença do mapa pede que isto se veja sempre que ele se vê. O texto só se põe se o mapa abrir. -->
+                    <TextBlock x:Name="MapaCredito" FontSize="12" Foreground="{StaticResource TextoSuave}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
+                               Visibility="{Binding Visibility, ElementName=Migalhas}" />
                     <StackPanel x:Name="LeitorEsquerda" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed" Margin="-8,0,0,0">
                         <Button Style="{StaticResource BotaoTexto}" Click="Voltar_Click" ToolTip="Voltar (Esc)" AutomationProperties.Name="Voltar" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
@@ -267,8 +274,10 @@
                 </Border>
             </StackPanel>
 
-            <!-- ===== Conteúdo (Início, separadores, fichas, procura) ===== -->
+            <!-- ===== Conteúdo (Início, separadores, fichas, procura), por cima do mapa (ver MainWindow.Mapa.cs) ===== -->
             <!-- Por onde passa a placa do cartão a crescer até à ficha (ver MainWindow.Transicoes.cs) -->
+            <Image x:Name="MapaFundo" Grid.Row="2" HorizontalAlignment="Left" VerticalAlignment="Top" Stretch="Fill" IsHitTestVisible="False"
+                   RenderOptions.BitmapScalingMode="NearestNeighbor" />
             <Canvas x:Name="Voo" Grid.Row="2" ClipToBounds="True" IsHitTestVisible="False" />
             <ScrollViewer x:Name="Rolagem" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           Focusable="False" PanningMode="VerticalOnly">

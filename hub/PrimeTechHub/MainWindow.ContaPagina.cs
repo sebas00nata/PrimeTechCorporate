@@ -35,7 +35,7 @@ namespace PrimeTechHub
         private void MarcarConta()
         {
             bool naConta = _separador == Conta;
-            Anim.Para(Traco, OpacityProperty, naConta ? 0 : 1, 150);
+            Anim.Para(Autocarro, OpacityProperty, naConta ? 0 : 1, 150);
             // Fora da conta, larga os valores postos aqui: o botão volta a ter a cor discreta e o efeito do rato do seu estilo.
             if (naConta)
             {

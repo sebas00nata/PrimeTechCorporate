@@ -239,11 +239,17 @@ namespace PrimeTechHub
             mais.Children.Add(seta);
             DockPanel.SetDock(mais, Dock.Right);
             topo.Children.Add(mais);
-            topo.Children.Add(new StackPanel
+            var janela = JanelaDoSite(p);
+            if (janela == null) topo.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { QuadradoIcone(IconeDoGrupo(p)) } });
+            else
             {
-                Orientation = Orientation.Horizontal,
-                Children = { QuadradoIcone(IconeDoGrupo(p)) },
-            });
+                // Com a página do site à vista não é preciso ícone: «Saber mais» fica na linha do nome.
+                grid.Children.Add(janela);
+                mais.HorizontalAlignment = HorizontalAlignment.Right;
+                topo.Margin = new Thickness(0, 4, 0, 0);
+                topo.VerticalAlignment = VerticalAlignment.Top;
+                Grid.SetRow(topo, 1);
+            }
             grid.Children.Add(topo);
 
             var meio = new StackPanel();
@@ -279,7 +285,7 @@ namespace PrimeTechHub
 
         private UniformGrid GrelhaDeProjetos(IEnumerable<Project> projetos)
         {
-            var g = Grelha(Colunas(380));
+            var g = Grelha(Colunas(MapaAVista ? 300 : 380));
             foreach (var p in projetos) g.Children.Add(CartaoProjeto(p));
             return g;
         }
@@ -290,18 +296,7 @@ namespace PrimeTechHub
         {
             var root = new StackPanel();
 
-            root.Children.Add(FaixaInicio());
-
-            // Três botões grandes
-            var tiles = Grelha(Colunas(330) >= 3 ? 3 : 1);
-            tiles.Margin = new Thickness(-8, 16, -8, 0);
-            tiles.Children.Add(Tile("player-play", "Apresentar a PAP", "Abre a apresentação em ecrã inteiro, dentro do Hub.", true,
-                () => AbrirInicio("apresentar", "a apresentação")));
-            tiles.Children.Add(Tile("world", "Ver os sites", "Os dois sites, tal como estão na internet.", false,
-                () => IrPara("Sites")));
-            tiles.Children.Add(Tile("school", "Perceber o projeto", "O projeto em 5 minutos, sem termos técnicos.", false,
-                () => AbrirInicio("perceber", "o guia rápido")));
-            root.Children.Add(tiles);
+            foreach (var parte in FaixaInicio()) root.Children.Add(parte);
 
             // Esta semana (só com conta CEO): contagem, próximos eventos e tarefas a acabar
             if (_conta != EstadoConta.SemConta) root.Children.Add(BlocoEstaSemana());
@@ -330,73 +325,76 @@ namespace PrimeTechHub
         private FrameworkElement _seccaoEstado;
 
         /// <summary>
-        /// Lugar para um vídeo no Início, do lado direito da faixa. Outra parte da janela (MainWindow.Videos.cs) pode implementar este
-        /// método e pôr lá o que quiser em <c>lugar.Content</c>; enquanto ninguém o fizer, o texto ocupa a faixa toda.
+        /// Lugar para um vídeo no Início, abaixo da linha do projeto. Outra parte da janela (MainWindow.Videos.cs) pode implementar este
+        /// método e pôr lá o que quiser em <c>lugar.Content</c>; enquanto ninguém o fizer, essa parte não aparece.
         /// </summary>
         partial void PorVideoNoInicio(ContentControl lugar);
 
-        /// <summary>A faixa de boas-vindas: o que é o Hub e o projeto como uma linha de autocarro.</summary>
-        private FrameworkElement FaixaInicio()
+        /// <summary>O princípio do Início, por cima do mapa da região: o que é o Hub, por onde começar, os autocarros de agora e o projeto como uma linha.</summary>
+        private IEnumerable<FrameworkElement> FaixaInicio()
         {
-            var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            textos.Children.Add(Etiqueta("Bem-vindo ao PrimeTech Hub"));
-            var titulo = Texto("O BussTrack, num só sítio", 40, "Texto", FontWeights.SemiBold, true);
+            var titulo = Texto("O BussTrack, num só sítio", 52, "Texto", FontWeights.SemiBold, true);
             titulo.Foreground = Brushes.White;
-            titulo.Margin = new Thickness(0, 6, 0, 0);
-            textos.Children.Add(titulo);
-            var frase = Texto("Os autocarros de Samora Correia e arredores no telemóvel: linhas, paragens, horários e mapa. " +
-                              "Aqui estão os sites, a app, a apresentação e toda a documentação da PAP, a um clique.", 16, "Texto");
-            frase.MaxWidth = 720;
+            titulo.LineHeight = 58;
+            titulo.Margin = new Thickness(0, 14, 0, 0);
+            titulo.SizeChanged += (s, e) => { if (e.WidthChanged) titulo.FontSize = e.NewSize.Width < 620 ? 40 : 52; }; // mais pequeno num ecrã pequeno
+            yield return titulo;
+            var frase = Texto("Os autocarros de Samora Correia e arredores no telemóvel. Aqui estão os sites, a app, a apresentação e toda a documentação da PAP.", 16, "Texto");
+            frase.MaxWidth = 600;
             frase.HorizontalAlignment = HorizontalAlignment.Left;
-            frase.Margin = new Thickness(0, 12, 0, 0);
-            frase.LineHeight = 25;
-            textos.Children.Add(frase);
+            frase.Margin = new Thickness(0, 14, 0, 0);
+            frase.LineHeight = 26;
+            yield return frase;
 
-            var cima = new Grid();
-            cima.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            cima.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            cima.Children.Add(textos);
-            var lugar = new ContentControl { Focusable = false, MaxWidth = 440, Margin = new Thickness(32, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            PorVideoNoInicio(lugar);
-            if (lugar.Content == null) lugar.Visibility = Visibility.Collapsed;
-            Grid.SetColumn(lugar, 1);
-            cima.Children.Add(lugar);
+            var botoes = new WrapPanel { Margin = new Thickness(0, 24, 0, 0) };
+            botoes.Children.Add(BotaoInicio("player-play", "Apresentar a PAP", "Abre a apresentação em ecrã inteiro, dentro do Hub", true, () => AbrirInicio("apresentar", "a apresentação")));
+            botoes.Children.Add(BotaoInicio("school", "Perceber o projeto", "O projeto em 5 minutos, sem termos técnicos", false, () => AbrirInicio("perceber", "o guia rápido")));
+            botoes.Children.Add(BotaoInicio("world", "Ver os sites", "Os dois sites, tal como estão na internet", false, () => IrPara("Sites")));
+            yield return botoes;
 
-            var tudo = new StackPanel { Margin = new Thickness(36, 32, 36, 26) };
-            tudo.Children.Add(cima);
+            yield return ListaNaEstrada();
+
             var percurso = Percurso.De(_estado);
             if (percurso.Paragens.Count > 0)
             {
-                _linha = new LinhaProjeto(percurso, l => IrParaEstado()) { Margin = new Thickness(0, 14, 0, 0) };
-                tudo.Children.Add(_linha);
+                yield return TituloSecao("Até onde vai o projeto");
+                _linha = new LinhaProjeto(percurso, l => IrParaEstado()) { Margin = new Thickness(0, -14, 0, 0) };
+                yield return _linha;
             }
 
-            // Profundidade: a estrada do «P» da marca, enorme e quase apagada, por trás do texto. É um desenho parado.
-            var estrada = new Canvas { ClipToBounds = true, IsHitTestVisible = false };
-            var traco = new System.Windows.Shapes.Path
-            {
-                Data = Geometry.Parse("M288,1100 V367 A142,142 0 0 1 430,225 H594 A142,142 0 0 1 736,367 V465 A142,142 0 0 1 594,607 H480"),
-                Stroke = new SolidColorBrush(Color.FromArgb(0x0E, 0x9F, 0xDC, 0xFF)),
-                StrokeThickness = 160,
-                RenderTransform = new ScaleTransform(0.62, 0.62),
-            };
-            Canvas.SetTop(traco, -96);
-            estrada.Children.Add(traco);
-            estrada.SizeChanged += (s, e) => Canvas.SetLeft(traco, e.NewSize.Width - 520);
-
-            return new Border
-            {
-                Background = FaixaMarca(),
-                BorderBrush = Res("LinhaForte"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(16),
-                Child = new Grid { Children = { estrada, tudo } },
-            };
+            var lugar = new ContentControl { Focusable = false, HorizontalAlignment = HorizontalAlignment.Left };
+            PorVideoNoInicio(lugar);
+            if (lugar.Content == null) yield break;
+            yield return TituloSecao("O BussTrack em 30 segundos");
+            yield return lugar;
         }
 
-        /// <summary>O autocarro anda até à sua paragem; os redesenhos que cheguem entretanto esperam por ele.</summary>
-        private void AndarLinha(bool animar, int atrasoMs)
+        private Button BotaoInicio(string icone, string texto, string dica, bool principal, Action acao)
         {
+            var sp = new StackPanel { Orientation = Orientation.Horizontal };
+            var ic = Icone(icone, 20, principal ? "SobreDestaque" : "Destaque");
+            ic.Margin = new Thickness(0, 0, 10, 0);
+            sp.Children.Add(ic);
+            sp.Children.Add(new TextBlock { Text = texto, VerticalAlignment = VerticalAlignment.Center });
+            var b = new Button
+            {
+                Content = sp, ToolTip = dica, FontSize = 16, Padding = new Thickness(20, 12, 22, 12),
+                Style = (Style)FindResource(principal ? "BotaoPrincipal" : "BotaoSecundario"),
+            };
+            System.Windows.Automation.AutomationProperties.SetName(b, texto);
+            b.Click += (s, e) => acao();
+            return b;
+        }
+
+        /// <summary>
+        /// A página já se vê: a cena dela mexe-se (ver MainWindow.Cenas.cs) e, no Início, o autocarro anda até à sua paragem.
+        /// Os redesenhos que cheguem entretanto esperam por ele.
+        /// </summary>
+        private void AcordarPagina(bool animar, int atrasoMs)
+        {
+            var cena = _cenaEntra;
+            _cenaEntra = null;
+            cena?.Invoke(animar && Anim.Ligadas);
             if (_linha == null) return;
             _linha.Andar(animar, atrasoMs);
             if (animar && Anim.Ligadas) _entradaAte = DateTime.UtcNow.AddMilliseconds(atrasoMs + 990);
@@ -420,29 +418,6 @@ namespace PrimeTechHub
                 return;
             }
             _ = RunAsync(p, a);
-        }
-
-        private Button Tile(string glifo, string titulo, string texto, bool principal, Action acao)
-        {
-            var sp = new StackPanel();
-            var q = new Border
-            {
-                Width = 56,
-                Height = 56,
-                CornerRadius = new CornerRadius(16),
-                Background = principal ? Res("Destaque") : Res("DestaqueFundo"),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Child = Icone(glifo, 28, principal ? "Fundo" : "Destaque"),
-            };
-            sp.Children.Add(q);
-            var t = Texto(titulo, 22, "Texto", FontWeights.SemiBold, true);
-            t.Foreground = Brushes.White;
-            t.Margin = new Thickness(0, 22, 0, 6);
-            sp.Children.Add(t);
-            sp.Children.Add(Texto(texto, 14, "TextoSuave"));
-            var card = CartaoInterativo(sp, acao, titulo, 26);
-            card.MinHeight = 200;
-            return card;
         }
 
         private FrameworkElement PainelEstado()
@@ -529,8 +504,10 @@ namespace PrimeTechHub
                 root.Children.Add(EstadoVazio("mood-empty", "Ainda não há nada aqui."));
                 return root;
             }
-            var g = GrelhaDeProjetos(projetos);
-            root.Children.Add(g);
+            var cena = CenaDe(grupo, projetos);
+            if (cena != null) root.Children.Add(cena);
+            // Os da app já estão ao lado do telemóvel.
+            if (cena == null || grupo != "App") root.Children.Add(GrelhaDeProjetos(projetos));
             // Na Empresa, por baixo do material público, os documentos privados deste PC.
             if (grupo == "Empresa") root.Children.Add(BlocoPrivados());
             return root;

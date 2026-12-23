@@ -268,6 +268,23 @@
             </Setter>
         </Style>
 
+        <!-- Uma tabela no desenho da base de dados (ver MainWindow.Cenas.cs). -->
+        <Style x:Key="TabelaBd" TargetType="Button">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource AnelFocoCartao}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid ui:Reage.Premido="{TemplateBinding IsPressed}">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" />
+                            <Border Background="{StaticResource Realce}" CornerRadius="8" Opacity="0" ui:Reage.Visivel="{TemplateBinding IsMouseOver}" />
+                            <ContentPresenter Margin="5,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Botões do canto (minimizar, fechar). O nome do ícone vem no Tag. -->
         <Style x:Key="BotaoJanela" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
@@ -296,6 +313,15 @@
         </Style>
 
         <!-- Item da barra lateral (ícone + nome). O fundo e a marca azul do escolhido são um só e deslizam (ver MainWindow). -->
+        <SolidColorBrush x:Key="Carril" Color="#2B6A92" />
+        <Style x:Key="ParagemMenu" TargetType="Ellipse">
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="Margin" Value="3.5,0" />
+            <Setter Property="Fill" Value="{StaticResource FundoAlto}" />
+            <Setter Property="Stroke" Value="{StaticResource Destaque}" />
+            <Setter Property="StrokeThickness" Value="2.5" />
+        </Style>
         <Style x:Key="Separador" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource TextoSuave}" />
             <Setter Property="FontSize" Value="14" />
