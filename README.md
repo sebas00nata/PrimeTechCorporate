@@ -70,6 +70,7 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
+| 23/12/2026 | Site BussTrack, Site da empresa | [Sites mais leves e fluidos, com detalhes discretos e telemóvel arrumado](https://github.com/sebas00nata/PrimeTechCorporate/commit/c7fe943264a05ed8f88be597c9f92b74ef0903ec) |
 | 23/12/2026 | PrimeTech Hub, Documentação | [Hub: vídeos só para contas CEO, Empresa e Documentação arrumadas por secções](https://github.com/sebas00nata/PrimeTechCorporate/commit/b77bf13a1bf523e37caa9e170ad73b94ce41580c) |
 | 23/12/2026 | PrimeTech Hub | [Hub: o script de velocidade mostra o erro quando uma medição falha](https://github.com/sebas00nata/PrimeTechCorporate/commit/8f89aaa07beb19d8700979ada88b9f565c7c3c53) |
 | 23/12/2026 | Site da empresa | [Códigos QR novos dos dois sites, com o logótipo e os endereços atuais](https://github.com/sebas00nata/PrimeTechCorporate/commit/25c2bb214502c4c5d5a73f3f6a2d11481aa90b79) |
@@ -79,7 +80,6 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 | 23/12/2026 | App | [App: barra e ícones novos, mapa mais nítido e páginas que deslizam ao tocar na barra](https://github.com/sebas00nata/PrimeTechCorporate/commit/2dbc2294e16dd5ee1ec30e65d6b4615b57db1ee7) |
 | 23/12/2026 | PrimeTech Hub | [Hub: aba Vídeos com os dez vídeos do BussTrack e leitor próprio](https://github.com/sebas00nata/PrimeTechCorporate/commit/d6d6421383f424fe53e2d672ac6cdd295c5f7b00) |
 | 23/12/2026 | Documentação | [Vídeos promocionais: código dos dez vídeos do BussTrack](https://github.com/sebas00nata/PrimeTechCorporate/commit/7b15550cfe4a69de8f25f1e12df509aa3bfca65c) |
-| 22/12/2026 | PrimeTech Hub | [Hub: no Início, os nomes do mapa nunca passam para cima do texto](https://github.com/sebas00nata/PrimeTechCorporate/commit/e4ceaf00e83e1f036c37d451b15a9d8e19110fc0) |
 <!-- novidades:fim -->
 
 ## Como funciona
