@@ -58,33 +58,30 @@
             </div>
 
             <!-- LIGAÇÃO AO SITE DO PRODUTO: endereço do site do BussTrack -->
-            <a href="https://sebas00nata.github.io/PrimeTechCorporate/busstrack/" target="_blank" rel="noopener" id="link-produto" class="btn-primario btn-grande">Visitar o site do BussTrack →</a>
+            <a href="https://sebas00nata.github.io/PrimeTechCorporate/busstrack/" target="_blank" rel="noopener" id="link-produto" class="btn-primario btn-grande">Visitar o site do BussTrack<span class="seta-texto" aria-hidden="true">→</span></a>
         </section>
 
         <section class="col-visual">
             <div class="phone">
                 <div class="phone-top"></div>
                 <div class="map">
-                    <!-- Linha, paragens e autocarro no mesmo desenho: o autocarro
-                         segue exatamente a linha (curva incluída) -->
+                    <!-- Linha e paragens -->
                     <svg class="map-rota" viewBox="0 0 284 359" aria-hidden="true">
-                        <path class="rota-linha" d="M36.5 264V97A30 30 0 0 1 66.5 67H233"/>
+                        <path class="rota-linha" pathLength="1" d="M36.5 264V97A30 30 0 0 1 66.5 67H233"/>
                         <circle class="rota-paragem" cx="36.5" cy="264" r="6"/>
                         <circle class="rota-paragem" cx="45.3" cy="75.8" r="6"/>
                         <circle class="rota-paragem" cx="233" cy="67" r="6"/>
                         <rect class="rota-etiqueta" x="197" y="80" width="72" height="19" rx="9.5"/>
                         <text class="rota-etiqueta-texto" x="233" y="93" text-anchor="middle">Samora City</text>
-                        <g>
+                    </svg>
+                    <!-- O autocarro anda por cima do desenho (css/style.css, "map-bus") -->
+                    <div class="map-bus" aria-hidden="true">
+                        <svg viewBox="-25 -25 50 50">
                             <circle r="25" fill="#38bdf8" opacity=".3"/>
                             <circle r="15" fill="#0b1b2a" stroke="#38bdf8" stroke-width="4"/>
                             <image href="img/icons/autocarro-app.png" x="-10" y="-10" width="20" height="20"/>
-                            <!-- vai até ao fim da linha e volta (12 s), a abrandar nas pontas -->
-                            <animateMotion dur="12s" repeatCount="indefinite"
-                                path="M36.5 264V97A30 30 0 0 1 66.5 67H233"
-                                keyPoints="0;1;0" keyTimes="0;.5;1"
-                                calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1"/>
-                        </g>
-                    </svg>
+                        </svg>
+                    </div>
                 </div>
                 <div class="bus-info">
                     <div class="bus-info-top">

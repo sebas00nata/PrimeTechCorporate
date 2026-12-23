@@ -24,6 +24,7 @@ Site do produto BussTrack: apresenta a app, deixa criar conta e entrar, e tem o 
 |---|---|
 | `supabase.js` | Ligação ao Supabase (só a chave pública) e endereço de regresso depois do login |
 | `conta.js` | Criar conta, entrar, sair, apagar conta |
+| `conta-inicio.js` | No início, só carrega o código das contas a quem já tem sessão |
 | `redefinir.js` | Palavra-passe nova |
 | `ceo.js` | Painel do CEO |
 | `script.js` | Comportamento geral da página principal |
