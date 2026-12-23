@@ -42,7 +42,8 @@ try {
         if (-not $processo.WaitForExit(90000)) { Stop-Process -Id $processo.Id -Force; throw "A medição de fluidez ($v) não acabou." }
         $processo = $null
         $fluidez[$v] = @(Import-Csv $f -Delimiter ';')
-        if ($fluidez[$v] | Where-Object { $_.cenario -eq 'ERRO' }) { throw "A medição de fluidez ($v) deu erro: ver as linhas ERRO." }
+        $erro = @(Get-Content $f -Encoding UTF8 | Select-String '^ERRO;' -Context 0, 12)
+        if ($erro) { throw "A medição de fluidez ($v) deu erro:`n$($erro -join "`n")" }
     }
 
     $n = [Globalization.CultureInfo]::InvariantCulture
