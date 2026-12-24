@@ -70,6 +70,7 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 <!-- novidades:inicio -->
 | Data | Área | Mudança |
 |---|---|---|
+| 24/12/2026 | App | [App: Mapa fluido outra vez nos telemóveis](https://github.com/sebas00nata/PrimeTechCorporate/commit/aef573658ae064ea96e63b4e1b7cc80b31e60cac) |
 | 23/12/2026 | PrimeTech Hub | [Hub: comercial «Treze minutos» em destaque na aba Vídeos](https://github.com/sebas00nata/PrimeTechCorporate/commit/76940b11a1deb861857b79dde6699e20ea896382) |
 | 23/12/2026 | Documentação | [Vídeos promocionais: comercial «Treze minutos» em três versões](https://github.com/sebas00nata/PrimeTechCorporate/commit/eca1b8a79371e88cd003cc2c50f6003a6631ca22) |
 | 23/12/2026 | App | [App: mais imersiva, com alto contraste, e Mapa e conta melhores](https://github.com/sebas00nata/PrimeTechCorporate/commit/074151b6b527401fea8aeafe631630be63f3c86a) |
@@ -79,7 +80,6 @@ As últimas mudanças no projeto. Esta lista atualiza-se sozinha a cada envio pa
 | 23/12/2026 | Site da empresa | [Códigos QR novos dos dois sites, com o logótipo e os endereços atuais](https://github.com/sebas00nata/PrimeTechCorporate/commit/25c2bb214502c4c5d5a73f3f6a2d11481aa90b79) |
 | 23/12/2026 | Repositório | [README: descrição atualizada das pastas do Hub e da documentação](https://github.com/sebas00nata/PrimeTechCorporate/commit/fa92455c0cdf39886f29cfd103bf68ec39819c45) |
 | 23/12/2026 | PrimeTech Hub | [Hub: painéis mais fluidos ao abrir e script para medir a velocidade](https://github.com/sebas00nata/PrimeTechCorporate/commit/5f90f60c695088cf8232f7f9300c20a861393d9a) |
-| 23/12/2026 | Site da empresa | [Site da empresa: código QR com o logótipo e o endereço atual](https://github.com/sebas00nata/PrimeTechCorporate/commit/b470094e77ecd30decf1c110deb5f1a76d321643) |
 <!-- novidades:fim -->
 
 ## Como funciona
