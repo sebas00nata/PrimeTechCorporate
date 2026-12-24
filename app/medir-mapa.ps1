@@ -61,7 +61,7 @@ function Get-ZoomButtonBounds {
 # Nome da camada do mapa (a SurfaceView) no SurfaceFlinger.
 function Get-MapLayer {
     $layer = (Invoke-Adb shell dumpsys SurfaceFlinger --list) |
-        Select-String 'SurfaceView\[com\.primetech[^\]]*\]\(BLAST\)#\d+' | Select-Object -First 1
+        Select-String 'SurfaceView\[com\.primetech[^\]]*\](@\d+)?\(BLAST\)#\d+' | Select-Object -First 1
     if (-not $layer) { throw "Não encontrei a camada do mapa. O separador Mapa está à vista?" }
     return $layer.Matches[0].Value
 }

@@ -421,25 +421,28 @@ public partial class MapPage : TabView
 	}
 
 	/// <summary>
-	/// Camada de mosaicos nova para as linhas, com a densidade do ecrã (só em memória).
-	/// Cada mosaico guarda o desenho das linhas (formato SKP do Skia) e não uma imagem PNG: fazê-lo é
-	/// quase instantâneo (não há píxeis para pintar nem PNG para comprimir e descomprimir), por isso o
-	/// zoom já não fica à espera dos mosaicos novos, e as linhas ficam nítidas mesmo esticadas.
-	/// (Medido no Redmi A5: com PNG, as tarefas de fundo gastavam ~10 vezes mais processador do que o
-	/// próprio desenho do mapa durante o zoom.)
-	/// A densidade fica a 1: um desenho não tem píxeis, por isso é nítido em qualquer ecrã. Com a
-	/// densidade do ecrã, o Mapsui aplicava-a duas vezes (linhas com o dobro da grossura, cortadas
-	/// nos limites de cada mosaico).
+	/// Camada de mosaicos nova para as linhas (só em memória). Cada mosaico é uma imagem já pintada
+	/// (PNG): ao arrastar só se movem imagens.
+	/// Não usar o formato SKP: guarda os traços em vez da imagem, e o telemóvel volta a pintá-los todos
+	/// em cada imagem do mapa. Medido no Galaxy A14: 125–165 ms por imagem ao arrastar. No emulador:
+	/// ~78 ms com SKP, ~21 ms com PNG (o mesmo que sem linhas), e o zoom também ficou mais lento com SKP.
+	/// Depois de mexer aqui, medir com app/medir-mapa.ps1 num telemóvel.
 	/// </summary>
 	static RasterizingTileLayer CreateRouteLinesTiles(IEnumerable<IFeature> lines) =>
 		new(new MemoryLayer("Rotas") { Style = null, Features = lines },
-			pixelDensity: 1,
+			pixelDensity: (float)Math.Min(DeviceDisplay.Current.MainDisplayInfo.Density, RouteLinesMaxDensity),
 			persistentCache: null,
-			renderFormat: Mapsui.Rendering.RenderFormat.Skp,
+			renderFormat: Mapsui.Rendering.RenderFormat.Png,
 			tileSchema: RouteLinesTileSchema.Value)
 		{
 			Name = "Rotas (mosaicos)",
 		};
+
+	/// <summary>
+	/// Nitidez dos mosaicos das linhas. Acima de 2 quase não se nota no ecrã, mas cada mosaico ocupa o
+	/// dobro da memória e demora mais a pintar, e os telemóveis baratos têm pouca livre.
+	/// </summary>
+	const double RouteLinesMaxDensity = 2;
 
 	/// <summary>
 	/// Troca a camada dos mosaicos por uma nova com estas linhas, no mesmo lugar e com a mesma
